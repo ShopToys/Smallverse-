@@ -11,7 +11,9 @@
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
     .brand{display:flex;align-items:center;gap:12px}
     .logo-img{width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid rgba(251,191,36,.35);background:#000;flex-shrink:0}
-    .top h1{font-size:19px;font-weight:800;letter-spacing:.6px;color:#fef3c7}.top p{font-size:11px;color:#d6c7be;font-style:italic}
+    .brand-title-stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+    .autobot-badge{width:20px;height:20px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 4px rgba(239,68,68,.45))}
+    .top h1{font-size:19px;font-weight:800;letter-spacing:.6px;color:#fef3c7;line-height:1.15}.top p{font-size:11px;color:#d6c7be;font-style:italic;margin-top:2px}
     .q{width:100%;max-width:260px;padding:9px 13px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;font-size:13px;outline:none}
     .q::placeholder{color:#b8a79e}.q:focus{border-color:#fbbf24;background:rgba(255,255,255,.15)}
     .hero{position:relative;overflow:hidden;border-radius:16px;margin-top:14px;aspect-ratio:16/9;max-height:340px;background:#2c221e}
@@ -60,7 +62,7 @@
     .pol-content{margin-top:10px;font-size:13px;color:#3f322b;line-height:1.55}
     .pol-h1{font-size:17px;font-weight:800;color:#2c221e;margin-bottom:4px}
     .pol-h2{font-size:15px;font-weight:800;color:#92400e;margin-bottom:2px}
-    .pol-sub{{font-size:12px;color:#78716c;margin-bottom:10px}}
+    .pol-sub{font-size:12px;color:#78716c;margin-bottom:10px}
     .pol-h3{font-size:14px;font-weight:800;color:#2c221e;margin:12px 0 6px}
     .pol-content p{margin-bottom:8px}
     .pol-content ul{padding-left:18px;margin-bottom:10px}
@@ -71,7 +73,19 @@
   </style>
 </head>
 <body>
-  <header><div class="c top"><div class="brand"><img class="logo-img" src="logo.jpg" onerror="this.onerror=null;this.src='Logo.jpg'"/><div><h1>SMALLVERSE</h1><p>Thu Thập Vũ Trụ Của Riêng Bạn 🤖🪐</p></div></div><input id="q" class="q" placeholder="🔍 Tìm mô hình, mã SKU..." oninput="draw()"/></div></header>
+  <header>
+    <div class="c top">
+      <div class="brand">
+        <img class="logo-img" src="logo.jpg" onerror="this.onerror=null;this.src='Logo.jpg'"/>
+        <div class="brand-title-stack">
+          <img class="autobot-badge" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23ef4444' d='M50 4c-11 0-21 3-29 8l-9-5-6 18 11 6v23l-11 6 6 18 12-5 12 11h10l12-11 12 5 6-18-11-6V31l11-6-6-18-9 5c-8-5-18-8-29-8zm0 14c7 0 13 2 17 5-4 4-10 6-17 6s-13-2-17-6c4-3 10-5 17-5zM24 31l15 7v5l-15-6v-6zm52 0v6l-15 6v-5l15-7zM24 41l13 5v4l-13-4v-5zm52 0v5l-13 4v-4l13-5zM43 38h14l-2 27h6l-1 18h-12l-1-18h6l-2-27zM25 53l12 4v24l-12-5V53zm50 0v23l-12 5V57l12-4z'/%3E%3C/svg%3E" alt="Autobot Logo"/>
+          <h1>SMALLVERSE</h1>
+          <p>Thu Thập Vũ Trụ Của Riêng Bạn 🤖🪐</p>
+        </div>
+      </div>
+      <input id="q" class="q" placeholder="🔍 Tìm mô hình, mã SKU..." oninput="draw()"/>
+    </div>
+  </header>
   <main class="c"><div class="hero"><div id="slides" class="slides"></div><div id="dots" class="dots"></div></div><h2 class="sec">🔥 SẢN PHẨM MỚI LÊN KỆ</h2><div id="nrow" class="nrow"></div></main>
   <div id="cats" class="cats"></div>
   <main class="c"><div id="grid" class="grid"></div></main>
