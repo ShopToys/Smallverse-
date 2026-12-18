@@ -194,15 +194,7 @@
       .pc-bxh-list .bxh-score b{font-size:12.5px}
       .pc-bxh-foot{margin-top:8px;font-size:10.5px;color:#78716c;text-align:center}
     }
-
-  
-    .music-bubble{position:fixed;bottom:20px;left:20px;z-index:55;width:50px;height:50px;border-radius:999px;border:2px solid rgba(251,191,36,.85);background:linear-gradient(135deg,#2c221e,#4a3b32);color:#fef3c7;box-shadow:0 8px 24px rgba(28,21,18,.32);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;line-height:1}
-    .music-bubble:hover{transform:scale(1.06)}
-    .music-bubble:active{transform:scale(.95)}
-    .music-bubble.playing{animation:musicSpin 6s linear infinite;border-color:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.22),0 10px 26px rgba(28,21,18,.36)}
-    .music-bubble.muted{opacity:.82;border-color:rgba(214,199,190,.65)}
-    .music-bubble::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:1px dashed rgba(251,191,36,.45);pointer-events:none}
-    @keyframes musicSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+to{transform:rotate(360deg)}}
 
   </style>
 </head>
@@ -334,9 +326,7 @@
       <div id="polBody" class="pol-content"></div>
     </div>
   </div>
-    <audio id="bgMusic" src="bgm.mp3" loop preload="auto" playsinline></audio>
-  <button id="musicBubble" type="button" class="music-bubble muted" onclick="toggleMusic()" aria-label="Bật hoặc tắt nhạc nền" title="Nhạc nền: Đang tắt (bấm để bật)">🔇</button>
-  <footer class="sv-credit">
+<footer class="sv-credit">
     <div class="c">
       <div class="sv-credit-brand">Smallverse Your Universe</div>
       <div class="sv-credit-copy">BẢN QUYỀN THUỘC Smallverse</div>
@@ -601,113 +591,6 @@
       }
     })();
     start(ITEMS);SHEET_CSV_URL?fetch(SHEET_CSV_URL).then(r=>r.text()).then(t=>{var p=csv(t);if(p&&p.length)start(p);}).catch(()=>{}):null;
-
-    (function initBgMusic(){
-      var audio=document.getElementById("bgMusic");
-      var btn=document.getElementById("musicBubble");
-      var userMuted=false;
-      var playing=false;
-      var synthCtx=null,synthTimer=null,step=0;
-      var N={E5:659.25,G5:783.99,C5:523.25,D5:587.33,F5:698.46,A5:880.00,B4:493.88};
-      var jingle=[
-        [N.E5,320],[N.E5,320],[N.E5,640],[N.E5,320],[N.E5,320],[N.E5,640],
-        [N.E5,320],[N.G5,320],[N.C5,440],[N.D5,200],[N.E5,900],
-        [N.F5,320],[N.F5,320],[N.F5,460],[N.F5,180],[N.F5,320],[N.E5,320],[N.E5,320],[N.E5,180],[N.E5,180],
-        [N.E5,320],[N.D5,320],[N.D5,320],[N.E5,320],[N.D5,640],[N.G5,640]
-      ];
-      function setBubbleUI(isPlay){
-        playing=!!isPlay;
-        if(!btn)return;
-        btn.textContent=playing?"🎵":"🔇";
-        btn.classList.toggle("playing",playing);
-        btn.classList.toggle("muted",!playing);
-        btn.title=playing?"Jingle Bells đang phát (bấm để tắt)":"Nhạc nền đã tắt (bấm để bật)";
-      }
-      function scheduleNote(){
-        if(!playing||userMuted)return;
-        var item=jingle[step%jingle.length];
-        step++;
-        try{
-          var AC=window.AudioContext||window.webkitAudioContext;
-          if(AC){
-            if(!synthCtx)synthCtx=new AC();
-            if(synthCtx.state==="suspended")synthCtx.resume();
-            var osc=synthCtx.createOscillator();
-            var gain=synthCtx.createGain();
-            osc.type="triangle";
-            osc.frequency.value=item[0];
-            gain.gain.setValueAtTime(0.001,synthCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.04,synthCtx.currentTime+0.03);
-            gain.gain.exponentialRampToValueAtTime(0.0001,synthCtx.currentTime+Math.max(0.18,item[1]/1000));
-            osc.connect(gain);
-            gain.connect(synthCtx.destination);
-            osc.start();
-            osc.stop(synthCtx.currentTime+Math.max(0.2,item[1]/1000+0.04));
-          }
-        }catch(e){}
-        synthTimer=setTimeout(scheduleNote,item[1]);
-      }
-      function startJingle(){
-        stopJingle();
-        setBubbleUI(true);
-        scheduleNote();
-      }
-      function stopJingle(){
-        if(synthTimer){clearTimeout(synthTimer);synthTimer=null;}
-      }
-      function tryAutoPlay(){
-        if(userMuted)return;
-        if(audio&&audio.getAttribute("src")){
-          audio.volume=0.35;
-          var p=audio.play();
-          if(p&&typeof p.then==="function"){
-            p.then(function(){
-              stopJingle();
-              setBubbleUI(true);
-            }).catch(function(){
-              startJingle();
-            });
-            return;
-          }
-        }
-        startJingle();
-      }
-      window.toggleMusic=function(){
-        if(playing){
-          userMuted=true;
-          if(audio)audio.pause();
-          stopJingle();
-          setBubbleUI(false);
-        }else{
-          userMuted=false;
-          if(audio&&audio.getAttribute("src")){
-            audio.volume=0.35;
-            var p=audio.play();
-            if(p&&typeof p.then==="function"){
-              p.then(function(){stopJingle();setBubbleUI(true);}).catch(function(){startJingle();});
-              return;
-            }
-          }
-          startJingle();
-        }
-      };
-      if(audio){
-        audio.addEventListener("error",function(){
-          if(!userMuted)startJingle();
-        });
-      }
-      window.addEventListener("DOMContentLoaded",function(){tryAutoPlay();});
-      setTimeout(function(){if(!playing&&!userMuted)tryAutoPlay();},150);
-      function unlockOnce(){
-        if(userMuted)return;
-        if(synthCtx&&synthCtx.state==="suspended"){synthCtx.resume().catch(function(){});}
-        if(!playing)tryAutoPlay();
-      }
-      ["pointerdown","keydown","touchstart"].forEach(function(ev){
-        document.addEventListener(ev,unlockOnce,{passive:true});
-      });
-    })();    })();
-
-  </script>
+</script>
 </body>
 </html>
