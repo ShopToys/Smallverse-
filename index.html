@@ -163,6 +163,27 @@
     .catalog-chip{background:#fff;border:1px solid #e5dcd2;color:#5c4b41;border-radius:99px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer}
     .catalog-chip.on{background:#d97706;color:#fff;border-color:#d97706}
 
+
+    .top-stage{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+    .top-stage-main{min-width:0}
+    .pc-bxh-panel{display:none}
+    @media(min-width:900px){
+      .top-stage{grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:18px;align-items:stretch}
+      .pc-bxh-panel{display:flex;flex-direction:column;background:rgba(255,252,248,.94);border:1px solid #ede5dc;border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 8px 24px rgba(44,34,30,.12);max-height:540px}
+      .pc-bxh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+      .pc-bxh-head h2{font-size:15px;font-weight:800;color:#2c221e}
+      .pc-bxh-open{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer}
+      .pc-bxh-open:hover{background:#fde68a}
+      .pc-bxh-search{width:100%;padding:7px 10px;border:1px solid #e5dcd2;border-radius:9px;font-size:12px;margin-bottom:8px;outline:none;background:#fff;color:#2c221e}
+      .pc-bxh-search:focus{border-color:#d97706}
+      .pc-bxh-list{display:flex;flex-direction:column;gap:7px;overflow-y:auto;padding-right:2px;flex:1}
+      .pc-bxh-list .bxh-row{padding:8px 10px;gap:9px;border-radius:12px}
+      .pc-bxh-list .bxh-rank{width:28px;height:28px;font-size:12px}
+      .pc-bxh-list .bxh-name{font-size:13px}
+      .pc-bxh-list .bxh-score b{font-size:12.5px}
+      .pc-bxh-foot{margin-top:8px;font-size:10.5px;color:#78716c;text-align:center}
+    }
+
   </style>
 </head>
 <body>
@@ -229,10 +250,23 @@
   <section class="top-noel-zone">
     <div class="top-noel-bg" aria-hidden="true"></div>
     <main class="c top-noel-overlay">
-      <div class="hero"><div id="slides" class="slides"></div><div id="dots" class="dots"></div></div>
-      <div id="newSection">
-        <h2 class="sec">🎄 SẢN PHẨM MỚI LÊN KỆ</h2>
-        <div id="nrow" class="nrow"></div>
+      <div class="top-stage">
+        <div class="top-stage-main">
+          <div class="hero"><div id="slides" class="slides"></div><div id="dots" class="dots"></div></div>
+          <div id="newSection">
+            <h2 class="sec">🎄 SẢN PHẨM MỚI LÊN KỆ</h2>
+            <div id="nrow" class="nrow"></div>
+          </div>
+        </div>
+        <aside id="pcBxhPanel" class="pc-bxh-panel" aria-label="Bảng xếp hạng khách hàng PC">
+          <div class="pc-bxh-head">
+            <h2>🏆 BXH KHÁCH HÀNG</h2>
+            <button type="button" class="pc-bxh-open" onclick="openBXH()">Mở rộng</button>
+          </div>
+          <input id="pcBxhSearch" class="pc-bxh-search" placeholder="🔍 Tìm khách hàng..." oninput="renderBXH(BXH_DATA)"/>
+          <div id="pcBxhList" class="pc-bxh-list"></div>
+          <div class="pc-bxh-foot">Đồng bộ trực tiếp từ Google Sheet</div>
+        </aside>
       </div>
     </main>
   </section>
@@ -316,8 +350,8 @@
     }
     var ITEMS=[
       {isNew:1,featured:1,preorder:0,limited:1,sku:"BLK-71197",name:"Set Blokees Hero10 Optimus Yearly Version (Full 6 Mẫu)",category:"Blokees Hero10",price:1700000,memberPrice:1600000,stock:1,image:"Optimus-set.jpg",gallery:"Optimus-set.jpg|Optimus-set-1.jpg|Optimus-set-2.jpg|Optimus-set-3.jpg|Optimus-set-4.jpg|Optimus-set-5.jpg|Optimus-set-6.jpg|Optimus-set-7.jpg",desc:"• Trọn bộ 1 set gồm 6 phiên bản Optimus Prime (282 chi tiết), hàng lắp ráp chính hãng Blokees dòng Hero10.\n• Đầy đủ vũ khí và đế đứng trưng bày cho từng mẫu.\n• Phù hợp trưng bày kệ mô hình hoặc sưu tầm trọn bộ."},
-      {isNew:1,featured:1,preorder:0,limited:0,sku:"BLK-71196",name:"Blokees Autobot Megatron (Comic Version)",category:"Action Edition",price:729000,memberPrice:690000,stock:2,image:"Megatron.jpg",gallery:"Megatron.jpg|Megatron-mau.jpg|Megatron-2.jpg",desc:"• Mô hình lắp ráp dòng Action Edition / Legend Series (321 chi tiết), tạo hình theo phong cách Comic (IDW).\n• Phần ngực mở có tích hợp đèn LED, khớp cử động linh hoạt, không cần dùng keo hay sơn.\n• Kèm pháo Fusion cỡ lớn, tay thay thế và đế trưng bày."},
-      {isNew:1,featured:0,preorder:0,limited:1,sku:"BLK-WHEELS",name:"Bộ Xe Blokees Wheels Transformers Gold Edition",category:"Blokees Wheels",price:829000,memberPrice:780000,stock:1,image:"Xe.jpg",gallery:"Xe.jpg",desc:"• Trọn bộ 6 mẫu xe/phương tiện Transformers phủ tông vàng nổi bật dòng Blokees Wheels Gold Edition.\n• Kiểu dáng nhỏ gọn, chi tiết sắc nét, dễ trưng bày trên bàn làm việc hoặc kệ sưu tầm."},
+      {isNew:1,featured:1,preorder:0,limited:0,sku:"BLK-71196",name:"Blokees Autobot Megatron (Comic Version)",category:"Action Figure",price:729000,memberPrice:690000,stock:2,image:"Megatron.jpg",gallery:"Megatron.jpg|Megatron-mau.jpg|Megatron-2.jpg",desc:"• Mô hình lắp ráp dòng Action Edition / Legend Series (321 chi tiết), tạo hình theo phong cách Comic (IDW).\n• Phần ngực mở có tích hợp đèn LED, khớp cử động linh hoạt, không cần dùng keo hay sơn.\n• Kèm pháo Fusion cỡ lớn, tay thay thế và đế trưng bày."},
+      {isNew:1,featured:0,preorder:0,limited:1,sku:"BLK-WHEELS",name:"Bộ Xe Blokees Wheels Transformers Gold Edition",category:"Blokees Wheel",price:829000,memberPrice:780000,stock:1,image:"Xe.jpg",gallery:"Xe.jpg",desc:"• Trọn bộ 6 mẫu xe/phương tiện Transformers phủ tông vàng nổi bật dòng Blokees Wheels Gold Edition.\n• Kiểu dáng nhỏ gọn, chi tiết sắc nét, dễ trưng bày trên bàn làm việc hoặc kệ sưu tầm."},
       {isNew:0,featured:0,preorder:1,sku:"BLK-71112",name:"Blokees Transformers Galvatron II (Hero10)",category:"Blokees Hero10",price:900000,memberPrice:850000,stock:0,image:"Galvatron.jpg",gallery:"Galvatron.jpg",desc:"• Mô hình lắp ráp dòng Hero10 Series (45 chi tiết), dễ lắp ráp với các khớp linh hoạt.\n• Kèm pháo và đế đứng, phù hợp sưu tầm đủ bộ Hero10."}
     ];
     var fmt=v=>(Number(String(v).replace(/[^\d]/g,""))||0).toLocaleString("vi-VN")+"đ";
@@ -328,13 +362,15 @@
     function goS(n){var t=heroList().length;if(!t)return;sIdx=(n+t)%t;document.getElementById("slides").style.transform=`translateX(-${sIdx*100}%)`;document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("on",i===sIdx));}
     function hero(){var l=heroList();document.getElementById("slides").innerHTML=l.map(p=>{var idx=ITEMS.indexOf(p);return `<div class="slide" onclick="openM(${idx})"><img src="${p.image}" onerror="this.style.display='none'"/><div class="stxt"><span>Nổi bật</span><h2>${p.name} — ${fmt(p.price)}</h2></div></div>`;}).join("");document.getElementById("dots").innerHTML=l.map((_,i)=>`<button class="dot ${i===0?'on':''}" onclick="goS(${i})"></button>`).join("");clearInterval(sT);if(l.length>1)sT=setInterval(()=>goS(sIdx+1),3500);}
     function parseCSVRows(t){var rows=[],row=[],cell="",q=false;for(var i=0;i<t.length;i++){var ch=t[i],nx=t[i+1];if(ch=='"'&&q&&nx=='"'){cell+='"';i++;}else if(ch=='"'){q=!q;}else if(ch==','&&!q){row.push(cell.trim());cell="";}else if((ch=='\n'||ch=='\r')&&!q){if(ch=='\r'&&nx=='\n')i++;row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);row=[];cell="";}else{cell+=ch;}}if(cell||row.length){row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);}return rows;}
-    function csv(t){var rows=parseCSVRows(t);if(!rows.length)return[];var h=rows[0].map(x=>x.toLowerCase().trim());return rows.slice(1).map((c,idx)=>{var o={};h.forEach((k,i)=>o[k]=(c[i]||"").trim());var vis=(o["hiển thị trên web"]||o["hien thi tren web"]||o["visible"]||"").toUpperCase();if(vis==="FALSE"||vis==="0"||vis==="NO")return null;var name=o["tên sản phẩm"]||o["ten san pham"]||o["name"]||"";if(!name)return null;var sku=o["mã sp"]||o["ma sp"]||o["sku"]||"";var category=o["danh mục"]||o["danh muc"]||o["category"]||"Mô hình";var price=Number(String(o["giá bán (vnđ)"]||o["gia ban (vnd)"]||o["giá bán"]||o["gia ban"]||o["price"]||"0").replace(/[^\d]/g,""))||0;var memberPrice=Number(String(o["giá member (vnđ)"]||o["gia member (vnd)"]||o["giá member"]||o["member"]||o["memberprice"]||"0").replace(/[^\d]/g,""))||0;var stock=Number(String(o["số lượng tồn"]||o["so luong ton"]||o["stock"]||"0").replace(/[^\d-]/g,""))||0;var rawPre=String(o["pre-order"]||o["preorder"]||o["pre order"]||o["đặt trước"]||o["dat truoc"]||o["trạng thái"]||o["trang thai"]||"").trim().toUpperCase();var preorder=(rawPre==="TRUE"||rawPre==="1"||rawPre==="CÓ"||rawPre==="YES"||rawPre.includes("PRE-ORDER")||rawPre.includes("PREORDER")||rawPre.includes("ĐẶT TRƯỚC"))?1:0;var rawLtd=String(o["limited edition"]||o["limited"]||o["hàng limited edition"]||o["hang limited edition"]||o["bản giới hạn"]||o["ban gioi han"]||"").trim().toUpperCase();var limited=(rawLtd==="TRUE"||rawLtd==="1"||rawLtd==="CÓ"||rawLtd==="YES"||rawLtd.includes("LIMITED"))?1:0;var image=o["file ảnh chính"]||o["file anh chinh"]||o["image"]||"";var rawGal=o["ảnh phụ"]||o["ảnh phụ (cách nhau dấu phẩy)"]||o["anh phu"]||o["gallery"]||"";var galParts=rawGal.split(/[|,]/).map(s=>s.trim()).filter(Boolean);if(image&&!galParts.includes(image))galParts.unshift(image);var gallery=galParts.join("|");var desc=o["mô tả ngắn"]||o["mo ta ngan"]||o["mô tả"]||o["mo ta"]||o["desc"]||"";var rawFeat=String(o["nổi bật"]||o["noi bat"]||o["featured"]||"").trim().toUpperCase();var featured=(rawFeat==="TRUE"||rawFeat==="1"||rawFeat==="CÓ"||rawFeat==="YES")?1:0;var rawNew=String(o["mới lên kệ"]||o["moi len ke"]||o["mới"]||o["moi"]||o["isnew"]||o["new"]||"").trim().toUpperCase();var isNew=(rawNew==="1"||rawNew==="TRUE"||rawNew==="CÓ"||rawNew==="CO"||rawNew==="YES"||rawNew==="TICK"||rawNew==="X")?1:0;return {isNew,featured,preorder,limited,sku,name,category,price,memberPrice,stock,image,gallery,desc};}).filter(Boolean);}
+    function csv(t){var rows=parseCSVRows(t);if(!rows.length)return[];var h=rows[0].map(x=>x.toLowerCase().trim());return rows.slice(1).map((c,idx)=>{var o={};h.forEach((k,i)=>o[k]=(c[i]||"").trim());var vis=(o["hiển thị trên web"]||o["hien thi tren web"]||o["visible"]||"").toUpperCase();if(vis==="FALSE"||vis==="0"||vis==="NO")return null;var name=o["tên sản phẩm"]||o["ten san pham"]||o["name"]||"";if(!name)return null;var sku=o["mã sp"]||o["ma sp"]||o["sku"]||"";var category=o["danh mục"]||o["danh muc"]||o["category"]||"Mô hình";
+    if(category.toLowerCase()==="figure")category="Action Figure";
+    if(category.toLowerCase()==="phương tiện"||category.toLowerCase()==="phuong tien")category="Blokees Wheel";var price=Number(String(o["giá bán (vnđ)"]||o["gia ban (vnd)"]||o["giá bán"]||o["gia ban"]||o["price"]||"0").replace(/[^\d]/g,""))||0;var memberPrice=Number(String(o["giá member (vnđ)"]||o["gia member (vnd)"]||o["giá member"]||o["member"]||o["memberprice"]||"0").replace(/[^\d]/g,""))||0;var stock=Number(String(o["số lượng tồn"]||o["so luong ton"]||o["stock"]||"0").replace(/[^\d-]/g,""))||0;var rawPre=String(o["pre-order"]||o["preorder"]||o["pre order"]||o["đặt trước"]||o["dat truoc"]||o["trạng thái"]||o["trang thai"]||"").trim().toUpperCase();var preorder=(rawPre==="TRUE"||rawPre==="1"||rawPre==="CÓ"||rawPre==="YES"||rawPre.includes("PRE-ORDER")||rawPre.includes("PREORDER")||rawPre.includes("ĐẶT TRƯỚC"))?1:0;var rawLtd=String(o["limited edition"]||o["limited"]||o["hàng limited edition"]||o["hang limited edition"]||o["bản giới hạn"]||o["ban gioi han"]||"").trim().toUpperCase();var limited=(rawLtd==="TRUE"||rawLtd==="1"||rawLtd==="CÓ"||rawLtd==="YES"||rawLtd.includes("LIMITED"))?1:0;var image=o["file ảnh chính"]||o["file anh chinh"]||o["image"]||"";var rawGal=o["ảnh phụ"]||o["ảnh phụ (cách nhau dấu phẩy)"]||o["anh phu"]||o["gallery"]||"";var galParts=rawGal.split(/[|,]/).map(s=>s.trim()).filter(Boolean);if(image&&!galParts.includes(image))galParts.unshift(image);var gallery=galParts.join("|");var desc=o["mô tả ngắn"]||o["mo ta ngan"]||o["mô tả"]||o["mo ta"]||o["desc"]||"";var rawFeat=String(o["nổi bật"]||o["noi bat"]||o["featured"]||"").trim().toUpperCase();var featured=(rawFeat==="TRUE"||rawFeat==="1"||rawFeat==="CÓ"||rawFeat==="YES")?1:0;var rawNew=String(o["mới lên kệ"]||o["moi len ke"]||o["mới"]||o["moi"]||o["isnew"]||o["new"]||"").trim().toUpperCase();var isNew=(rawNew==="1"||rawNew==="TRUE"||rawNew==="CÓ"||rawNew==="CO"||rawNew==="YES"||rawNew==="TICK"||rawNew==="X")?1:0;return {isNew,featured,preorder,limited,sku,name,category,price,memberPrice,stock,image,gallery,desc};}).filter(Boolean);}
     function start(l){if(l&&l.length)ITEMS=l;hero();function isNewItem(p){if(!p)return false;var v=p.isNew!==undefined?p.isNew:p.isnew;return v===1||v===true||["1","TRUE","CÓ","CO","YES","TICK","X"].includes(String(v||"").trim().toUpperCase());}var n=ITEMS.filter(isNewItem);var newSec=document.getElementById("newSection");if(newSec)newSec.style.display=n.length?"":"none";document.getElementById("nrow").innerHTML=n.map(p=>card(p,1)).join("");var cs=["Tất cả",...new Set(ITEMS.map(x=>x.category).filter(Boolean))];document.getElementById("cats").innerHTML=cs.map(c=>`<button class="cat ${c===curCat?'on':''}" onclick="curCat='${c}';start()">${c}</button>`).join("");draw();}
     var menuFilterKw="",menuFilterLabel="",menuGroup="home",currentPage="home";
     var TRANSFORMERS_TABS=[
       {label:"Tất cả",kw:""},
       {label:"Action Figure",kw:"action"},
-      {label:"Hero",kw:"hero"},
+      {label:"Dòng Hero",kw:"hero"},
       {label:"Defenders",kw:"defender"},
       {label:"Galaxy",kw:"galaxy"},
       {label:"Shining",kw:"shining"}
@@ -474,11 +510,8 @@
       if(t>=3000000)return "VIP Bạc";
       return "Member";
     }
-    function renderBXH(list){
-      var el=document.getElementById("bxhList");
+    function renderBXHListTo(el, kw, sorted){
       if(!el)return;
-      var kw=(document.getElementById("bxhSearch")?document.getElementById("bxhSearch").value:"").trim().toLowerCase();
-      var sorted=(list||[]).slice().sort(function(a,b){return (Number(b.total)||0)-(Number(a.total)||0);});
       var filtered=kw?sorted.filter(function(c){return String(c.name||"").toLowerCase().includes(kw);}):sorted;
       if(!filtered.length){el.innerHTML='<p style="text-align:center;color:#78716c;font-size:13px;padding:12px 0">Không tìm thấy tên khách hàng nào.</p>';return;}
       el.innerHTML=filtered.map(function(c){
@@ -489,6 +522,13 @@
         var tier=c.tier?`<span class="bxh-tier">${c.tier}</span>`:"";
         return `<div class="bxh-row ${cls}"><div class="bxh-rank">${badge}</div><div class="bxh-info"><div class="bxh-name">${c.name}</div><div class="bxh-sub">${tier}${ord}</div></div><div class="bxh-score"><b>${fmt(c.total)}</b><small>Tổng chi tiêu</small></div></div>`;
       }).join("");
+    }
+    function renderBXH(list){
+      var sorted=(list||[]).slice().sort(function(a,b){return (Number(b.total)||0)-(Number(a.total)||0);});
+      var modalKw=(document.getElementById("bxhSearch")?document.getElementById("bxhSearch").value:"").trim().toLowerCase();
+      var pcKw=(document.getElementById("pcBxhSearch")?document.getElementById("pcBxhSearch").value:"").trim().toLowerCase();
+      renderBXHListTo(document.getElementById("bxhList"), modalKw, sorted);
+      renderBXHListTo(document.getElementById("pcBxhList"), pcKw, sorted);
     }
     function parseBXHCSV(t){
       var rows=parseCSVRows(t);
@@ -507,7 +547,8 @@
     function openBXH(){
       renderBXH(BXH_DATA);
       document.getElementById("bxhModal").classList.add("open");
-      loadBXH();
+      renderBXH(BXH_DATA);
+    loadBXH();
     }
     function loadBXH(){
       if(!BXH_CSV_URL)return;
@@ -517,7 +558,7 @@
           var parsed=parseBXHCSV(t);
           if(parsed.length){
             BXH_DATA=parsed;
-            if(document.getElementById("bxhModal").classList.contains("open"))renderBXH(BXH_DATA);
+            renderBXH(BXH_DATA);
           }
         })
         .catch(()=>{});
