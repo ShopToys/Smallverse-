@@ -122,10 +122,74 @@
     .bxh-score b{display:block;font-size:14px;color:#c2410c}
     .bxh-score small{font-size:10px;color:#9c897d;font-weight:600}
     .bxh-note{margin-top:12px;font-size:11px;color:#78716c;text-align:center;line-height:1.5;border-top:1px dashed #e5dcd2;padding-top:10px}
+  
+    .menu-btn{background:rgba(255,255,255,.12);color:#fef3c7;border:1px solid rgba(251,191,36,.35);border-radius:12px;padding:8px 12px;font-size:16px;font-weight:800;cursor:pointer;line-height:1;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .menu-btn:hover{background:rgba(251,191,36,.2);border-color:#fbbf24}
+    .menu-btn:active{transform:scale(.95)}
+    .nav-backdrop{position:fixed;inset:0;background:rgba(28,21,18,.45);backdrop-filter:blur(2px);z-index:55;display:none}
+    .nav-backdrop.open{display:block}
+    .nav-drawer{position:fixed;top:0;right:-320px;width:290px;max-width:85vw;height:100vh;background:#fffcf8;box-shadow:-8px 0 28px rgba(44,34,30,.22);z-index:60;display:flex;flex-direction:column;transition:right .28s ease;overflow-y:auto}
+    .nav-drawer.open{right:0}
+    .nav-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:#2c221e;color:#fef3c7}
+    .nav-head h3{font-size:16px;font-weight:800;letter-spacing:.4px}
+    .nav-close{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:99px;width:30px;height:30px;font-size:14px;font-weight:800;cursor:pointer}
+    .nav-list{padding:10px 12px 24px;display:flex;flex-direction:column;gap:4px}
+    .nav-item{width:100%;text-align:left;background:transparent;border:none;padding:11px 12px;border-radius:10px;font-size:14px;font-weight:700;color:#2c221e;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+    .nav-item:hover{background:#f3ece4;color:#b45309}
+    .nav-sub{display:none;flex-direction:column;gap:2px;padding-left:14px;margin-top:2px;border-left:2px solid #fde68a;margin-left:14px}
+    .nav-sub.open{display:flex}
+    .nav-sub-item{width:100%;text-align:left;background:transparent;border:none;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:700;color:#5c4b41;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+    .nav-sub-item:hover{background:#fef3c7;color:#92400e}
+    .nav-sub2{display:none;flex-direction:column;gap:2px;padding-left:12px;margin:2px 0 4px 12px;border-left:2px solid #e5dcd2}
+    .nav-sub2.open{display:flex}
+    .nav-leaf{width:100%;text-align:left;background:transparent;border:none;padding:7px 10px;border-radius:7px;font-size:12.5px;font-weight:600;color:#5c4b41;cursor:pointer}
+    .nav-leaf:hover{background:#fff7ed;color:#c2410c}
+    .nav-arrow{font-size:11px;opacity:.7;transition:transform .2s}
+    .nav-toggle.open .nav-arrow{transform:rotate(90deg)}
+    .active-filter-bar{display:none;align-items:center;justify-content:space-between;background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:8px 12px;border-radius:10px;margin-top:12px;font-size:12.5px;font-weight:700}
+    .active-filter-bar.show{display:flex}
+    .active-filter-bar button{background:#92400e;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}
+
   </style>
 </head>
 <body>
   <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
+
+  <div id="navBackdrop" class="nav-backdrop" onclick="closeMenu()"></div>
+  <aside id="navDrawer" class="nav-drawer" aria-label="Mục lục">
+    <div class="nav-head">
+      <h3>📂 MỤC LỤC</h3>
+      <button type="button" class="nav-close" onclick="closeMenu()" aria-label="Đóng">✕</button>
+    </div>
+    <nav class="nav-list">
+      <button type="button" class="nav-item" onclick="goHome()">🏠 Trang chủ</button>
+      <div>
+        <button type="button" class="nav-item nav-toggle" onclick="toggleSub('subBlokees', this)">
+          <span>🤖 Blokees</span>
+          <span class="nav-arrow">▶</span>
+        </button>
+        <div id="subBlokees" class="nav-sub">
+          <button type="button" class="nav-sub-item" onclick="filterByMenu('Blokees - Marvel', 'marvel')">Marvel</button>
+          <div>
+            <button type="button" class="nav-sub-item nav-toggle" onclick="toggleSub('subTransformers', this)">
+              <span>Transformers</span>
+              <span class="nav-arrow">▶</span>
+            </button>
+            <div id="subTransformers" class="nav-sub2">
+              <button type="button" class="nav-leaf" onclick="filterByMenu('Transformers - Action Figure', 'action')">• Action Figure</button>
+              <button type="button" class="nav-leaf" onclick="filterByMenu('Transformers - Hero', 'hero')">• Hero</button>
+              <button type="button" class="nav-leaf" onclick="filterByMenu('Transformers - Defenders', 'defender')">• Defenders</button>
+              <button type="button" class="nav-leaf" onclick="filterByMenu('Transformers - Galaxy', 'galaxy')">• Galaxy</button>
+              <button type="button" class="nav-leaf" onclick="filterByMenu('Transformers - Shining', 'shining')">• Shining</button>
+            </div>
+          </div>
+          <button type="button" class="nav-sub-item" onclick="filterByMenu('Blokees - DC', 'dc')">DC</button>
+          <button type="button" class="nav-sub-item" onclick="filterByMenu('Blokees - Anime', 'anime')">Anime</button>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
   <header>
     <div class="xmas-lights" aria-hidden="true">
       <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -144,6 +208,7 @@
       <div class="hdr-actions">
         <button type="button" class="bxh-btn" onclick="openBXH()">🏆 BXH</button>
         <input id="q" class="q" placeholder="🔍 Tìm mô hình, mã SKU..." oninput="draw()"/>
+        <button type="button" class="menu-btn" onclick="toggleMenu()" aria-label="Mở mục lục" title="Mục lục">☰</button>
       </div>
     </div>
   </header>
@@ -158,7 +223,7 @@
     </main>
   </section>
   <div id="cats" class="cats"></div>
-  <main class="c"><div id="grid" class="grid"></div></main>
+  <main class="c"><div id="activeFilterBar" class="active-filter-bar"><span id="activeFilterText"></span><button type="button" onclick="goHome()">Xem tất cả</button></div><div id="grid" class="grid"></div></main>
   <div id="modal" class="modal" onclick="if(event.target===this)this.classList.remove('open')"><div class="box"><button class="cls" onclick="document.getElementById('modal').classList.remove('open')">✕ Đóng</button><img id="mImg" src="" onerror="this.style.display='none'"/><div id="mGal" class="gal"></div><div class="m-head"><h2 id="mName"></h2><span id="mLtd" class="m-ltd" style="display:none">Limited</span></div><div id="mStk" class="stk"></div><div id="mPrc" class="prc"></div><div id="mMem" class="m-mem" style="display:none"></div><div id="mDsc" class="dsc"></div><a id="zBtn" class="zalo" href="#">💬 Chốt đơn qua Zalo (0559.422.866)</a></div></div>
   <div id="bxhModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="box bxh-box">
@@ -234,7 +299,59 @@
     function parseCSVRows(t){var rows=[],row=[],cell="",q=false;for(var i=0;i<t.length;i++){var ch=t[i],nx=t[i+1];if(ch=='"'&&q&&nx=='"'){cell+='"';i++;}else if(ch=='"'){q=!q;}else if(ch==','&&!q){row.push(cell.trim());cell="";}else if((ch=='\n'||ch=='\r')&&!q){if(ch=='\r'&&nx=='\n')i++;row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);row=[];cell="";}else{cell+=ch;}}if(cell||row.length){row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);}return rows;}
     function csv(t){var rows=parseCSVRows(t);if(!rows.length)return[];var h=rows[0].map(x=>x.toLowerCase().trim());return rows.slice(1).map((c,idx)=>{var o={};h.forEach((k,i)=>o[k]=(c[i]||"").trim());var vis=(o["hiển thị trên web"]||o["hien thi tren web"]||o["visible"]||"").toUpperCase();if(vis==="FALSE"||vis==="0"||vis==="NO")return null;var name=o["tên sản phẩm"]||o["ten san pham"]||o["name"]||"";if(!name)return null;var sku=o["mã sp"]||o["ma sp"]||o["sku"]||"";var category=o["danh mục"]||o["danh muc"]||o["category"]||"Mô hình";var price=Number(String(o["giá bán (vnđ)"]||o["gia ban (vnd)"]||o["giá bán"]||o["gia ban"]||o["price"]||"0").replace(/[^\d]/g,""))||0;var memberPrice=Number(String(o["giá member (vnđ)"]||o["gia member (vnd)"]||o["giá member"]||o["member"]||o["memberprice"]||"0").replace(/[^\d]/g,""))||0;var stock=Number(String(o["số lượng tồn"]||o["so luong ton"]||o["stock"]||"0").replace(/[^\d-]/g,""))||0;var rawPre=String(o["pre-order"]||o["preorder"]||o["pre order"]||o["đặt trước"]||o["dat truoc"]||o["trạng thái"]||o["trang thai"]||"").trim().toUpperCase();var preorder=(rawPre==="TRUE"||rawPre==="1"||rawPre==="CÓ"||rawPre==="YES"||rawPre.includes("PRE-ORDER")||rawPre.includes("PREORDER")||rawPre.includes("ĐẶT TRƯỚC"))?1:0;var rawLtd=String(o["limited edition"]||o["limited"]||o["hàng limited edition"]||o["hang limited edition"]||o["bản giới hạn"]||o["ban gioi han"]||"").trim().toUpperCase();var limited=(rawLtd==="TRUE"||rawLtd==="1"||rawLtd==="CÓ"||rawLtd==="YES"||rawLtd.includes("LIMITED"))?1:0;var image=o["file ảnh chính"]||o["file anh chinh"]||o["image"]||"";var rawGal=o["ảnh phụ"]||o["ảnh phụ (cách nhau dấu phẩy)"]||o["anh phu"]||o["gallery"]||"";var galParts=rawGal.split(/[|,]/).map(s=>s.trim()).filter(Boolean);if(image&&!galParts.includes(image))galParts.unshift(image);var gallery=galParts.join("|");var desc=o["mô tả ngắn"]||o["mo ta ngan"]||o["mô tả"]||o["mo ta"]||o["desc"]||"";var rawFeat=String(o["nổi bật"]||o["noi bat"]||o["featured"]||"").trim().toUpperCase();var featured=(rawFeat==="TRUE"||rawFeat==="1"||rawFeat==="CÓ"||rawFeat==="YES")?1:0;var rawNew=String(o["mới lên kệ"]||o["moi len ke"]||o["mới"]||o["moi"]||o["isnew"]||o["new"]||"").trim().toUpperCase();var isNew=(rawNew==="1"||rawNew==="TRUE"||rawNew==="CÓ"||rawNew==="CO"||rawNew==="YES"||rawNew==="TICK"||rawNew==="X")?1:0;return {isNew,featured,preorder,limited,sku,name,category,price,memberPrice,stock,image,gallery,desc};}).filter(Boolean);}
     function start(l){if(l&&l.length)ITEMS=l;hero();function isNewItem(p){if(!p)return false;var v=p.isNew!==undefined?p.isNew:p.isnew;return v===1||v===true||["1","TRUE","CÓ","CO","YES","TICK","X"].includes(String(v||"").trim().toUpperCase());}var n=ITEMS.filter(isNewItem);var newSec=document.getElementById("newSection");if(newSec)newSec.style.display=n.length?"":"none";document.getElementById("nrow").innerHTML=n.map(p=>card(p,1)).join("");var cs=["Tất cả",...new Set(ITEMS.map(x=>x.category).filter(Boolean))];document.getElementById("cats").innerHTML=cs.map(c=>`<button class="cat ${c===curCat?'on':''}" onclick="curCat='${c}';start()">${c}</button>`).join("");draw();}
-    function draw(){var kw=document.getElementById("q").value.toLowerCase();document.getElementById("grid").innerHTML=ITEMS.filter(p=>(curCat==="Tất cả"||p.category===curCat)&&(p.name+p.sku).toLowerCase().includes(kw)).map(p=>card(p,0)).join("");}
+    var menuFilterKw="",menuFilterLabel="";
+    function toggleMenu(){
+      document.getElementById("navDrawer").classList.toggle("open");
+      document.getElementById("navBackdrop").classList.toggle("open");
+    }
+    function closeMenu(){
+      document.getElementById("navDrawer").classList.remove("open");
+      document.getElementById("navBackdrop").classList.remove("open");
+    }
+    function toggleSub(id,btn){
+      var el=document.getElementById(id);
+      if(!el)return;
+      el.classList.toggle("open");
+      if(btn)btn.classList.toggle("open");
+    }
+    function goHome(){
+      curCat="Tất cả";
+      menuFilterKw="";
+      menuFilterLabel="";
+      var qEl=document.getElementById("q");
+      if(qEl)qEl.value="";
+      closeMenu();
+      start();
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function filterByMenu(label,keyword){
+      curCat="Tất cả";
+      menuFilterKw=(keyword||"").toLowerCase();
+      menuFilterLabel=label||"";
+      var qEl=document.getElementById("q");
+      if(qEl)qEl.value="";
+      closeMenu();
+      start();
+      var g=document.getElementById("activeFilterBar");
+      if(g)g.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function draw(){
+      var kw=document.getElementById("q").value.toLowerCase();
+      var bar=document.getElementById("activeFilterBar");
+      var barTxt=document.getElementById("activeFilterText");
+      if(bar&&barTxt){
+        if(menuFilterKw){bar.classList.add("show");barTxt.textContent="📂 Đang xem: "+menuFilterLabel;}
+        else{bar.classList.remove("show");}
+      }
+      var list=ITEMS.filter(function(p){
+        var hay=(p.name+" "+p.sku+" "+p.category+" "+(p.desc||"")).toLowerCase();
+        var okCat=(curCat==="Tất cả"||p.category===curCat);
+        var okQ=!kw||(p.name+" "+p.sku+" "+p.category).toLowerCase().includes(kw);
+        var okMenu=!menuFilterKw||hay.includes(menuFilterKw);
+        return okCat&&okQ&&okMenu;
+      });
+      document.getElementById("grid").innerHTML=list.length?list.map(p=>card(p,0)).join(""):'<p style="grid-column:1/-1;text-align:center;color:#78716c;padding:24px 0;font-size:13px">Chưa có sản phẩm nào trong mục này.</p>';
+    }
     function setM(el,s){var m=document.getElementById("mImg");m.src=s;m.style.display="block";document.querySelectorAll("#mGal img").forEach(x=>x.classList.remove("on"));el.classList.add("on");}
     function openM(i){var p=ITEMS[i],m=document.getElementById("mImg"),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p),ps=(p.gallery?p.gallery.split("|"):[p.image]).map(s=>s.trim()).filter(Boolean);if(p.image&&!ps.includes(p.image))ps.unshift(p.image);m.src=ps[0]||"";m.style.display=ps[0]?"block":"none";document.getElementById("mGal").innerHTML=ps.map((s,idx)=>`<img src="${s}" class="${idx===0?'on':''}" onclick="setM(this,'${s}')" onerror="this.remove()"/>`).join("");document.getElementById("mName").innerText=p.name+(p.sku?" ("+p.sku+")":"");var ml=document.getElementById("mLtd");ml.style.display=ltd?"inline":"none";var st=document.getElementById("mStk");if(pre){st.innerText="● Pre-order (Hàng đặt trước)";st.style.color="#7c3aed";}else{st.innerText=q>0?`● Còn hàng (Số lượng: ${q})`:"● Tạm hết hàng";st.style.color=q>0?"#15803d":"#78716c";}document.getElementById("mPrc").innerText=fmt(p.price);var mm=document.getElementById("mMem");if(mp>0){mm.style.display="inline-block";mm.innerText=`★ Giá khách hàng thân thiết (Member): ${fmt(mp)}`;}else{mm.style.display="none";}document.getElementById("mDsc").innerText=p.desc||"";var tagPre=pre?" (Pre-order)":"";var txt=`Chào Smallverse, mình muốn hỏi mua: ${p.name} (${p.sku})${tagPre} - ${fmt(p.price)}`+(mp>0?` (Member: ${fmt(mp)})`:""),zb=document.getElementById("zBtn"),dom=String.fromCharCode(104,116,116,112,115,58,47,47,122,97,108,111,46,109,101,47);zb.href=dom+ZALO+"?text="+encodeURIComponent(txt);zb.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(txt);};document.getElementById("modal").classList.add("open");}
 
