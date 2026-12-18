@@ -28,11 +28,7 @@
     .brand-title-stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
     .autobot-badge{width:20px;height:20px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 4px rgba(239,68,68,.45))}
     .top h1{font-size:19px;font-weight:800;letter-spacing:.6px;color:#fef3c7;line-height:1.15}.top p{font-size:11px;color:#d6c7be;font-style:italic;margin-top:2px}
-    .hdr-actions{display:flex;align-items:center;gap:8px;width:100%;max-width:340px}
-    .bxh-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#2c221e;border:none;border-radius:12px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 10px rgba(245,158,11,.35)}
-    .bxh-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
-    .bxh-btn:active{transform:scale(.96)}
-    .q{flex:1;min-width:0;width:100%;padding:9px 13px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;font-size:13px;outline:none}
+    .q{width:100%;max-width:260px;padding:9px 13px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;font-size:13px;outline:none}
     .q::placeholder{color:#b8a79e}.q:focus{border-color:#fbbf24;background:rgba(255,255,255,.15)}
     .top-noel-zone{position:relative;overflow:hidden;border-bottom:1px solid rgba(226,232,240,.6);padding-bottom:16px}
     .top-noel-bg{position:absolute;inset:0;background:url("noel-optimus.jpg") center 22%/cover no-repeat;filter:blur(4px) saturate(1.12);transform:scale(1.06);opacity:.42;pointer-events:none;z-index:0}
@@ -61,7 +57,7 @@
     .mem{display:block;font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;padding:2px 6px;border-radius:6px;margin-top:4px;width:fit-content}
     .modal{position:fixed;inset:0;background:rgba(28,21,18,.65);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}.modal.open{display:flex}
     .box{background:#fffcf8;border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:14px;position:relative}
-    .pol-box,.bxh-box{max-width:620px;padding:18px}
+    .pol-box{max-width:620px;padding:18px}
     .cls{position:absolute;top:8px;right:8px;background:#f3ece4;color:#3f322b;border:none;border-radius:99px;padding:5px 11px;font-weight:700;z-index:2;cursor:pointer}
     .box>img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-top:6px}
     .gal{display:flex;gap:7px;overflow-x:auto;padding:7px 0}.gal img{width:56px;height:56px;border-radius:8px;object-fit:cover;border:2px solid #e5dcd2;flex-shrink:0}.gal img.on{border-color:#d97706}
@@ -72,6 +68,33 @@
     .m-mem{font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;padding:4px 9px;border-radius:8px;display:inline-block;margin:4px 0 8px}
     .dsc{font-size:13px;color:#5c4b41;line-height:1.45;white-space:pre-line;border-top:1px solid #ede5dc;padding-top:7px}
     .zalo{display:block;width:100%;margin-top:12px;text-align:center;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px}
+    footer.sv-credit{margin-top:28px;padding:18px 14px;background:#fffcf8;border-top:1px solid #ede5dc;text-align:center;color:#5c4b41;font-size:12px;line-height:1.6}
+    .sv-credit-brand{font-weight:800;font-size:13px;color:#2c221e}
+    .sv-credit-copy{font-size:11px;font-weight:700;color:#92400e;margin-top:2px}
+    .sv-credit-dev{margin-top:6px;font-size:12px;color:#3f322b;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .sv-dev-name{font-weight:700;color:#2c221e}
+    .sv-tiktok-link{color:#2563eb;font-weight:700;text-decoration:none;border-bottom:1px dashed rgba(37,99,235,.45)}
+    .sv-tiktok-link:hover{color:#1d4ed8}
+    .sv-policy-links{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+    .sv-policy-btn{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer}
+    .sv-policy-btn:hover{background:#fde68a}
+    .pol-content{margin-top:10px;font-size:13px;color:#3f322b;line-height:1.55}
+    .pol-h1{font-size:17px;font-weight:800;color:#2c221e;margin-bottom:4px}
+    .pol-h2{font-size:15px;font-weight:800;color:#92400e;margin-bottom:2px}
+    .pol-sub{font-size:12px;color:#78716c;margin-bottom:10px}
+    .pol-h3{font-size:14px;font-weight:800;color:#2c221e;margin:12px 0 6px}
+    .pol-content p{margin-bottom:8px}
+    .pol-content ul{padding-left:18px;margin-bottom:10px}
+    .pol-content li{margin-bottom:5px}
+    .pol-content blockquote{margin:8px 0;padding:8px 12px;background:#faf7f2;border-left:3px solid #d97706;border-radius:6px;color:#3f322b}
+    .pol-content code{background:#f3ece4;padding:1px 5px;border-radius:4px;font-family:monospace;font-size:12px}
+    .pol-hr{border:none;border-top:1px solid #ede5dc;margin:12px 0}
+
+    .hdr-actions{display:flex;align-items:center;gap:8px;width:100%;max-width:340px}
+    .bxh-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#2c221e;border:none;border-radius:12px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 10px rgba(245,158,11,.35)}
+    .bxh-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .bxh-btn:active{transform:scale(.96)}
+    .pol-box,.bxh-box{max-width:620px;padding:18px}
     .bxh-head{text-align:center;margin-bottom:12px;padding-top:6px}
     .bxh-head h2{display:block;font-size:19px;font-weight:800;color:#2c221e}
     .bxh-head p{font-size:12px;color:#78716c;margin-top:4px}
@@ -99,27 +122,6 @@
     .bxh-score b{display:block;font-size:14px;color:#c2410c}
     .bxh-score small{font-size:10px;color:#9c897d;font-weight:600}
     .bxh-note{margin-top:12px;font-size:11px;color:#78716c;text-align:center;line-height:1.5;border-top:1px dashed #e5dcd2;padding-top:10px}
-    footer.sv-credit{margin-top:28px;padding:18px 14px;background:#fffcf8;border-top:1px solid #ede5dc;text-align:center;color:#5c4b41;font-size:12px;line-height:1.6}
-    .sv-credit-brand{font-weight:800;font-size:13px;color:#2c221e}
-    .sv-credit-copy{font-size:11px;font-weight:700;color:#92400e;margin-top:2px}
-    .sv-credit-dev{margin-top:6px;font-size:12px;color:#3f322b;display:flex;flex-direction:column;align-items:center;gap:6px}
-    .sv-dev-name{font-weight:700;color:#2c221e}
-    .sv-tiktok-link{color:#2563eb;font-weight:700;text-decoration:none;border-bottom:1px dashed rgba(37,99,235,.45)}
-    .sv-tiktok-link:hover{color:#1d4ed8}
-    .sv-policy-links{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-    .sv-policy-btn{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer}
-    .sv-policy-btn:hover{background:#fde68a}
-    .pol-content{margin-top:10px;font-size:13px;color:#3f322b;line-height:1.55}
-    .pol-h1{font-size:17px;font-weight:800;color:#2c221e;margin-bottom:4px}
-    .pol-h2{font-size:15px;font-weight:800;color:#92400e;margin-bottom:2px}
-    .pol-sub{font-size:12px;color:#78716c;margin-bottom:10px}
-    .pol-h3{font-size:14px;font-weight:800;color:#2c221e;margin:12px 0 6px}
-    .pol-content p{margin-bottom:8px}
-    .pol-content ul{padding-left:18px;margin-bottom:10px}
-    .pol-content li{margin-bottom:5px}
-    .pol-content blockquote{margin:8px 0;padding:8px 12px;background:#faf7f2;border-left:3px solid #d97706;border-radius:6px;color:#3f322b}
-    .pol-content code{background:#f3ece4;padding:1px 5px;border-radius:4px;font-family:monospace;font-size:12px}
-    .pol-hr{border:none;border-top:1px solid #ede5dc;margin:12px 0}
   </style>
 </head>
 <body>
@@ -166,14 +168,8 @@
         <p>Vinh danh những nhà sưu tầm đồng hành cùng Smallverse</p>
       </div>
       <input id="bxhSearch" class="bxh-search" placeholder="🔍 Gõ tên khách hàng để tìm trên BXH..." oninput="renderBXH(BXH_DATA)"/>
-      <div class="bxh-add-form">
-        <input id="bxhAddName" placeholder="Nhập tên khách hàng mới..."/>
-        <input id="bxhAddTotal" type="number" placeholder="Tổng chi tiêu (VNĐ)"/>
-        <input id="bxhAddOrders" type="number" placeholder="Số đơn" style="max-width:78px"/>
-        <button type="button" class="bxh-add-btn" onclick="addBXHCustomer()">+ Thêm tên</button>
-      </div>
       <div id="bxhList" class="bxh-list"></div>
-      <div class="bxh-note">Dữ liệu đồng bộ từ tab <b>BXH</b> trên Google Sheet. Các tên bạn gõ thêm trực tiếp ở đây sẽ hiện ngay trên bảng xếp hạng (lưu trên trình duyệt hiện tại).</div>
+      <div class="bxh-note">Dữ liệu đồng bộ trực tiếp từ Google Sheet của Smallverse.</div>
     </div>
   </div>
   <div id="polModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
@@ -242,21 +238,15 @@
     function setM(el,s){var m=document.getElementById("mImg");m.src=s;m.style.display="block";document.querySelectorAll("#mGal img").forEach(x=>x.classList.remove("on"));el.classList.add("on");}
     function openM(i){var p=ITEMS[i],m=document.getElementById("mImg"),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p),ps=(p.gallery?p.gallery.split("|"):[p.image]).map(s=>s.trim()).filter(Boolean);if(p.image&&!ps.includes(p.image))ps.unshift(p.image);m.src=ps[0]||"";m.style.display=ps[0]?"block":"none";document.getElementById("mGal").innerHTML=ps.map((s,idx)=>`<img src="${s}" class="${idx===0?'on':''}" onclick="setM(this,'${s}')" onerror="this.remove()"/>`).join("");document.getElementById("mName").innerText=p.name+(p.sku?" ("+p.sku+")":"");var ml=document.getElementById("mLtd");ml.style.display=ltd?"inline":"none";var st=document.getElementById("mStk");if(pre){st.innerText="● Pre-order (Hàng đặt trước)";st.style.color="#7c3aed";}else{st.innerText=q>0?`● Còn hàng (Số lượng: ${q})`:"● Tạm hết hàng";st.style.color=q>0?"#15803d":"#78716c";}document.getElementById("mPrc").innerText=fmt(p.price);var mm=document.getElementById("mMem");if(mp>0){mm.style.display="inline-block";mm.innerText=`★ Giá khách hàng thân thiết (Member): ${fmt(mp)}`;}else{mm.style.display="none";}document.getElementById("mDsc").innerText=p.desc||"";var tagPre=pre?" (Pre-order)":"";var txt=`Chào Smallverse, mình muốn hỏi mua: ${p.name} (${p.sku})${tagPre} - ${fmt(p.price)}`+(mp>0?` (Member: ${fmt(mp)})`:""),zb=document.getElementById("zBtn"),dom=String.fromCharCode(104,116,116,112,115,58,47,47,122,97,108,111,46,109,101,47);zb.href=dom+ZALO+"?text="+encodeURIComponent(txt);zb.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(txt);};document.getElementById("modal").classList.add("open");}
 
-    var BXH_PUB_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSxsphRJ9PPn7P586TSqG5XSljsra3ezd9k80RjbtvZ9YsZaArgFC6RCONv7_zfbUQgCwPFhVPESkUj/pubhtml";
-    var BXH_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSxsphRJ9PPn7P586TSqG5XSljsra3ezd9k80RjbtvZ9YsZaArgFC6RCONv7_zfbUQgCwPFhVPESkUj/pub?output=csv";
+    var BXH_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSvUAhCCbAMianpXNNvwZYwBGNszvHW2JBshaKWQJzWlV1aK1V_URW1heZoEgwQx77j_2PEzOPAssdk/pub?gid=0&single=true&output=csv";
     var BXH_DATA=[
-      {name:"Minh Quân",total:8500000,orders:6,tier:"VIP Kim Cương"},
-      {name:"Hoàng Anh",total:5200000,orders:4,tier:"VIP Vàng"},
-      {name:"Bảo Ngọc",total:3400000,orders:3,tier:"VIP Bạc"},
-      {name:"Tuấn Kiệt",total:2100000,orders:2,tier:"Member"},
-      {name:"Khánh Vy",total:1700000,orders:1,tier:"Member"}
+      {name:"Quang Hugo",total:11795000,orders:12,tier:"Top 1"},
+      {name:"Đặng Văn Nhật",total:8758000,orders:13,tier:"Top 2"},
+      {name:"Hoàng Phong",total:4689000,orders:4,tier:"Top 3"},
+      {name:"Hữu Thắng",total:3948000,orders:38,tier:"Member"},
+      {name:"Khánh Toàn",total:1416000,orders:8,tier:"Member"}
     ];
-    try{
-      var savedBXH=JSON.parse(localStorage.getItem("sv_bxh_extra")||"[]");
-      if(Array.isArray(savedBXH)&&savedBXH.length){
-        BXH_DATA=BXH_DATA.concat(savedBXH);
-      }
-    }catch(e){}
+    try{localStorage.removeItem("sv_bxh_extra");}catch(e){}
     function calcTier(total){
       var t=Number(total)||0;
       if(t>=8000000)return "VIP Kim Cương";
@@ -280,27 +270,6 @@
         return `<div class="bxh-row ${cls}"><div class="bxh-rank">${badge}</div><div class="bxh-info"><div class="bxh-name">${c.name}</div><div class="bxh-sub">${tier}${ord}</div></div><div class="bxh-score"><b>${fmt(c.total)}</b><small>Tổng chi tiêu</small></div></div>`;
       }).join("");
     }
-    function addBXHCustomer(){
-      var nEl=document.getElementById("bxhAddName");
-      var tEl=document.getElementById("bxhAddTotal");
-      var oEl=document.getElementById("bxhAddOrders");
-      var name=(nEl?nEl.value:"").trim();
-      if(!name){if(nEl)nEl.focus();return;}
-      var total=Number(String(tEl?tEl.value:"0").replace(/[^\d]/g,""))||0;
-      var orders=Number(String(oEl?oEl.value:"1").replace(/[^\d]/g,""))||1;
-      var newEntry={name:name,total:total,orders:orders,tier:calcTier(total)};
-      BXH_DATA.push(newEntry);
-      try{
-        var saved=JSON.parse(localStorage.getItem("sv_bxh_extra")||"[]");
-        if(!Array.isArray(saved))saved=[];
-        saved.push(newEntry);
-        localStorage.setItem("sv_bxh_extra",JSON.stringify(saved));
-      }catch(e){}
-      if(nEl)nEl.value="";
-      if(tEl)tEl.value="";
-      if(oEl)oEl.value="";
-      renderBXH(BXH_DATA);
-    }
     function parseBXHCSV(t){
       var rows=parseCSVRows(t);
       if(!rows.length)return[];
@@ -318,17 +287,22 @@
     function openBXH(){
       renderBXH(BXH_DATA);
       document.getElementById("bxhModal").classList.add("open");
+      loadBXH();
     }
-    if(BXH_CSV_URL){
-      fetch(BXH_CSV_URL).then(r=>r.text()).then(t=>{
-        var parsed=parseBXHCSV(t);
-        if(parsed.length){
-          var extra=[];
-          try{extra=JSON.parse(localStorage.getItem("sv_bxh_extra")||"[]");}catch(e){}
-          BXH_DATA=parsed.concat(Array.isArray(extra)?extra:[]);
-        }
-      }).catch(()=>{});
+    function loadBXH(){
+      if(!BXH_CSV_URL)return;
+      fetch(BXH_CSV_URL+(BXH_CSV_URL.includes("?")?"&":"?")+"t="+Date.now())
+        .then(r=>r.text())
+        .then(t=>{
+          var parsed=parseBXHCSV(t);
+          if(parsed.length){
+            BXH_DATA=parsed;
+            if(document.getElementById("bxhModal").classList.contains("open"))renderBXH(BXH_DATA);
+          }
+        })
+        .catch(()=>{});
     }
+    loadBXH();
     SHEET_CSV_URL?fetch(SHEET_CSV_URL).then(r=>r.text()).then(t=>start(csv(t))).catch(()=>start()):start();
   </script>
 </body>
