@@ -30,12 +30,12 @@
     .autobot-badge{width:34px;height:22px;object-fit:cover;object-position:center;border-radius:6px;flex-shrink:0;border:1px solid rgba(251,191,36,.45);box-shadow:0 0 8px rgba(239,68,68,.35)}
     .header-center-logo{display:none}
     @media(min-width:900px){
-      .top{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;align-items:center;gap:16px}
-      .header-center-logo{display:flex;align-items:center;justify-content:center;transform:translateX(-24px)}
-      .header-center-logo img{height:44px;width:auto;max-width:168px;object-fit:cover;object-position:center;border-radius:11px;border:1px solid rgba(251,191,36,.65);box-shadow:0 4px 16px rgba(0,0,0,.45),0 0 14px rgba(251,191,36,.18)}
+      .top{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:16px}
+      .hdr-actions{width:auto;max-width:none;margin-left:auto;gap:10px}
+      .hdr-actions .header-center-logo{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+      .hdr-actions .header-center-logo img{height:38px;width:auto;max-width:112px;object-fit:cover;object-position:center;border-radius:9px;border:1px solid rgba(251,191,36,.65);box-shadow:0 3px 12px rgba(0,0,0,.4)}
       .brand-title-stack .autobot-badge{display:none}
-      .hdr-actions{width:auto;max-width:none;justify-self:end;margin-left:auto}
-      .hdr-actions .q{width:270px;max-width:270px}
+      .hdr-actions .q{width:230px;max-width:230px}
     }
     @media(max-width:899px){
       .brand-title-row{display:flex;align-items:center;gap:6px}
@@ -256,11 +256,11 @@ to{transform:rotate(360deg)}}
           <p>Thu Thập Vũ Trụ Của Riêng Bạn 🤖🪐</p>
         </div>
       </div>
-      <div class="header-center-logo" aria-hidden="true">
-        <img src="AutoAndDecep.jpg" alt="Autobot & Decepticon Logo" onerror="this.style.display='none'"/>
-      </div>
       <div class="hdr-actions">
         <button type="button" class="bxh-btn" onclick="openBXH()">🏆 BXH</button>
+        <div class="header-center-logo" aria-hidden="true">
+          <img src="AutoAndDecep.jpg" alt="Autobot & Decepticon Logo" onerror="this.style.display='none'"/>
+        </div>
         <input id="q" class="q" placeholder="🔍 Tìm mô hình, mã SKU..." oninput="draw()"/>
         <button type="button" class="menu-btn" onclick="toggleMenu()" aria-label="Mở mục lục" title="Mục lục">☰</button>
       </div>
