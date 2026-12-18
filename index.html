@@ -23,10 +23,21 @@
     header{position:sticky;top:0;z-index:30;background:rgba(44,34,30,.95);backdrop-filter:blur(10px);color:#fdf8f6;padding:12px 16px 14px;box-shadow:0 6px 20px rgba(44,34,30,.12)}
     .c{max-width:1100px;margin:0 auto;padding:0 14px}
     .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+    @media(min-width:900px){.top{flex-wrap:nowrap}}
     .brand{display:flex;align-items:center;gap:12px}
     .logo-img{width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid rgba(251,191,36,.35);background:#000;flex-shrink:0}
     .brand-title-stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-    .autobot-badge{width:20px;height:20px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 0 4px rgba(239,68,68,.45))}
+    .autobot-badge{width:34px;height:22px;object-fit:cover;object-position:center;border-radius:6px;flex-shrink:0;border:1px solid rgba(251,191,36,.45);box-shadow:0 0 8px rgba(239,68,68,.35)}
+    .header-center-logo{display:none}
+    @media(min-width:900px){
+      .header-center-logo{display:flex;align-items:center;justify-content:center;flex:1;min-width:0}
+      .header-center-logo img{height:38px;width:auto;max-width:140px;object-fit:cover;object-position:center;border-radius:9px;border:1px solid rgba(251,191,36,.55);box-shadow:0 2px 12px rgba(0,0,0,.35)}
+      .brand-title-stack .autobot-badge{display:none}
+    }
+    @media(max-width:899px){
+      .brand-title-row{display:flex;align-items:center;gap:6px}
+      .brand-title-stack .autobot-badge{width:28px;height:18px;border-radius:5px}
+    }
     .top h1{font-size:19px;font-weight:800;letter-spacing:.6px;color:#fef3c7;line-height:1.15}.top p{font-size:11px;color:#d6c7be;font-style:italic;margin-top:2px}
     .q{width:100%;max-width:260px;padding:9px 13px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;font-size:13px;outline:none}
     .q::placeholder{color:#b8a79e}.q:focus{border-color:#fbbf24;background:rgba(255,255,255,.15)}
@@ -184,6 +195,15 @@
       .pc-bxh-foot{margin-top:8px;font-size:10.5px;color:#78716c;text-align:center}
     }
 
+  
+    .music-bubble{position:fixed;bottom:20px;left:20px;z-index:55;width:50px;height:50px;border-radius:999px;border:2px solid rgba(251,191,36,.85);background:linear-gradient(135deg,#2c221e,#4a3b32);color:#fef3c7;box-shadow:0 8px 24px rgba(28,21,18,.32);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;line-height:1}
+    .music-bubble:hover{transform:scale(1.06)}
+    .music-bubble:active{transform:scale(.95)}
+    .music-bubble.playing{animation:musicSpin 6s linear infinite;border-color:#fbbf24;box-shadow:0 0 0 4px rgba(251,191,36,.22),0 10px 26px rgba(28,21,18,.36)}
+    .music-bubble.muted{opacity:.82;border-color:rgba(214,199,190,.65)}
+    .music-bubble::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:1px dashed rgba(251,191,36,.45);pointer-events:none}
+    @keyframes musicSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
   </style>
 </head>
 <body>
@@ -234,10 +254,16 @@
       <div class="brand">
         <img class="logo-img" src="logo.jpg" onerror="this.onerror=null;this.src='Logo.jpg'"/>
         <div class="brand-title-stack">
-          <img class="autobot-badge" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23ef4444' d='M50 4c-11 0-21 3-29 8l-9-5-6 18 11 6v23l-11 6 6 18 12-5 12 11h10l12-11 12 5 6-18-11-6V31l11-6-6-18-9 5c-8-5-18-8-29-8zm0 14c7 0 13 2 17 5-4 4-10 6-17 6s-13-2-17-6c4-3 10-5 17-5zM24 31l15 7v5l-15-6v-6zm52 0v6l-15 6v-5l15-7zM24 41l13 5v4l-13-4v-5zm52 0v5l-13 4v-4l13-5zM43 38h14l-2 27h6l-1 18h-12l-1-18h6l-2-27zM25 53l12 4v24l-12-5V53zm50 0v23l-12 5V57l12-4z'/%3E%3C/svg%3E" alt="Autobot Logo"/>
-          <h1>SMALLVERSE</h1>
+          <div class="brand-title-row">
+            <h1>SMALLVERSE</h1>
+            <img class="autobot-badge" src="AutoAndDecep.jpg" alt="Autobot & Decepticon Logo" onerror="this.style.display='none'"/>
+          </div>
           <p>Thu Thập Vũ Trụ Của Riêng Bạn 🤖🪐</p>
         </div>
+      </div>
+      <div class="header-center-logo" aria-hidden="true">
+        <img src="AutoAndDecep.jpg" alt="Autobot & Decepticon Logo" onerror="this.style.display='none'"/>
+      </div>
       </div>
       <div class="hdr-actions">
         <button type="button" class="bxh-btn" onclick="openBXH()">🏆 BXH</button>
@@ -308,6 +334,8 @@
       <div id="polBody" class="pol-content"></div>
     </div>
   </div>
+    <audio id="bgMusic" src="bgm.mp3" loop preload="auto" playsinline></audio>
+  <button id="musicBubble" type="button" class="music-bubble muted" onclick="toggleMusic()" aria-label="Bật hoặc tắt nhạc nền" title="Nhạc nền: Đang tắt (bấm để bật)">🔇</button>
   <footer class="sv-credit">
     <div class="c">
       <div class="sv-credit-brand">Smallverse Your Universe</div>
@@ -548,7 +576,7 @@
       renderBXH(BXH_DATA);
       document.getElementById("bxhModal").classList.add("open");
       renderBXH(BXH_DATA);
-    loadBXH();
+    renderBXH(BXH_DATA);loadBXH();
     }
     function loadBXH(){
       if(!BXH_CSV_URL)return;
@@ -572,7 +600,114 @@
         setTimeout(function(){openCatalogPage(parts[2]||"Danh mục",parts[1]||"",parts[0]||"blokees",false);},50);
       }
     })();
-    SHEET_CSV_URL?fetch(SHEET_CSV_URL).then(r=>r.text()).then(t=>start(csv(t))).catch(()=>start()):start();
+    start(ITEMS);SHEET_CSV_URL?fetch(SHEET_CSV_URL).then(r=>r.text()).then(t=>{var p=csv(t);if(p&&p.length)start(p);}).catch(()=>{}):null;
+
+    (function initBgMusic(){
+      var audio=document.getElementById("bgMusic");
+      var btn=document.getElementById("musicBubble");
+      var userMuted=false;
+      var playing=false;
+      var synthCtx=null,synthTimer=null,step=0;
+      var N={E5:659.25,G5:783.99,C5:523.25,D5:587.33,F5:698.46,A5:880.00,B4:493.88};
+      var jingle=[
+        [N.E5,320],[N.E5,320],[N.E5,640],[N.E5,320],[N.E5,320],[N.E5,640],
+        [N.E5,320],[N.G5,320],[N.C5,440],[N.D5,200],[N.E5,900],
+        [N.F5,320],[N.F5,320],[N.F5,460],[N.F5,180],[N.F5,320],[N.E5,320],[N.E5,320],[N.E5,180],[N.E5,180],
+        [N.E5,320],[N.D5,320],[N.D5,320],[N.E5,320],[N.D5,640],[N.G5,640]
+      ];
+      function setBubbleUI(isPlay){
+        playing=!!isPlay;
+        if(!btn)return;
+        btn.textContent=playing?"🎵":"🔇";
+        btn.classList.toggle("playing",playing);
+        btn.classList.toggle("muted",!playing);
+        btn.title=playing?"Jingle Bells đang phát (bấm để tắt)":"Nhạc nền đã tắt (bấm để bật)";
+      }
+      function scheduleNote(){
+        if(!playing||userMuted)return;
+        var item=jingle[step%jingle.length];
+        step++;
+        try{
+          var AC=window.AudioContext||window.webkitAudioContext;
+          if(AC){
+            if(!synthCtx)synthCtx=new AC();
+            if(synthCtx.state==="suspended")synthCtx.resume();
+            var osc=synthCtx.createOscillator();
+            var gain=synthCtx.createGain();
+            osc.type="triangle";
+            osc.frequency.value=item[0];
+            gain.gain.setValueAtTime(0.001,synthCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.04,synthCtx.currentTime+0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001,synthCtx.currentTime+Math.max(0.18,item[1]/1000));
+            osc.connect(gain);
+            gain.connect(synthCtx.destination);
+            osc.start();
+            osc.stop(synthCtx.currentTime+Math.max(0.2,item[1]/1000+0.04));
+          }
+        }catch(e){}
+        synthTimer=setTimeout(scheduleNote,item[1]);
+      }
+      function startJingle(){
+        stopJingle();
+        setBubbleUI(true);
+        scheduleNote();
+      }
+      function stopJingle(){
+        if(synthTimer){clearTimeout(synthTimer);synthTimer=null;}
+      }
+      function tryAutoPlay(){
+        if(userMuted)return;
+        if(audio&&audio.getAttribute("src")){
+          audio.volume=0.35;
+          var p=audio.play();
+          if(p&&typeof p.then==="function"){
+            p.then(function(){
+              stopJingle();
+              setBubbleUI(true);
+            }).catch(function(){
+              startJingle();
+            });
+            return;
+          }
+        }
+        startJingle();
+      }
+      window.toggleMusic=function(){
+        if(playing){
+          userMuted=true;
+          if(audio)audio.pause();
+          stopJingle();
+          setBubbleUI(false);
+        }else{
+          userMuted=false;
+          if(audio&&audio.getAttribute("src")){
+            audio.volume=0.35;
+            var p=audio.play();
+            if(p&&typeof p.then==="function"){
+              p.then(function(){stopJingle();setBubbleUI(true);}).catch(function(){startJingle();});
+              return;
+            }
+          }
+          startJingle();
+        }
+      };
+      if(audio){
+        audio.addEventListener("error",function(){
+          if(!userMuted)startJingle();
+        });
+      }
+      window.addEventListener("DOMContentLoaded",function(){tryAutoPlay();});
+      setTimeout(function(){if(!playing&&!userMuted)tryAutoPlay();},150);
+      function unlockOnce(){
+        if(userMuted)return;
+        if(synthCtx&&synthCtx.state==="suspended"){synthCtx.resume().catch(function(){});}
+        if(!playing)tryAutoPlay();
+      }
+      ["pointerdown","keydown","touchstart"].forEach(function(ev){
+        document.addEventListener(ev,unlockOnce,{passive:true});
+      });
+    })();    })();
+
   </script>
 </body>
 </html>
