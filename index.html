@@ -208,6 +208,16 @@
     .ord-badge.packed{background:#7c3aed}.ord-badge.shipped{background:#2563eb}.ord-badge.deposited{background:#0ea5e9}.ord-badge.delivered{background:#15803d}.ord-badge.cancelled{background:#78716c}
     .acc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12px;font-weight:700;color:#92400e}
     .acc-bar button{background:#92400e;color:#fff;border:none;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}
+    .mem-code-box{background:#fffbeb;border:1px dashed #d97706;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+    .mem-code-row{display:flex;gap:6px;margin-top:4px}
+    .mem-code-row input{flex:1;padding:9px 11px;border:1px solid #e5dcd2;border-radius:9px;font-size:13px;font-weight:700;text-transform:uppercase;background:#fff;color:#2c221e;outline:none}
+    .mem-code-row button{padding:9px 12px;border:none;border-radius:9px;background:#2c221e;color:#fef3c7;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+    .mem-msg{font-size:11.5px;font-weight:700;margin-top:6px;line-height:1.4}
+    .mem-ok{color:#15803d}
+    .mem-err{color:#b91c1c}
+    .acc-tabs{display:flex;gap:6px;margin-bottom:8px}
+    .acc-tab{flex:1;padding:7px;border:1px solid #e5dcd2;background:#fff;color:#5c4b41;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+    .acc-tab.on{background:#2c221e;color:#fef3c7;border-color:#2c221e}
     .dep-box{max-width:460px;padding:18px;text-align:center}
     .dep-alert{background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin:10px 0;line-height:1.45}
     .dep-timer{font-size:26px;font-weight:900;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:8px 14px;display:inline-block;margin:6px 0 10px;font-variant-numeric:tabular-nums}
@@ -410,12 +420,29 @@
         <button type="button" id="accToggleBtn" onclick="toggleAccountBox()">TK / MK</button>
       </div>
       <div id="accBox" style="display:none;background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:10px;margin-bottom:10px">
+        <div class="acc-tabs">
+          <button type="button" id="tabAccLogin" class="acc-tab on" onclick="switchAccMode('login')">Đăng nhập TK</button>
+          <button type="button" id="tabAccRegister" class="acc-tab" onclick="switchAccMode('register')">Tạo TK / MK mới</button>
+        </div>
         <div class="ord-field"><label>Tài khoản / SĐT hoặc Email</label><input id="accUser" placeholder="VD: 0912345678 hoặc user@mail.com"/></div>
-        <div class="ord-field"><label>Mật khẩu</label><input id="accPass" type="password" placeholder="Nhập mật khẩu"/></div>
+        <div class="ord-field"><label>Mật khẩu</label><input id="accPass" type="password" placeholder="Nhập mật khẩu (tối thiểu 4 ký tự)"/></div>
+        <div id="accPass2Wrap" class="ord-field" style="display:none"><label>Nhập lại mật khẩu</label><input id="accPass2" type="password" placeholder="Nhập lại mật khẩu"/></div>
         <div style="display:flex;gap:6px">
-          <button type="button" class="ord-tab on" onclick="loginCustomer()">Đăng nhập / Lưu TK</button>
+          <button type="button" id="accSubmitBtn" class="ord-tab on" onclick="submitCustomerAcc()">Đăng nhập</button>
           <button type="button" class="ord-tab" onclick="logoutCustomer()">Đăng xuất</button>
         </div>
+        <div id="accMsg" class="mem-msg"></div>
+      </div>
+      <div class="mem-code-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <label for="memberCodeInput" style="font-size:12px;font-weight:800;color:#92400e">🎟 Áp dụng mã Member (chỉ áp dụng khi mã đã được render)</label>
+          <span id="memberCodeBadge" style="font-size:11px;font-weight:700;color:#78716c">Chưa render mã</span>
+        </div>
+        <div class="mem-code-row">
+          <input id="memberCodeInput" placeholder="VD: SV-MEM-2026" oninput="onMemberCodeInput()" />
+          <button type="button" onclick="applyMemberCode()">Áp dụng</button>
+        </div>
+        <div id="memberCodeMsg" class="mem-msg">Nhập hoặc render mã Member để kích hoạt giá giảm.</div>
       </div>
       <div id="ordSummary" class="ord-summary"></div>
       <div class="ord-field"><label>Họ và tên *</label><input id="ordName" placeholder="Nguyễn Văn A"/></div>
@@ -702,6 +729,53 @@
       depositPollTimer = setInterval(checkDepositNow, 4000);
     }
 
+    var accMode = "login";
+    var appliedMemberCode = "";
+    var renderedMemberCodes = new Set();
+
+    function getCustomerUsers() {
+      try { return JSON.parse(localStorage.getItem("sv_customer_users") || "{}"); } catch(e){ return {}; }
+    }
+    function saveCustomerUsers(map) {
+      try { localStorage.setItem("sv_customer_users", JSON.stringify(map || {})); } catch(e){}
+    }
+    function getRenderedMemberCodes() {
+      try {
+        var arr = JSON.parse(localStorage.getItem("sv_rendered_member_codes") || "[]");
+        arr.forEach(function(c){ renderedMemberCodes.add(String(c || "").toUpperCase()); });
+      } catch(e){}
+      return renderedMemberCodes;
+    }
+    function registerRenderedMemberCode(code) {
+      var clean = String(code || "").trim().toUpperCase();
+      if (!clean) return;
+      getRenderedMemberCodes().add(clean);
+      try {
+        localStorage.setItem("sv_rendered_member_codes", JSON.stringify(Array.from(renderedMemberCodes)));
+      } catch(e){}
+    }
+    window.SmallverseMemberCodes = {
+      renderCode: function(code) {
+        registerRenderedMemberCode(code);
+        var inp = document.getElementById("memberCodeInput");
+        if (inp) { inp.value = String(code || "").toUpperCase(); onMemberCodeInput(); }
+      }
+    };
+
+    function switchAccMode(mode) {
+      accMode = (mode === "register") ? "register" : "login";
+      var tL = document.getElementById("tabAccLogin");
+      var tR = document.getElementById("tabAccRegister");
+      var p2 = document.getElementById("accPass2Wrap");
+      var btn = document.getElementById("accSubmitBtn");
+      var msg = document.getElementById("accMsg");
+      if (tL) tL.classList.toggle("on", accMode === "login");
+      if (tR) tR.classList.toggle("on", accMode === "register");
+      if (p2) p2.style.display = accMode === "register" ? "block" : "none";
+      if (btn) btn.textContent = accMode === "register" ? "Tạo tài khoản" : "Đăng nhập";
+      if (msg) { msg.textContent = ""; msg.className = "mem-msg"; }
+    }
+
     function getCustomerAcc() { try { return JSON.parse(localStorage.getItem("sv_customer_acc") || "null"); } catch(e){ return null; } }
     function refreshCustomerUI() {
       var acc = getCustomerAcc();
@@ -712,20 +786,138 @@
         if (acc.name && !document.getElementById("ordName").value) document.getElementById("ordName").value = acc.name;
         if (acc.phone && !document.getElementById("ordPhone").value) document.getElementById("ordPhone").value = acc.phone;
         if (acc.address && !document.getElementById("ordAddress").value) document.getElementById("ordAddress").value = acc.address;
-      } else { txt.textContent = "Khách vãng lai (đặt nhanh không cần TK)"; }
+      } else { txt.textContent = "Khách vãng lai (có thể tạo TK/MK ngay)"; }
     }
-    function toggleAccountBox() { var box = document.getElementById("accBox"); if (box) box.style.display = (box.style.display === "none") ? "block" : "none"; }
-    function loginCustomer() {
-      var u = (document.getElementById("accUser").value || "").trim(), p = (document.getElementById("accPass").value || "").trim();
-      if (!u || !p) { alert("Vui lòng nhập tài khoản và mật khẩu."); return; }
-      localStorage.setItem("sv_customer_acc", JSON.stringify({ user: u, name: document.getElementById("ordName").value.trim(), phone: document.getElementById("ordPhone").value.trim(), address: document.getElementById("ordAddress").value.trim() }));
-      document.getElementById("accBox").style.display = "none"; refreshCustomerUI();
+    function toggleAccountBox() {
+      var box = document.getElementById("accBox");
+      if (!box) return;
+      var open = box.style.display === "none";
+      box.style.display = open ? "block" : "none";
+      if (open) switchAccMode(getCustomerAcc() ? "login" : "register");
     }
-    function logoutCustomer() { localStorage.removeItem("sv_customer_acc"); document.getElementById("accBox").style.display = "none"; refreshCustomerUI(); }
+    function submitCustomerAcc() {
+      var u = (document.getElementById("accUser").value || "").trim();
+      var p = (document.getElementById("accPass").value || "").trim();
+      var msg = document.getElementById("accMsg");
+      if (!u || p.length < 4) {
+        if (msg) { msg.className = "mem-msg mem-err"; msg.textContent = "Nhập tài khoản và mật khẩu (tối thiểu 4 ký tự)."; }
+        return;
+      }
+      var users = getCustomerUsers();
+      var key = u.toLowerCase();
+      if (accMode === "register") {
+        if (users[key]) {
+          if (msg) { msg.className = "mem-msg mem-err"; msg.textContent = "Tài khoản đã tồn tại, hãy chuyển sang Đăng nhập."; }
+          return;
+        }
+        users[key] = { user: u, pass: p, name: document.getElementById("ordName").value.trim(), phone: document.getElementById("ordPhone").value.trim(), address: document.getElementById("ordAddress").value.trim() };
+        saveCustomerUsers(users);
+        localStorage.setItem("sv_customer_acc", JSON.stringify(users[key]));
+        if (msg) { msg.className = "mem-msg mem-ok"; msg.textContent = "✅ Tạo tài khoản thành công!"; }
+      } else {
+        if (!users[key]) {
+          users[key] = { user: u, pass: p, name: document.getElementById("ordName").value.trim(), phone: document.getElementById("ordPhone").value.trim(), address: document.getElementById("ordAddress").value.trim() };
+          saveCustomerUsers(users);
+        } else if (users[key].pass !== p) {
+          if (msg) { msg.className = "mem-msg mem-err"; msg.textContent = "Sai mật khẩu tài khoản."; }
+          return;
+        }
+        localStorage.setItem("sv_customer_acc", JSON.stringify(users[key]));
+        if (msg) { msg.className = "mem-msg mem-ok"; msg.textContent = "✅ Đăng nhập thành công!"; }
+      }
+      refreshCustomerUI();
+      renderOrderSummary();
+      setTimeout(function(){ var box = document.getElementById("accBox"); if (box) box.style.display = "none"; }, 500);
+    }
+    function loginCustomer() { accMode = "login"; submitCustomerAcc(); }
+    function logoutCustomer() {
+      localStorage.removeItem("sv_customer_acc");
+      var box = document.getElementById("accBox");
+      if (box) box.style.display = "none";
+      refreshCustomerUI();
+      renderOrderSummary();
+    }
+
+    function getEffectiveOrderPrice(p) {
+      if (!p) return 0;
+      var base = Number(p.price) || 0;
+      var mem = Number(p.memberPrice) || 0;
+      if (appliedMemberCode && mem > 0 && mem < base) return mem;
+      return base;
+    }
+
+    function onMemberCodeInput() {
+      var inp = document.getElementById("memberCodeInput");
+      var badge = document.getElementById("memberCodeBadge");
+      var msg = document.getElementById("memberCodeMsg");
+      if (!inp) return;
+      var code = inp.value.trim().toUpperCase();
+      var rendered = getRenderedMemberCodes();
+      if (!code) {
+        appliedMemberCode = "";
+        if (badge) badge.textContent = "Chưa render mã";
+        if (msg) { msg.className = "mem-msg"; msg.textContent = "Nhập hoặc render mã Member để kích hoạt giá giảm."; }
+        renderOrderSummary();
+        return;
+      }
+      if (rendered.has(code)) {
+        if (badge) badge.textContent = "Đã render";
+        if (msg) { msg.className = "mem-msg mem-ok"; msg.textContent = "Mã " + code + " đã được render — bấm Áp dụng để giảm giá."; }
+      } else {
+        if (appliedMemberCode !== code) appliedMemberCode = "";
+        if (badge) badge.textContent = "Chưa render mã";
+        if (msg) { msg.className = "mem-msg mem-err"; msg.textContent = "Chưa thể áp dụng: mã " + code + " chưa được render trên hệ thống."; }
+        renderOrderSummary();
+      }
+    }
+
+    function applyMemberCode() {
+      var inp = document.getElementById("memberCodeInput");
+      var msg = document.getElementById("memberCodeMsg");
+      var badge = document.getElementById("memberCodeBadge");
+      if (!inp) return;
+      var code = inp.value.trim().toUpperCase();
+      var rendered = getRenderedMemberCodes();
+      if (!code || !rendered.has(code)) {
+        appliedMemberCode = "";
+        if (badge) badge.textContent = "Chưa render mã";
+        if (msg) { msg.className = "mem-msg mem-err"; msg.textContent = "⛔ Chỉ áp dụng mã giảm khi mã đã được render!"; }
+        renderOrderSummary();
+        return;
+      }
+      var p = currentOrderItem || {};
+      if (!(Number(p.memberPrice) > 0 && Number(p.memberPrice) < Number(p.price))) {
+        appliedMemberCode = "";
+        if (msg) { msg.className = "mem-msg mem-err"; msg.textContent = "Sản phẩm này không có mức giá Member giảm thêm."; }
+        renderOrderSummary();
+        return;
+      }
+      appliedMemberCode = code;
+      if (badge) badge.textContent = "Đã áp dụng";
+      if (msg) { msg.className = "mem-msg mem-ok"; msg.textContent = "✅ Đã áp dụng mã " + code + " (giá Member " + fmt(p.memberPrice) + ")."; }
+      renderOrderSummary();
+    }
+
+    function renderOrderSummary() {
+      var el = document.getElementById("ordSummary");
+      if (!el || !currentOrderItem) return;
+      var p = currentOrderItem;
+      var eff = getEffectiveOrderPrice(p);
+      var line = "<b>Sản phẩm:</b> " + p.name + "<br><b>Giá bán:</b> " + fmt(p.price);
+      if (appliedMemberCode && eff < Number(p.price)) {
+        line += " → <b style='color:#15803d'>Giá Member (" + appliedMemberCode + "): " + fmt(eff) + "</b>";
+      }
+      line += "<br><b>Cọc chống bom:</b> 200.000đ (QR 3 phút)";
+      el.innerHTML = line;
+    }
+
     function openOrderModalFromCurrent() {
       if (!currentOrderItem) return;
-      var p = currentOrderItem;
-      document.getElementById("ordSummary").innerHTML = "<b>Sản phẩm:</b> " + p.name + "<br><b>Giá bán:</b> " + fmt(p.price) + "<br><b>Cọc chống bom:</b> 200.000đ (QR 3 phút)";
+      appliedMemberCode = "";
+      var inp = document.getElementById("memberCodeInput");
+      if (inp) inp.value = "";
+      onMemberCodeInput();
+      renderOrderSummary();
       document.getElementById("ordFeedback").style.display = "none";
       refreshCustomerUI();
       document.getElementById("modal").classList.remove("open");
@@ -744,7 +936,7 @@
       var p = currentOrderItem || {};
       var now = new Date();
       var code = "SV-" + now.getFullYear().toString().slice(-2) + String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0") + "-" + String(now.getHours()).padStart(2,"0") + String(now.getMinutes()).padStart(2,"0") + String(now.getSeconds()).padStart(2,"0");
-      var payload = { action: "createOrder", code: code, name: name, phone: phone, address: address, items: "1x " + (p.name || "Sản phẩm Smallverse"), total: Number(p.price) || 0, depositRequired: DEPOSIT_AMOUNT, note: note, status: "pending", time: now.toLocaleDateString("vi-VN") + " " + now.toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"}) };
+      var payload = { action: "createOrder", code: code, name: name, phone: phone, address: address, items: "1x " + (p.name || "Sản phẩm Smallverse"), total: getEffectiveOrderPrice(p), memberCode: appliedMemberCode || "", depositRequired: DEPOSIT_AMOUNT, note: note, status: "pending", time: now.toLocaleDateString("vi-VN") + " " + now.toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"}) };
       var fb = document.getElementById("ordFeedback"); fb.style.display = "block"; fb.innerHTML = "⏳ Đang gửi đơn hàng...";
       if (ORDER_API_URL) {
         try {
