@@ -526,6 +526,20 @@
   </footer>
 
   <script>
+
+    window.addEventListener("error", function(e){
+      var box = document.getElementById("svDebugErr");
+      if (!box) {
+        box = document.createElement("pre");
+        box.id = "svDebugErr";
+        box.style.cssText = "background:#991b1b;color:#fff;padding:10px 12px;font-size:12px;font-family:monospace;white-space:pre-wrap;margin:8px;border-radius:8px;z-index:9999;position:relative";
+        document.body.insertBefore(box, document.body.firstChild);
+      }
+      box.textContent += "\n[JS ERR] " + (e.message || "") + " @line " + (e.lineno || "?") + ":" + (e.colno || "?");
+    });
+    window.addEventListener("unhandledrejection", function(e){
+      console.warn("Promise rejection:", e.reason);
+    });
     (function initSnow(){
       var layer=document.getElementById("snowLayer");
       if(!layer)return;
@@ -573,7 +587,7 @@
     function card(p,hot){var i=ITEMS.indexOf(p),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p),bCls=pre?"pre":(q>0?"in":"out"),bTxt=pre?"Pre-order":(q>0?("Còn "+q):"Hết hàng");var shipTxt=formatShipLabel(p);var etaHtml=shipTxt?`<span class="eta-tag">${shipTxt}</span>`:'';return `<div class="card" onclick="openM(${i})"><div class="thumb"><span class="bg ${bCls}">${bTxt}</span>${hot?'<span class="bg hot">MỚI</span>':''}${p.name}${p.image?`<img src="${normImg(p.image)}" onerror="var s=this.getAttribute('src')||'';if(!this.dataset.t1&&/\.jpg$/i.test(s)){this.dataset.t1=1;this.src=s.replace(/\.jpg$/i,'.JPG');}else if(!this.dataset.t2&&/\.JPG$/i.test(s)){this.dataset.t2=1;this.src=s.replace(/\.JPG$/i,'.png');}else{this.style.display='none';}"/>`:''}</div><div class="info"><small>${p.category||'Mô hình'}</small><div class="title-line"><h3>${p.name}</h3>${ltd?'<span class="ltd-txt">Limited</span>':''}</div><b>${fmt(p.price)}</b>${mp>0?`<span class="mem">★ Member: ${fmt(mp)}</span>`:''}${etaHtml}</div></div>`;}
     function heroList(){var f=ITEMS.filter(x=>x.featured);return f.length?f:ITEMS.slice(0,4);}
     function goS(n){var t=heroList().length;if(!t)return;sIdx=(n+t)%t;document.getElementById("slides").style.transform=`translateX(-${sIdx*100}%)`;document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("on",i===sIdx));}
-    function hero(){var l=heroList();document.getElementById("slides").innerHTML=l.map(p=>{var idx=ITEMS.indexOf(p);return `<div class="slide" onclick="openM(${idx})"><img src="${normImg(p.image)}" onerror="this.onerror=null;this.src='logo.jpg'"/><div class="stxt"><span>Nổi bật</span><h2>${p.name} — ${fmt(p.price)}</h2></div></div>`;}).join("");document.getElementById("dots").innerHTML=l.map((_,i)=>`<button class="dot ${i===0?'on':''}" onclick="goS(${i})"></button>`).join("");clearInterval(sT);if(l.length>1)sT=setInterval(()=>goS(sIdx+1),3500);}
+    function hero(){var l=heroList();document.getElementById("slides").innerHTML=l.map(p=>{var idx=ITEMS.indexOf(p);return `<div class="slide" onclick="openM(${idx})"><img src="${normImg(p.image)}" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22450%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%232c221e%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%23fef3c7%22 font-size=%2228%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22>SMALLVERSE</text></svg>'"/><div class="stxt"><span>Nổi bật</span><h2>${p.name} — ${fmt(p.price)}</h2></div></div>`;}).join("");document.getElementById("dots").innerHTML=l.map((_,i)=>`<button class="dot ${i===0?'on':''}" onclick="goS(${i})"></button>`).join("");clearInterval(sT);if(l.length>1)sT=setInterval(()=>goS(sIdx+1),3500);}
     function parseCSVRows(t){var rows=[],row=[],cell="",q=false;for(var i=0;i<t.length;i++){var ch=t[i],nx=t[i+1];if(ch=='"'&&q&&nx=='"'){cell+='"';i++;}else if(ch=='"'){q=!q;}else if(ch==','&&!q){row.push(cell.trim());cell="";}else if((ch=='\n'||ch=='\r')&&!q){if(ch=='\r'&&nx=='\n')i++;row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);row=[];cell="";}else{cell+=ch;}}if(cell||row.length){row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);}return rows;}
     function csv(t){var rows=parseCSVRows(t);if(!rows.length)return[];var h=rows[0].map(x=>x.toLowerCase().trim());return rows.slice(1).map(c=>{var o={};h.forEach((k,i)=>o[k]=(c[i]||"").trim());var vis=(o["hiển thị trên web"]||o["visible"]||"").toUpperCase();if(vis==="FALSE"||vis==="0"||vis==="NO")return null;var name=o["tên sản phẩm"]||o["name"]||"";if(!name)return null;var sku=o["mã sp"]||o["sku"]||"";var category=o["danh mục"]||o["category"]||"Mô hình";var price=Number(String(o["giá bán (vnđ)"]||o["price"]||"0").replace(/[^\d]/g,""))||0;var memberPrice=Number(String(o["giá member (vnđ)"]||o["memberprice"]||"0").replace(/[^\d]/g,""))||0;var stock=Number(String(o["số lượng tồn"]||o["stock"]||"0").replace(/[^\d-]/g,""))||0;var preorder=String(o["pre-order"]||"").toUpperCase().includes("TRUE")?1:0;var limited=String(o["limited edition"]||"").toUpperCase().includes("TRUE")?1:0;var image=o["file ảnh chính"]||o["image"]||"";var rawGal=(o["ảnh phụ"]||image||"").trim();var gallery=rawGal?rawGal.replace(/\s*,\s*/g,"|"):image;var desc=o["mô tả ngắn"]||o["desc"]||"";var featured=String(o["nổi bật"]||"").toUpperCase().includes("TRUE")?1:0;var isNew=String(o["mới lên kệ"]||"").toUpperCase().includes("TRUE")||o["mới lên kệ"]==="1"?1:0;var shippingDays=normShipDays(o["thời gian giao hàng"]||"");return {isNew,featured,preorder,limited,shippingDays,sku,name,category,price,memberPrice,stock,image,gallery,desc};}).filter(Boolean);}
     function start(l){if(l&&l.length)ITEMS=l;try{hero();}catch(e){}try{var n=ITEMS.filter(p=>p.isNew);var newSec=document.getElementById("newSection");if(newSec)newSec.style.display=n.length?"":"none";var nrow=document.getElementById("nrow");if(nrow)nrow.innerHTML=n.map(p=>card(p,1)).join("");}catch(e){}try{var cs=["Tất cả",...new Set(ITEMS.map(x=>x.category).filter(Boolean))];var cats=document.getElementById("cats");if(cats)cats.innerHTML=cs.map(c=>`<button class="cat ${c===curCat?'on':''}" onclick="curCat='${c}';start()">${c}</button>`).join("");}catch(e){}try{draw();}catch(e){}}
@@ -1148,8 +1162,8 @@
           if (matched.length) list = matched;
         }
         var accHeader = acc && acc.user
-          ? "<div class='acc-bar'><span>👤 Tài khoản: <b>" + acc.user + "</b></span><button type='button' onclick=\"logoutCustomer();switchTrackTab('mine')\">Đăng xuất</button></div>"
-          : "<div class='acc-bar'><span>Đang xem đơn lưu trên máy</span><button type='button' onclick=\"document.getElementById('trackModal').classList.remove('open');document.getElementById('orderModal').classList.add('open');toggleAccountBox()\">Đăng nhập TK</button></div>";
+          ? "<div class='acc-bar'><span>👤 Tài khoản: <b>" + acc.user + "</b></span><button type='button' id='btnLogoutTrack'>Đăng xuất</button></div>"
+          : "<div class='acc-bar'><span>Đang xem đơn lưu trên máy</span><button type='button' id='btnLoginTrack'>Đăng nhập TK</button></div>";
         minePane.innerHTML = accHeader + (list.length ? list.map(function(o){
           var st = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.pending;
           var safeCode = String(o.code || "").replace(/'/g, "");
@@ -1159,6 +1173,12 @@
             "<div class='mine-card-foot'><span>" + fmt(o.total || 0) + "</span><span>Xem chi tiết ›</span></div>" +
           "</div>";
         }).join("") : "<p style='color:#78716c;font-size:13px'>Chưa có đơn nào trên máy.</p>";
+
+      var btnLogout = document.getElementById("btnLogoutTrack");
+      if (btnLogout) btnLogout.onclick = function(){ logoutCustomer(); switchTrackTab("mine"); };
+      var btnLogin = document.getElementById("btnLoginTrack");
+      if (btnLogin) btnLogin.onclick = function(){ document.getElementById("trackModal").classList.remove("open"); document.getElementById("orderModal").classList.add("open"); toggleAccountBox(); };
+
       }
     }
     async function doTrackOrder() {
@@ -1190,6 +1210,18 @@
       var trM2 = document.getElementById('trackModal'); if (trM2) trM2.classList.remove('open');
       renderOrderDetailModal(found);
     }
+
+    async function confirmDepositManual() {
+      var order = currentDepositOrder;
+      if (!order) return;
+      var statusEl = document.getElementById("depStatus");
+      if (statusEl) statusEl.innerHTML = "⏳ Đang gửi xác nhận cọc lên Admin...";
+      await promoteDepositedOrderToAdmin(order, "deposited");
+      clearInterval(depositPollTimer);
+      clearInterval(depositCountTimer);
+      if (statusEl) statusEl.innerHTML = "✅ Đã ghi nhận cọc 200.000đ và chuyển đơn lên Admin.";
+    }
+    
     try { start(ITEMS); } catch(e) { console.error("start err:", e); }
     try { renderBXH(BXH_DATA); } catch(e) { console.error("bxh err:", e); }
     if(SHEET_CSV_URL){
