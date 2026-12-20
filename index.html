@@ -201,6 +201,28 @@
     }
 to{transform:rotate(360deg)}}
 
+  
+    .ord-hdr-btn{background:#2563eb;color:#fff;border:none;border-radius:12px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    .ord-hdr-btn:hover{background:#1d4ed8}
+    .buy-btn{display:block;width:100%;margin-top:10px;text-align:center;background:linear-gradient(135deg,#f59e0b,#d97706);color:#2c221e;border:none;font-weight:800;font-size:14px;padding:12px;border-radius:12px;cursor:pointer}
+    .buy-btn:hover{filter:brightness(1.06)}
+    .ord-box{max-width:500px;padding:18px}
+    .ord-field{margin-bottom:10px}
+    .ord-field label{display:block;font-size:12px;font-weight:700;color:#5c4b41;margin-bottom:4px}
+    .ord-field input,.ord-field textarea{width:100%;padding:10px 12px;border:1px solid #e5dcd2;border-radius:10px;font-size:13px;background:#fff;color:#2c221e;outline:none}
+    .ord-field input:focus,.ord-field textarea:focus{border-color:#d97706}
+    .ord-summary{background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:11px;margin-bottom:12px;font-size:13px;line-height:1.5}
+    .ord-submit{width:100%;padding:12px;border:none;border-radius:12px;background:#15803d;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+    .ord-submit:hover{background:#166534}
+    .ord-tabs{display:flex;gap:6px;margin:10px 0}
+    .ord-tab{flex:1;padding:8px;border:1px solid #e5dcd2;background:#fff;color:#5c4b41;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+    .ord-tab.on{background:#2c221e;color:#fef3c7;border-color:#2c221e}
+    .ord-result{background:#fff;border:1px solid #ede5dc;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.55}
+    .ord-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;color:#fff;background:#d97706}
+    .ord-badge.packed{background:#7c3aed}.ord-badge.shipped{background:#2563eb}.ord-badge.delivered{background:#15803d}.ord-badge.cancelled{background:#78716c}
+    .acc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12px;font-weight:700;color:#92400e}
+    .acc-bar button{background:#92400e;color:#fff;border:none;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}
+
   </style>
 </head>
 <body>
@@ -260,6 +282,7 @@ to{transform:rotate(360deg)}}
       </div>
       <div class="hdr-actions">
         <button type="button" class="bxh-btn" onclick="openBXH()">🏆 BXH</button>
+        <button type="button" class="ord-hdr-btn" onclick="openTrackModal()">📦 Tra cứu</button>
         <div class="header-center-logo" aria-hidden="true">
           <img src="AutoAndDecep.jpg" alt="Autobot & Decepticon Logo" onerror="this.style.display='none'"/>
         </div>
@@ -311,7 +334,8 @@ to{transform:rotate(360deg)}}
       <div id="catPageGrid" class="grid"></div>
     </div>
   </section>
-  <div id="modal" class="modal" onclick="if(event.target===this)this.classList.remove('open')"><div class="box"><button class="cls" onclick="document.getElementById('modal').classList.remove('open')">✕ Đóng</button><img id="mImg" src="" onerror="this.style.display='none'"/><div id="mGal" class="gal"></div><div class="m-head"><h2 id="mName"></h2><span id="mLtd" class="m-ltd" style="display:none">Limited</span></div><div id="mStk" class="stk"></div><div id="mEta" class="m-eta" style="display:none"></div><div id="mPrc" class="prc"></div><div id="mMem" class="m-mem" style="display:none"></div><div id="mDsc" class="dsc"></div><a id="zBtn" class="zalo" href="#">💬 Chốt đơn qua Zalo (0559.422.866)</a></div></div>
+  <div id="modal" class="modal" onclick="if(event.target===this)this.classList.remove('open')"><div class="box"><button class="cls" onclick="document.getElementById('modal').classList.remove('open')">✕ Đóng</button><img id="mImg" src="" onerror="this.style.display='none'"/><div id="mGal" class="gal"></div><div class="m-head"><h2 id="mName"></h2><span id="mLtd" class="m-ltd" style="display:none">Limited</span></div><div id="mStk" class="stk"></div><div id="mEta" class="m-eta" style="display:none"></div><div id="mPrc" class="prc"></div><div id="mMem" class="m-mem" style="display:none"></div><div id="mDsc" class="dsc"></div><button type="button" id="buyBtn" class="buy-btn" onclick="openOrderModalFromCurrent()">🛒 Đặt hàng ngay (Không cần TK)</button>
+<a id="zBtn" class="zalo" href="#">💬 Chốt đơn qua Zalo (0559.422.866)</a></div></div>
   <div id="bxhModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="box bxh-box">
       <button class="cls" onclick="document.getElementById('bxhModal').classList.remove('open')">✕ Đóng</button>
@@ -330,6 +354,51 @@ to{transform:rotate(360deg)}}
       <div id="polBody" class="pol-content"></div>
     </div>
   </div>
+
+  <div id="orderModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="box ord-box">
+      <button class="cls" onclick="document.getElementById('orderModal').classList.remove('open')">✕ Đóng</button>
+      <h2 style="display:block;font-size:18px;margin-bottom:8px">🛒 Đặt hàng Smallverse</h2>
+      <div id="accBar" class="acc-bar">
+        <span id="accStatusText">Khách vãng lai (đặt nhanh không cần TK)</span>
+        <button type="button" id="accToggleBtn" onclick="toggleAccountBox()">TK / MK</button>
+      </div>
+      <div id="accBox" style="display:none;background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:10px;margin-bottom:10px">
+        <div class="ord-field"><label>Tài khoản / SĐT hoặc Email</label><input id="accUser" placeholder="VD: 0912345678 hoặc user@mail.com"/></div>
+        <div class="ord-field"><label>Mật khẩu</label><input id="accPass" type="password" placeholder="Nhập mật khẩu"/></div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="ord-tab on" onclick="loginCustomer()">Đăng nhập / Lưu TK</button>
+          <button type="button" class="ord-tab" onclick="logoutCustomer()">Đăng xuất</button>
+        </div>
+      </div>
+      <div id="ordSummary" class="ord-summary"></div>
+      <div class="ord-field"><label>Họ và tên *</label><input id="ordName" placeholder="Nguyễn Văn A"/></div>
+      <div class="ord-field"><label>Số điện thoại *</label><input id="ordPhone" placeholder="09xxxxxxxx"/></div>
+      <div class="ord-field"><label>Địa chỉ nhận hàng *</label><input id="ordAddress" placeholder="Số nhà, đường, phường/xã, tỉnh/thành"/></div>
+      <div class="ord-field"><label>Ghi chú (mã giới thiệu, yêu cầu gói...)</label><textarea id="ordNote" rows="2" placeholder="Tùy chọn"></textarea></div>
+      <button type="button" class="ord-submit" onclick="submitOrder()">✓ Xác nhận đặt hàng & báo về App</button>
+      <div id="ordFeedback" class="ord-result" style="display:none"></div>
+    </div>
+  </div>
+
+  <div id="trackModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="box ord-box">
+      <button class="cls" onclick="document.getElementById('trackModal').classList.remove('open')">✕ Đóng</button>
+      <h2 style="display:block;font-size:18px;margin-bottom:6px">📦 Tra cứu đơn hàng</h2>
+      <div class="ord-tabs">
+        <button type="button" id="tabTrackCode" class="ord-tab on" onclick="switchTrackTab('code')">Theo mã đơn</button>
+        <button type="button" id="tabTrackMine" class="ord-tab" onclick="switchTrackTab('mine')">Đơn trên máy</button>
+      </div>
+      <div id="trackCodePane">
+        <div class="ord-field"><label>Mã đơn hàng</label><input id="trCode" placeholder="VD: SV-261220-203000"/></div>
+        <div class="ord-field"><label>4 số cuối SĐT</label><input id="trPhone4" maxlength="4" placeholder="VD: 5678"/></div>
+        <button type="button" class="ord-submit" onclick="doTrackOrder()">🔍 Kiểm tra trạng thái</button>
+      </div>
+      <div id="trackMinePane" style="display:none"></div>
+      <div id="trackResult" class="ord-result" style="display:none"></div>
+    </div>
+  </div>
+
 <footer class="sv-credit">
     <div class="c">
       <div class="sv-credit-brand">Smallverse Your Universe</div>
@@ -525,7 +594,7 @@ to{transform:rotate(360deg)}}
       document.getElementById("grid").innerHTML=list.length?list.map(p=>card(p,0)).join(""):'<p style="grid-column:1/-1;text-align:center;color:#78716c;padding:24px 0;font-size:13px">Chưa có sản phẩm nào trong mục này.</p>';
     }
     function setM(el,s){var m=document.getElementById("mImg");m.src=s;m.style.display="block";document.querySelectorAll("#mGal img").forEach(x=>x.classList.remove("on"));el.classList.add("on");}
-    function openM(i){var p=ITEMS[i],m=document.getElementById("mImg"),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p),ps=(p.gallery?p.gallery.split("|"):[p.image]).map(s=>s.trim()).filter(Boolean);if(p.image&&!ps.includes(p.image))ps.unshift(p.image);m.src=ps[0]||"";m.style.display=ps[0]?"block":"none";document.getElementById("mGal").innerHTML=ps.map((s,idx)=>`<img src="${s}" class="${idx===0?'on':''}" onclick="setM(this,'${s}')" onerror="this.remove()"/>`).join("");document.getElementById("mName").innerText=p.name+(p.sku?" ("+p.sku+")":"");var ml=document.getElementById("mLtd");ml.style.display=ltd?"inline":"none";var st=document.getElementById("mStk"),et=document.getElementById("mEta");var shipRaw=normShipDays(p.shippingDays)||(pre?"10-15":"");if(pre){st.innerText="● Pre-order (Hàng đặt trước)";st.style.color="#7c3aed";}else{st.innerText=q>0?`● Còn hàng (Số lượng: ${q})`:"● Tạm hết hàng";st.style.color=q>0?"#15803d":"#78716c";}if(et){if(shipRaw){et.style.display="inline-block";et.innerText="🚚 Giao dự kiến: "+shipRaw+" ngày (tùy lịch hãng & thông quan)";}else{et.style.display="none";et.innerText="";}}document.getElementById("mPrc").innerText=fmt(p.price);var mm=document.getElementById("mMem");if(mp>0){mm.style.display="inline-block";mm.innerText=`★ Giá khách hàng thân thiết (Member): ${fmt(mp)}`;}else{mm.style.display="none";}document.getElementById("mDsc").innerText=p.desc||"";var tagPre=pre?(" (Pre-order - dự kiến "+(normShipDays(p.shippingDays)||"10-15")+" ngày)"):(normShipDays(p.shippingDays)?(" (dự kiến "+normShipDays(p.shippingDays)+" ngày)"):"");var txt=`Chào Smallverse, mình muốn hỏi mua: ${p.name} (${p.sku})${tagPre} - ${fmt(p.price)}`+(mp>0?` (Member: ${fmt(mp)})`:""),zb=document.getElementById("zBtn"),dom=String.fromCharCode(104,116,116,112,115,58,47,47,122,97,108,111,46,109,101,47);zb.href=dom+ZALO+"?text="+encodeURIComponent(txt);zb.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(txt);};document.getElementById("modal").classList.add("open");}
+    function openM(i){var p=ITEMS[i];currentOrderItem=p;m=document.getElementById("mImg"),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p),ps=(p.gallery?p.gallery.split("|"):[p.image]).map(s=>s.trim()).filter(Boolean);if(p.image&&!ps.includes(p.image))ps.unshift(p.image);m.src=ps[0]||"";m.style.display=ps[0]?"block":"none";document.getElementById("mGal").innerHTML=ps.map((s,idx)=>`<img src="${s}" class="${idx===0?'on':''}" onclick="setM(this,'${s}')" onerror="this.remove()"/>`).join("");document.getElementById("mName").innerText=p.name+(p.sku?" ("+p.sku+")":"");var ml=document.getElementById("mLtd");ml.style.display=ltd?"inline":"none";var st=document.getElementById("mStk"),et=document.getElementById("mEta");var shipRaw=normShipDays(p.shippingDays)||(pre?"10-15":"");if(pre){st.innerText="● Pre-order (Hàng đặt trước)";st.style.color="#7c3aed";}else{st.innerText=q>0?`● Còn hàng (Số lượng: ${q})`:"● Tạm hết hàng";st.style.color=q>0?"#15803d":"#78716c";}if(et){if(shipRaw){et.style.display="inline-block";et.innerText="🚚 Giao dự kiến: "+shipRaw+" ngày (tùy lịch hãng & thông quan)";}else{et.style.display="none";et.innerText="";}}document.getElementById("mPrc").innerText=fmt(p.price);var mm=document.getElementById("mMem");if(mp>0){mm.style.display="inline-block";mm.innerText=`★ Giá khách hàng thân thiết (Member): ${fmt(mp)}`;}else{mm.style.display="none";}document.getElementById("mDsc").innerText=p.desc||"";var tagPre=pre?(" (Pre-order - dự kiến "+(normShipDays(p.shippingDays)||"10-15")+" ngày)"):(normShipDays(p.shippingDays)?(" (dự kiến "+normShipDays(p.shippingDays)+" ngày)"):"");var txt=`Chào Smallverse, mình muốn hỏi mua: ${p.name} (${p.sku})${tagPre} - ${fmt(p.price)}`+(mp>0?` (Member: ${fmt(mp)})`:""),zb=document.getElementById("zBtn"),dom=String.fromCharCode(104,116,116,112,115,58,47,47,122,97,108,111,46,109,101,47);zb.href=dom+ZALO+"?text="+encodeURIComponent(txt);zb.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(txt);};document.getElementById("modal").classList.add("open");}
 
     var BXH_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSvUAhCCbAMianpXNNvwZYwBGNszvHW2JBshaKWQJzWlV1aK1V_URW1heZoEgwQx77j_2PEzOPAssdk/pub?gid=0&single=true&output=csv";
     var BXH_DATA=[
@@ -605,6 +674,194 @@ to{transform:rotate(360deg)}}
         setTimeout(function(){openCatalogPage(parts[2]||"Danh mục",parts[1]||"",parts[0]||"blokees",false);},50);
       }
     })();
+    
+    var ORDER_API_URL = localStorage.getItem("sv_order_api") || "";
+    var currentOrderItem = null;
+    var ORDER_STATUS_MAP = {
+      pending: { text: "Mới đặt", cls: "" },
+      packed: { text: "Đã gói hàng", cls: "packed" },
+      shipped: { text: "Đã vận chuyển", cls: "shipped" },
+      delivered: { text: "Hoàn tất", cls: "delivered" },
+      cancelled: { text: "Đã hủy", cls: "cancelled" }
+    };
+
+    function getCustomerAcc() {
+      try { return JSON.parse(localStorage.getItem("sv_customer_acc") || "null"); } catch(e){ return null; }
+    }
+    function refreshCustomerUI() {
+      var acc = getCustomerAcc();
+      var txt = document.getElementById("accStatusText");
+      if (!txt) return;
+      if (acc && acc.user) {
+        txt.textContent = "Đã đăng nhập: " + acc.user;
+        if (acc.name && !document.getElementById("ordName").value) document.getElementById("ordName").value = acc.name;
+        if (acc.phone && !document.getElementById("ordPhone").value) document.getElementById("ordPhone").value = acc.phone;
+        if (acc.address && !document.getElementById("ordAddress").value) document.getElementById("ordAddress").value = acc.address;
+      } else {
+        txt.textContent = "Khách vãng lai (đặt nhanh không cần TK)";
+      }
+    }
+    function toggleAccountBox() {
+      var box = document.getElementById("accBox");
+      if (box) box.style.display = (box.style.display === "none") ? "block" : "none";
+    }
+    function loginCustomer() {
+      var u = (document.getElementById("accUser").value || "").trim();
+      var p = (document.getElementById("accPass").value || "").trim();
+      if (!u || !p) { alert("Vui lòng nhập tài khoản và mật khẩu."); return; }
+      var prev = getCustomerAcc() || {};
+      localStorage.setItem("sv_customer_acc", JSON.stringify({
+        user: u,
+        passHash: btoa(unescape(encodeURIComponent(p))),
+        name: document.getElementById("ordName").value.trim() || prev.name || "",
+        phone: document.getElementById("ordPhone").value.trim() || prev.phone || "",
+        address: document.getElementById("ordAddress").value.trim() || prev.address || ""
+      }));
+      document.getElementById("accBox").style.display = "none";
+      refreshCustomerUI();
+    }
+    function logoutCustomer() {
+      localStorage.removeItem("sv_customer_acc");
+      document.getElementById("accBox").style.display = "none";
+      refreshCustomerUI();
+    }
+    function openOrderModalFromCurrent() {
+      if (!currentOrderItem) return;
+      var p = currentOrderItem;
+      var mp = Number(p.memberPrice) || 0;
+      var pre = isPre(p);
+      var eta = normShipDays(p.shippingDays) || (pre ? "10-15" : "");
+      document.getElementById("ordSummary").innerHTML =
+        "<b>Sản phẩm:</b> " + p.name + (p.sku ? " (" + p.sku + ")" : "") + "<br>" +
+        "<b>Giá bán:</b> " + fmt(p.price) + (mp > 0 ? " • <b>Member:</b> " + fmt(mp) : "") +
+        (eta ? "<br><b>Dự kiến giao:</b> " + eta + " ngày" : "");
+      document.getElementById("ordFeedback").style.display = "none";
+      refreshCustomerUI();
+      document.getElementById("modal").classList.remove("open");
+      document.getElementById("orderModal").classList.add("open");
+    }
+    function saveLocalOrder(orderObj) {
+      var list = [];
+      try { list = JSON.parse(localStorage.getItem("sv_my_orders") || "[]"); } catch(e){ list = []; }
+      list.unshift(orderObj);
+      localStorage.setItem("sv_my_orders", JSON.stringify(list));
+      try {
+        var adminList = JSON.parse(localStorage.getItem("sv_admin_orders") || "[]");
+        adminList.unshift(Object.assign({ unread: true }, orderObj));
+        localStorage.setItem("sv_admin_orders", JSON.stringify(adminList));
+      } catch(e){}
+    }
+    async function submitOrder() {
+      var name = (document.getElementById("ordName").value || "").trim();
+      var phone = (document.getElementById("ordPhone").value || "").trim();
+      var address = (document.getElementById("ordAddress").value || "").trim();
+      var note = (document.getElementById("ordNote").value || "").trim();
+      if (!name || !phone || !address) {
+        alert("Vui lòng nhập đủ Họ tên, SĐT và Địa chỉ nhận hàng.");
+        return;
+      }
+      var p = currentOrderItem || {};
+      var acc = getCustomerAcc();
+      if (acc && acc.user) {
+        acc.name = name; acc.phone = phone; acc.address = address;
+        localStorage.setItem("sv_customer_acc", JSON.stringify(acc));
+      }
+      var now = new Date();
+      var fallbackCode = "SV-" + now.getFullYear().toString().slice(-2) +
+        String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0") + "-" +
+        String(now.getHours()).padStart(2,"0") + String(now.getMinutes()).padStart(2,"0") + String(now.getSeconds()).padStart(2,"0");
+      var payload = {
+        action: "createOrder",
+        code: fallbackCode,
+        name: name,
+        phone: phone,
+        address: address,
+        items: "1x " + (p.name || "Sản phẩm Smallverse") + (p.sku ? " (" + p.sku + ")" : ""),
+        total: Number(p.price) || 0,
+        note: note + (acc && acc.user ? " [TK: " + acc.user + "]" : ""),
+        status: "pending",
+        carrier: "",
+        tracking: "",
+        time: now.toLocaleDateString("vi-VN") + " " + now.toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"})
+      };
+      var fb = document.getElementById("ordFeedback");
+      fb.style.display = "block";
+      fb.innerHTML = "⏳ Đang gửi đơn hàng...";
+      if (ORDER_API_URL) {
+        try {
+          var res = await fetch(ORDER_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          var data = await res.json();
+          if (data && data.code) payload.code = data.code;
+          if (data && data.time) payload.time = data.time;
+        } catch(e) {}
+      }
+      saveLocalOrder(payload);
+      fb.innerHTML = "✅ <b>Đặt hàng thành công!</b><br>Mã đơn: <b>" + payload.code + "</b><br>Trạng thái: <span class='ord-badge'>Mới đặt</span><br>Bạn có thể dùng mã đơn + 4 số cuối SĐT trong mục <b>Tra cứu</b> để theo dõi khi app chuyển đơn.";
+    }
+    function openTrackModal() {
+      document.getElementById("trackResult").style.display = "none";
+      switchTrackTab("code");
+      document.getElementById("trackModal").classList.add("open");
+    }
+    function switchTrackTab(mode) {
+      document.getElementById("tabTrackCode").classList.toggle("on", mode === "code");
+      document.getElementById("tabTrackMine").classList.toggle("on", mode === "mine");
+      document.getElementById("trackCodePane").style.display = mode === "code" ? "block" : "none";
+      var minePane = document.getElementById("trackMinePane");
+      minePane.style.display = mode === "mine" ? "block" : "none";
+      if (mode === "mine") {
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem("sv_my_orders") || "[]"); } catch(e){ list = []; }
+        if (!list.length) {
+          minePane.innerHTML = "<p style='color:#78716c;font-size:13px;padding:8px 0'>Chưa có đơn nào lưu trên trình duyệt này.</p>";
+        } else {
+          minePane.innerHTML = list.map(function(o){
+            var st = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.pending;
+            return "<div class='ord-result'><b>" + o.code + "</b> <span class='ord-badge " + st.cls + "'>" + st.text + "</span><br>" + o.items + "<br><b>Tổng:</b> " + fmt(o.total) + (o.tracking ? "<br><b>Vận đơn:</b> " + (o.carrier||"") + " " + o.tracking : "") + "</div>";
+          }).join("");
+        }
+      }
+    }
+    async function doTrackOrder() {
+      var code = (document.getElementById("trCode").value || "").trim().toUpperCase();
+      var p4 = (document.getElementById("trPhone4").value || "").trim();
+      var resEl = document.getElementById("trackResult");
+      resEl.style.display = "block";
+      if (!code || p4.length < 4) {
+        resEl.innerHTML = "Vui lòng nhập đầy đủ Mã đơn và 4 số cuối SĐT.";
+        return;
+      }
+      var found = null;
+      if (ORDER_API_URL) {
+        try {
+          var r = await fetch(ORDER_API_URL + (ORDER_API_URL.includes("?")?"&":"?") + "action=trackOrder&code=" + encodeURIComponent(code) + "&phone4=" + encodeURIComponent(p4) + "&t=" + Date.now());
+          var d = await r.json();
+          if (d && d.code) found = d;
+        } catch(e){}
+      }
+      if (!found) {
+        var list = [];
+        try { list = JSON.parse(localStorage.getItem("sv_my_orders") || "[]"); } catch(e){ list = []; }
+        found = list.find(function(o){
+          return String(o.code||"").toUpperCase() === code && String(o.phone||"").slice(-4) === p4;
+        });
+      }
+      if (!found) {
+        resEl.innerHTML = "Không tìm thấy đơn hàng khớp với mã đơn và 4 số cuối SĐT.";
+        return;
+      }
+      var st = ORDER_STATUS_MAP[found.status] || ORDER_STATUS_MAP.pending;
+      resEl.innerHTML = "<b>Mã đơn:</b> " + found.code + " <span class='ord-badge " + st.cls + "'>" + st.text + "</span><br>" +
+        "<b>Sản phẩm:</b> " + found.items + "<br>" +
+        "<b>Tổng tiền:</b> " + fmt(found.total) +
+        (found.carrier || found.tracking ? "<br><b>Đơn vị / Mã vận đơn:</b> " + (found.carrier||"") + " " + (found.tracking||"") : "") +
+        "<br><b>Thời gian:</b> " + (found.time||"");
+    }
+
     start(ITEMS);SHEET_CSV_URL?fetch(SHEET_CSV_URL).then(r=>r.text()).then(t=>{var p=csv(t);if(p&&p.length)start(p);}).catch(()=>{}):null;
 </script>
 </body>
