@@ -152,6 +152,7 @@
     <div class="tabs">
       <button class="tab on" data-tab="all" onclick="setTab('all')">Tất cả</button>
       <button class="tab" data-tab="pending" onclick="setTab('pending')">Mới đặt</button>
+      <button class="tab" data-tab="deposit_pending_verify" onclick="setTab('deposit_pending_verify')">Chờ duyệt cọc</button>
       <button class="tab" data-tab="deposited" onclick="setTab('deposited')">Đã cọc</button>
       <button class="tab" data-tab="packed" onclick="setTab('packed')">Đã gói hàng</button>
       <button class="tab" data-tab="shipped" onclick="setTab('shipped')">Đã vận chuyển</button>
@@ -233,6 +234,7 @@
     const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwdLBDYjTvQ-oOYOHzF0U7ViSVFzMRcPiSsP4lj717vyAZqXOGfKh5vzkmCpXliBrhn5Q/exec";
     const STATUS_LABEL = {
       awaiting_deposit: { text: "Chờ cọc", cls: "b-pending" },
+      deposit_pending_verify: { text: "Chờ duyệt cọc", cls: "b-pending" },
       pending: { text: "Mới đặt", cls: "b-pending" },
       deposited: { text: "Đã cọc 200k", cls: "b-deposited" },
       paid: { text: "Đã cọc 200k", cls: "b-deposited" },
@@ -259,9 +261,13 @@
     }
     function fmt(v) { return (Number(v) || 0).toLocaleString("vi-VN") + "đ"; }
     function renderDepositBadge(o) {
-      return isOrderDeposited(o)
-        ? `<span class="dep-pill dep-paid">✅ Đã cọc ${fmt(o.depositPaidAmount || o.depositRequired || 200000)}</span>`
-        : `<span class="dep-pill dep-unpaid">⛔ Chưa cọc</span>`;
+      if (isOrderDeposited(o)) {
+        return `<span class="dep-pill dep-paid">✅ Đã cọc ${fmt(o.depositPaidAmount || o.depositRequired || 200000)}</span>`;
+      }
+      if (o.status === "deposit_pending_verify" || o.depositClaimed) {
+        return `<span class="dep-pill" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a">⏳ Khách báo đã CK (chờ duyệt)</span>`;
+      }
+      return `<span class="dep-pill dep-unpaid">⛔ Chưa cọc</span>`;
     }
     function loadOrders() {
       try {
@@ -332,7 +338,7 @@
       const kw = (document.getElementById("searchBox").value || "").toLowerCase().trim();
       const counts = { pending: 0, packed: 0, shipped: 0, delivered: 0 };
       orders.forEach(o => {
-        if (o.status === "pending" || o.status === "awaiting_deposit" || o.status === "deposited") counts.pending++;
+        if (o.status === "pending" || o.status === "awaiting_deposit" || o.status === "deposit_pending_verify") counts.pending++;
         if (counts[o.status] !== undefined && o.status !== "pending") counts[o.status]++;
       });
       document.getElementById("stPending").textContent = counts.pending;
