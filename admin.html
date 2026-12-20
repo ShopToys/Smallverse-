@@ -221,6 +221,13 @@
     }
     .bnav-item span { font-size: 18px; }
     .bnav-item.on { color: #b45309; }
+  
+.badge.b-cancelled { background: #78716c; }
+    .dep-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+    .dep-paid { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .dep-unpaid { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .dep-toggle-btn { margin-top: 8px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #d6d3d1; background: #fffcf8; color: #2c221e; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .dep-toggle-btn:hover { background: #fef3c7; border-color: #f59e0b; }
   </style>
 </head>
 <body>
@@ -373,7 +380,25 @@
   </nav>
 
   <script>
+    function isOrderDeposited(o) {
+      if (!o) return false;
+      if (o.depositPaid === true || String(o.depositPaid).toLowerCase() === "true") return true;
+      const st = String(o.status || "").toLowerCase();
+      if (["deposited", "paid", "packed", "shipped", "delivered"].includes(st)) return true;
+      const depAmt = Number(o.depositPaidAmount || o.depositedAmount || 0);
+      const reqAmt = Number(o.depositRequired || 200000);
+      return depAmt > 0 && depAmt >= reqAmt;
+    }
+    function renderDepositBadge(o) {
+      if (isOrderDeposited(o)) {
+        const amt = Number(o.depositPaidAmount || o.depositRequired || 200000);
+        return `<span class="dep-pill dep-paid">✅ Đã cọc ${fmt(amt)}</span>`;
+      }
+      return `<span class="dep-pill dep-unpaid">⛔ Chưa cọc</span>`;
+    }
+
     const STATUS_LABEL = {
+      awaiting_deposit: { text: "Chờ cọc", cls: "b-pending" },
       pending: { text: "Mới đặt", cls: "b-pending" },
       packed: { text: "Đã gói hàng", cls: "b-packed" },
       shipped: { text: "Đã vận chuyển", cls: "b-shipped" },
@@ -549,7 +574,7 @@
           <div class="order-card ${o.unread ? "unread" : ""}" onclick="openOrder('${o.code}')">
             <div class="oc-top">
               <span class="oc-code">${o.unread ? "🔴 " : ""}${o.code}</span>
-              <span class="badge ${st.cls}">${st.text}</span>
+              <span class="badge ${st.cls}">${st.text}</span> ${renderDepositBadge(o)}
             </div>
             <div class="oc-cust">${o.name} • ${o.phone}</div>
             <div class="oc-items">${o.items}</div>
@@ -575,18 +600,58 @@
       document.getElementById("mCode").textContent = o.code;
       document.getElementById("mCarrier").value = o.carrier || "";
       document.getElementById("mTracking").value = o.tracking || "";
+      const depOk = isOrderDeposited(o);
+      const depReq = Number(o.depositRequired || 200000);
       document.getElementById("mBody").innerHTML = `
         <div class="info-box">
-          <div><b>Trạng thái:</b> <span class="badge ${st.cls}">${st.text}</span></div>
+          <div><b>Trạng thái:</b> <span class="badge ${st.cls}">${st.text}</span> ${renderDepositBadge(o)}</div>
+          <div><b>Tiền cọc:</b> ${depOk ? `<b style="color:#166534">Đã nhận ${fmt(o.depositPaidAmount || depReq)}</b>` : `<b style="color:#991b1b">Chưa nhận cọc (cần ${fmt(depReq)})</b>`}</div>
           <div><b>Khách hàng:</b> ${o.name}</div>
           <div><b>SĐT:</b> <a href="tel:${o.phone}">${o.phone}</a></div>
           <div><b>Địa chỉ:</b> ${o.address}</div>
           <div><b>Sản phẩm:</b> ${o.items}</div>
           <div><b>Tổng tiền:</b> <span style="color:#c2410c;font-weight:800">${fmt(o.total)}</span></div>
           ${o.note ? `<div><b>Ghi chú:</b> ${o.note}</div>` : ""}
+          <button type="button" class="dep-toggle-btn" onclick="toggleDepositConfirm('${o.code}')">
+            ${depOk ? "↩ Đánh dấu CHƯA cọc" : "✅ Xác nhận ĐÃ nhận cọc 200k"}
+          </button>
         </div>
       `;
       document.getElementById("orderModal").classList.add("open");
+    }
+
+    async function toggleDepositConfirm(code) {
+      const o = orders.find(x => x.code === code);
+      if (!o) return;
+      const nextPaid = !isOrderDeposited(o);
+      o.depositPaid = nextPaid;
+      o.depositPaidAmount = nextPaid ? Number(o.depositRequired || 200000) : 0;
+      if (nextPaid && (o.status === "awaiting_deposit" || o.status === "pending")) {
+        o.status = "deposited";
+      } else if (!nextPaid && o.status === "deposited") {
+        o.status = "awaiting_deposit";
+      }
+      saveOrders();
+      renderOrders();
+      openOrder(code);
+      showToast(nextPaid ? `✅ ${o.code}: Đã xác nhận cọc` : `⛔ ${o.code}: Đã chuyển về chưa cọc`);
+
+      if (apiUrl) {
+        try {
+          await fetch(apiUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "updateDeposit",
+              code: o.code,
+              depositPaid: nextPaid,
+              depositPaidAmount: o.depositPaidAmount,
+              status: o.status
+            })
+          });
+        } catch (e) {}
+      }
     }
 
     function closeOrderModal() {
