@@ -526,20 +526,6 @@
   </footer>
 
   <script>
-
-    window.addEventListener("error", function(e){
-      var box = document.getElementById("svDebugErr");
-      if (!box) {
-        box = document.createElement("pre");
-        box.id = "svDebugErr";
-        box.style.cssText = "background:#991b1b;color:#fff;padding:10px 12px;font-size:12px;font-family:monospace;white-space:pre-wrap;margin:8px;border-radius:8px;z-index:9999;position:relative";
-        document.body.insertBefore(box, document.body.firstChild);
-      }
-      box.textContent += "\n[JS ERR] " + (e.message || "") + " @line " + (e.lineno || "?") + ":" + (e.colno || "?");
-    });
-    window.addEventListener("unhandledrejection", function(e){
-      console.warn("Promise rejection:", e.reason);
-    });
     (function initSnow(){
       var layer=document.getElementById("snowLayer");
       if(!layer)return;
@@ -685,7 +671,7 @@
       try {
         var list = JSON.parse(localStorage.getItem("sv_my_orders") || "[]");
         list.forEach(function(o){ if (o.code === code) o.status = status; });
-        localStorage.setItem("sv_my_orders", JSON.stringify(list));
+        try{localStorage.setItem("sv_my_orders", JSON.stringify(list));}catch(e){}
       } catch(e){}
       try {
         var adminList = JSON.parse(localStorage.getItem("sv_admin_orders") || "[]");
@@ -939,7 +925,7 @@
     }
     function saveLocalOrder(orderObj) {
       var list = []; try { list = JSON.parse(localStorage.getItem("sv_my_orders") || "[]"); } catch(e){}
-      list.unshift(orderObj); localStorage.setItem("sv_my_orders", JSON.stringify(list));
+      list.unshift(orderObj); try{localStorage.setItem("sv_my_orders", JSON.stringify(list));}catch(e){}
     }
     async function submitOrder() {
       var name = (document.getElementById("ordName").value || "").trim();
@@ -1162,8 +1148,8 @@
           if (matched.length) list = matched;
         }
         var accHeader = acc && acc.user
-          ? "<div class='acc-bar'><span>👤 Tài khoản: <b>" + acc.user + "</b></span><button type='button' id='btnLogoutTrack'>Đăng xuất</button></div>"
-          : "<div class='acc-bar'><span>Đang xem đơn lưu trên máy</span><button type='button' id='btnLoginTrack'>Đăng nhập TK</button></div>";
+          ? "<div class='acc-bar'><span>👤 Tài khoản: <b>" + acc.user + "</b></span><button type='button' onclick=\"logoutCustomer();switchTrackTab('mine')\">Đăng xuất</button></div>"
+          : "<div class='acc-bar'><span>Đang xem đơn lưu trên máy</span><button type='button' onclick=\"document.getElementById('trackModal').classList.remove('open');document.getElementById('orderModal').classList.add('open');toggleAccountBox()\">Đăng nhập TK</button></div>";
         minePane.innerHTML = accHeader + (list.length ? list.map(function(o){
           var st = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.pending;
           var safeCode = String(o.code || "").replace(/'/g, "");
@@ -1173,12 +1159,6 @@
             "<div class='mine-card-foot'><span>" + fmt(o.total || 0) + "</span><span>Xem chi tiết ›</span></div>" +
           "</div>";
         }).join("") : "<p style='color:#78716c;font-size:13px'>Chưa có đơn nào trên máy.</p>";
-
-      var btnLogout = document.getElementById("btnLogoutTrack");
-      if (btnLogout) btnLogout.onclick = function(){ logoutCustomer(); switchTrackTab("mine"); };
-      var btnLogin = document.getElementById("btnLoginTrack");
-      if (btnLogin) btnLogin.onclick = function(){ document.getElementById("trackModal").classList.remove("open"); document.getElementById("orderModal").classList.add("open"); toggleAccountBox(); };
-
       }
     }
     async function doTrackOrder() {
@@ -1215,13 +1195,13 @@
       var order = currentDepositOrder;
       if (!order) return;
       var statusEl = document.getElementById("depStatus");
-      if (statusEl) statusEl.innerHTML = "⏳ Đang gửi xác nhận cọc lên Admin...";
+      if (statusEl) statusEl.innerHTML = "⏳ Đang ghi nhận cọc 200.000đ...";
       await promoteDepositedOrderToAdmin(order, "deposited");
       clearInterval(depositPollTimer);
       clearInterval(depositCountTimer);
       if (statusEl) statusEl.innerHTML = "✅ Đã ghi nhận cọc 200.000đ và chuyển đơn lên Admin.";
     }
-    
+
     try { start(ITEMS); } catch(e) { console.error("start err:", e); }
     try { renderBXH(BXH_DATA); } catch(e) { console.error("bxh err:", e); }
     if(SHEET_CSV_URL){
