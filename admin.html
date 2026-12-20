@@ -11,228 +11,96 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #faf7f2; color: #2c221e; min-height: 100vh; padding-bottom: 84px; }
-
-    /* Login Overlay */
-    .login-screen {
-      position: fixed; inset: 0; z-index: 100;
-      background: linear-gradient(160deg, #2c221e 0%, #4a372f 100%);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
-    .login-card {
-      background: #fffcf8; width: 100%; max-width: 360px; border-radius: 22px;
-      padding: 28px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-    }
-    .login-badge {
-      width: 64px; height: 64px; border-radius: 18px; background: #2c221e;
-      color: #fbbf24; font-size: 30px; display: flex; align-items: center;
-      justify-content: center; margin: 0 auto 14px; border: 2px solid #fbbf24;
-    }
+    .login-screen { position: fixed; inset: 0; z-index: 100; background: linear-gradient(160deg, #2c221e 0%, #4a372f 100%); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: #fffcf8; width: 100%; max-width: 360px; border-radius: 22px; padding: 28px 22px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+    .login-badge { width: 64px; height: 64px; border-radius: 18px; background: #2c221e; color: #fbbf24; font-size: 30px; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; border: 2px solid #fbbf24; }
     .login-card h1 { font-size: 20px; font-weight: 800; color: #2c221e; }
     .login-card p { font-size: 13px; color: #78716c; margin: 6px 0 18px; }
-    .login-input {
-      width: 100%; padding: 12px 14px; border: 1.5px solid #e5dcd2; border-radius: 12px;
-      font-size: 15px; text-align: center; letter-spacing: 3px; font-weight: 700;
-      outline: none; background: #fff; color: #2c221e;
-    }
+    .login-input { width: 100%; padding: 12px 14px; border: 1.5px solid #e5dcd2; border-radius: 12px; font-size: 15px; text-align: center; letter-spacing: 3px; font-weight: 700; outline: none; background: #fff; color: #2c221e; }
     .login-input:focus { border-color: #d97706; }
-    .login-btn {
-      width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 12px;
-      background: linear-gradient(135deg, #f59e0b, #d97706); color: #2c221e;
-      font-size: 15px; font-weight: 800; cursor: pointer;
-    }
+    .login-btn { width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #2c221e; font-size: 15px; font-weight: 800; cursor: pointer; }
     .login-err { color: #dc2626; font-size: 12px; font-weight: 700; margin-top: 8px; min-height: 16px; }
     .login-hint { font-size: 11px; color: #9c897d; margin-top: 12px; }
-
-    /* Top Header */
-    header {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(44, 34, 30, 0.96); backdrop-filter: blur(10px);
-      color: #fdf8f6; padding: 14px 16px; box-shadow: 0 4px 18px rgba(44,34,30,0.16);
-    }
+    header { position: sticky; top: 0; z-index: 30; background: rgba(44, 34, 30, 0.96); backdrop-filter: blur(10px); color: #fdf8f6; padding: 14px 16px; box-shadow: 0 4px 18px rgba(44,34,30,0.16); }
     .hdr-inner { max-width: 900px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon {
-      width: 38px; height: 38px; border-radius: 11px; background: #fbbf24; color: #2c221e;
-      font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center;
-    }
+    .brand-icon { width: 38px; height: 38px; border-radius: 11px; background: #fbbf24; color: #2c221e; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; }
     .brand h2 { font-size: 16px; font-weight: 800; color: #fef3c7; line-height: 1.15; }
     .brand small { font-size: 11px; color: #d6c7be; }
     .hdr-btns { display: flex; align-items: center; gap: 7px; }
-    .icon-btn {
-      background: rgba(255,255,255,0.12); color: #fef3c7; border: 1px solid rgba(251,191,36,0.3);
-      border-radius: 10px; padding: 7px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
+    .icon-btn { background: rgba(255,255,255,0.12); color: #fef3c7; border: 1px solid rgba(251,191,36,0.3); border-radius: 10px; padding: 7px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .icon-btn:active { transform: scale(0.95); }
-
-    /* Toast Notification */
     .toast-wrap { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 90; width: 92%; max-width: 420px; pointer-events: none; }
-    .toast {
-      background: #15803d; color: #fff; padding: 12px 15px; border-radius: 14px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.28); font-size: 13px; font-weight: 700;
-      display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
-      animation: slideDown 0.3s ease; pointer-events: auto;
-    }
+    .toast { background: #15803d; color: #fff; padding: 12px 15px; border-radius: 14px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 8px; animation: slideDown 0.3s ease; pointer-events: auto; }
     .toast.new-order { background: #b45309; border: 2px solid #fde68a; }
     @keyframes slideDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
-
     .container { max-width: 900px; margin: 0 auto; padding: 14px; }
-
-    /* Stats Bar */
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat {
-      background: #fff; border: 1px solid #ede5dc; border-radius: 14px; padding: 10px 8px;
-      text-align: center; box-shadow: 0 2px 8px rgba(63,50,43,0.04); cursor: pointer;
-    }
+    .stat { background: #fff; border: 1px solid #ede5dc; border-radius: 14px; padding: 10px 8px; text-align: center; box-shadow: 0 2px 8px rgba(63,50,43,0.04); cursor: pointer; }
     .stat b { display: block; font-size: 19px; font-weight: 800; color: #2c221e; }
     .stat span { font-size: 10.5px; font-weight: 700; color: #78716c; }
-    .stat.s-new b { color: #d97706; }
-    .stat.s-pack b { color: #7c3aed; }
-    .stat.s-ship b { color: #2563eb; }
-    .stat.s-done b { color: #15803d; }
-
-    /* Toolbar */
+    .stat.s-new b { color: #d97706; } .stat.s-pack b { color: #7c3aed; } .stat.s-ship b { color: #2563eb; } .stat.s-done b { color: #15803d; }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .search-box {
-      flex: 1; min-width: 180px; padding: 10px 13px; border: 1px solid #e5dcd2;
-      border-radius: 12px; font-size: 13px; background: #fff; color: #2c221e; outline: none;
-    }
+    .search-box { flex: 1; min-width: 180px; padding: 10px 13px; border: 1px solid #e5dcd2; border-radius: 12px; font-size: 13px; background: #fff; color: #2c221e; outline: none; }
     .search-box:focus { border-color: #d97706; }
-    .sim-btn {
-      background: #fef3c7; color: #92400e; border: 1px solid #fde68a; border-radius: 12px;
-      padding: 10px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-
-    /* Tabs */
+    .sim-btn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; border-radius: 12px; padding: 10px 13px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .tabs { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-    .tab {
-      border: 1px solid #e5dcd2; background: #fff; color: #5c4b41; padding: 7px 14px;
-      border-radius: 99px; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
-    }
+    .tab { border: 1px solid #e5dcd2; background: #fff; color: #5c4b41; padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .tab.on { background: #2c221e; color: #fef3c7; border-color: #2c221e; }
-
-    /* Order Cards */
     .order-list { display: flex; flex-direction: column; gap: 10px; }
-    .order-card {
-      background: #fff; border: 1px solid #ede5dc; border-radius: 16px; padding: 13px 14px;
-      box-shadow: 0 3px 10px rgba(63,50,43,0.05); cursor: pointer; position: relative;
-    }
+    .order-card { background: #fff; border: 1px solid #ede5dc; border-radius: 16px; padding: 13px 14px; box-shadow: 0 3px 10px rgba(63,50,43,0.05); cursor: pointer; position: relative; }
     .order-card:active { transform: scale(0.99); }
     .order-card.unread { border-left: 5px solid #d97706; background: #fffdf7; }
-    .oc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .oc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
     .oc-code { font-size: 13.5px; font-weight: 800; color: #2c221e; }
-    .badge {
-      font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; color: #fff;
-    }
-    .b-pending { background: #d97706; }
-    .b-packed { background: #7c3aed; }
-    .b-shipped { background: #2563eb; }
-    .b-delivered { background: #15803d; }
-    .b-cancelled { background: #78716c; }
+    .badge { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 99px; color: #fff; display: inline-block; }
+    .b-pending { background: #d97706; } .b-deposited { background: #0ea5e9; } .b-packed { background: #7c3aed; } .b-shipped { background: #2563eb; } .b-delivered { background: #15803d; } .b-cancelled { background: #78716c; }
     .oc-cust { font-size: 13px; font-weight: 700; color: #3f322b; }
     .oc-items { font-size: 12.5px; color: #5c4b41; margin: 5px 0; line-height: 1.4; }
     .oc-bot { display: flex; align-items: center; justify-content: space-between; border-top: 1px dashed #ede5dc; padding-top: 7px; margin-top: 6px; }
     .oc-total { font-size: 14.5px; font-weight: 800; color: #c2410c; }
     .oc-time { font-size: 11px; color: #9c897d; font-weight: 600; }
     .oc-track { font-size: 11px; font-weight: 700; color: #2563eb; background: #eff6ff; padding: 2px 7px; border-radius: 6px; display: inline-block; margin-top: 4px; }
-
-    /* Modal */
-    .modal {
-      position: fixed; inset: 0; background: rgba(28,21,18,0.65); backdrop-filter: blur(4px);
-      z-index: 60; display: none; align-items: flex-end; justify-content: center;
-    }
+    .modal { position: fixed; inset: 0; background: rgba(28,21,18,0.65); backdrop-filter: blur(4px); z-index: 60; display: none; align-items: flex-end; justify-content: center; }
     @media(min-width: 640px) { .modal { align-items: center; padding: 16px; } }
     .modal.open { display: flex; }
-    .sheet {
-      background: #fffcf8; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
-      border-radius: 22px 22px 0 0; padding: 18px 16px 24px; position: relative;
-    }
+    .sheet { background: #fffcf8; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 18px 16px 24px; position: relative; }
     @media(min-width: 640px) { .sheet { border-radius: 20px; } }
     .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .sheet-head h3 { font-size: 17px; font-weight: 800; color: #2c221e; }
-    .close-btn {
-      background: #f3ece4; color: #3f322b; border: none; border-radius: 99px;
-      padding: 6px 12px; font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    .info-box {
-      background: #fff; border: 1px solid #ede5dc; border-radius: 14px; padding: 12px;
-      margin-bottom: 12px; font-size: 13px; line-height: 1.55;
-    }
+    .close-btn { background: #f3ece4; color: #3f322b; border: none; border-radius: 99px; padding: 6px 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .info-box { background: #fff; border: 1px solid #ede5dc; border-radius: 14px; padding: 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
     .info-box a { color: #2563eb; font-weight: 700; text-decoration: none; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 700; color: #5c4b41; margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%; padding: 10px 12px; border: 1px solid #e5dcd2; border-radius: 10px;
-      font-size: 13.5px; background: #fff; color: #2c221e; outline: none;
-    }
-    .field input:focus, .field select:focus { border-color: #d97706; }
-
-    /* Action Buttons */
+    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border: 1px solid #e5dcd2; border-radius: 10px; font-size: 13.5px; background: #fff; color: #2c221e; outline: none; }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .act-btn {
-      padding: 12px 10px; border: none; border-radius: 12px; font-size: 13px;
-      font-weight: 800; cursor: pointer; color: #fff;
-    }
+    .act-btn { padding: 12px 10px; border: none; border-radius: 12px; font-size: 13px; font-weight: 800; cursor: pointer; color: #fff; }
     .act-btn.full { grid-column: 1 / -1; }
-    .act-pack { background: #7c3aed; }
-    .act-ship { background: #2563eb; }
-    .act-done { background: #15803d; }
-    .act-cancel { background: #78716c; }
-    .act-btn:active { transform: scale(0.97); }
-
+    .act-dep { background: #0ea5e9; } .act-pack { background: #7c3aed; } .act-ship { background: #2563eb; } .act-done { background: #15803d; } .act-cancel { background: #78716c; } .act-delete { background: #dc2626; }
     .empty { text-align: center; padding: 38px 16px; color: #78716c; font-size: 13.5px; }
-    .api-pill {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700;
-      padding: 3px 9px; border-radius: 99px; background: #fef3c7; color: #92400e; margin-bottom: 10px;
-    }
+    .api-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #fef3c7; color: #92400e; margin-bottom: 10px; }
     .api-pill.live { background: #dcfce7; color: #166534; }
-
-.act-delete { background: #dc2626; }
-    .status-strip {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      background: #fff; border: 1px solid #ede5dc; border-radius: 14px; padding: 9px 12px;
-      margin-bottom: 10px; font-size: 12px; font-weight: 700;
-    }
+    .status-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #ede5dc; border-radius: 14px; padding: 9px 12px; margin-bottom: 10px; font-size: 12px; font-weight: 700; }
     .status-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .pill-btn {
-      border: 1px solid #e5dcd2; background: #faf7f2; color: #2c221e; border-radius: 99px;
-      padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
-    }
+    .pill-btn { border: 1px solid #e5dcd2; background: #faf7f2; color: #2c221e; border-radius: 99px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .pill-btn.on { background: #dcfce7; border-color: #86efac; color: #166534; }
-    .confirm-box {
-      display: none; margin-top: 10px; background: #fef2f2; border: 1px solid #fecaca;
-      border-radius: 12px; padding: 12px;
-    }
+    .confirm-box { display: none; margin-top: 10px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 12px; }
     .confirm-box.open { display: block; }
     .confirm-box p { font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 8px; }
     .confirm-row { display: flex; gap: 8px; }
     .confirm-row button { flex: 1; padding: 9px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
-    .c-yes { background: #dc2626; color: #fff; }
-    .c-no { background: #fff; color: #2c221e; border: 1px solid #e5dcd2 !important; }
-
-    /* Bottom Bar */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fffcf8;
-      border-top: 1px solid #ede5dc; display: flex; justify-content: space-around;
-      padding: 8px 6px 12px; z-index: 25;
-    }
-    .bnav-item {
-      background: none; border: none; color: #78716c; font-size: 11px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
-    }
-    .bnav-item span { font-size: 18px; }
-    .bnav-item.on { color: #b45309; }
-  
-.badge.b-cancelled { background: #78716c; }
+    .c-yes { background: #dc2626; color: #fff; } .c-no { background: #fff; color: #2c221e; border: 1px solid #e5dcd2 !important; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #fffcf8; border-top: 1px solid #ede5dc; display: flex; justify-content: space-around; padding: 8px 6px 12px; z-index: 25; }
+    .bnav-item { background: none; border: none; color: #78716c; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+    .bnav-item span { font-size: 18px; } .bnav-item.on { color: #b45309; }
     .dep-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; }
     .dep-paid { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .dep-unpaid { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .dep-toggle-btn { margin-top: 8px; width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #d6d3d1; background: #fffcf8; color: #2c221e; font-size: 12.5px; font-weight: 800; cursor: pointer; }
-    .dep-toggle-btn:hover { background: #fef3c7; border-color: #f59e0b; }
   </style>
 </head>
 <body>
-
-  <!-- Login Screen -->
   <div id="loginScreen" class="login-screen">
     <div class="login-card">
       <div class="login-badge">SV</div>
@@ -244,11 +112,7 @@
       <div class="login-hint">Mặc định: <b>2026</b> (có thể đổi trong Cài đặt)</div>
     </div>
   </div>
-
-  <!-- Toast Area -->
   <div id="toastWrap" class="toast-wrap"></div>
-
-  <!-- Header -->
   <header>
     <div class="hdr-inner">
       <div class="brand">
@@ -265,9 +129,8 @@
       </div>
     </div>
   </header>
-
   <main class="container">
-    <div id="apiStatus" class="api-pill">⚡ Chưa nối Google Sheet/Supabase — Đang chạy chế độ test</div>
+    <div id="apiStatus" class="api-pill">⚡ Chưa nối Google Sheet — Đang chạy chế độ test</div>
     <div class="status-strip">
       <div class="status-pills">
         <button type="button" id="pillSound" class="pill-btn" onclick="toggleSound()">🔊 Chuông: Bật</button>
@@ -276,36 +139,27 @@
       </div>
       <span id="pollState" style="color:#78716c">Chờ đồng bộ</span>
     </div>
-
-    <!-- Stats -->
     <div class="stats">
       <div class="stat s-new" onclick="setTab('pending')"><b id="stPending">0</b><span>Mới đặt</span></div>
       <div class="stat s-pack" onclick="setTab('packed')"><b id="stPacked">0</b><span>Đã gói</span></div>
       <div class="stat s-ship" onclick="setTab('shipped')"><b id="stShipped">0</b><span>Đang giao</span></div>
       <div class="stat s-done" onclick="setTab('delivered')"><b id="stDone">0</b><span>Hoàn tất</span></div>
     </div>
-
-    <!-- Toolbar -->
     <div class="toolbar">
       <input id="searchBox" class="search-box" placeholder="🔍 Tìm mã đơn, tên, SĐT..." oninput="renderOrders()" />
       <button class="sim-btn" onclick="simulateNewOrder()">+ Test đơn mới</button>
     </div>
-
-    <!-- Tabs -->
     <div class="tabs">
       <button class="tab on" data-tab="all" onclick="setTab('all')">Tất cả</button>
       <button class="tab" data-tab="pending" onclick="setTab('pending')">Mới đặt</button>
+      <button class="tab" data-tab="deposited" onclick="setTab('deposited')">Đã cọc</button>
       <button class="tab" data-tab="packed" onclick="setTab('packed')">Đã gói hàng</button>
       <button class="tab" data-tab="shipped" onclick="setTab('shipped')">Đã vận chuyển</button>
       <button class="tab" data-tab="delivered" onclick="setTab('delivered')">Hoàn tất</button>
       <button class="tab" data-tab="cancelled" onclick="setTab('cancelled')">Đã hủy</button>
     </div>
-
-    <!-- Orders -->
     <div id="orderList" class="order-list"></div>
   </main>
-
-  <!-- Order Detail Modal -->
   <div id="orderModal" class="modal" onclick="if(event.target===this)closeOrderModal()">
     <div class="sheet">
       <div class="sheet-head">
@@ -330,9 +184,10 @@
         <input id="mTracking" placeholder="VD: GHN123456789" />
       </div>
       <div class="actions">
+        <button class="act-btn act-dep" onclick="updateStatus('deposited')">💳 Đã cọc 200k</button>
         <button class="act-btn act-pack" onclick="updateStatus('packed')">📦 Đã gói hàng</button>
         <button class="act-btn act-ship" onclick="updateStatus('shipped')">🚚 Đã vận chuyển</button>
-        <button class="act-btn act-done full" onclick="updateStatus('delivered')">✅ Hoàn tất giao hàng</button>
+        <button class="act-btn act-done" onclick="updateStatus('delivered')">✅ Hoàn tất giao</button>
         <button class="act-btn act-cancel" onclick="cancelOrderFromModal()">✕ Hủy đơn</button>
         <button class="act-btn act-delete" onclick="askDeleteOrder()">🗑 Xóa đơn</button>
       </div>
@@ -345,8 +200,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Settings Modal -->
   <div id="settingsModal" class="modal" onclick="if(event.target===this)closeSettings()">
     <div class="sheet">
       <div class="sheet-head">
@@ -354,10 +207,10 @@
         <button class="close-btn" onclick="closeSettings()">✕ Đóng</button>
       </div>
       <div class="info-box">
-        Khi bạn dựng xong cầu nối <b>Google Apps Script</b> (hoặc <b>Supabase</b>), dán URL API vào đây để app tự động đồng bộ 2 chiều với web <code>index.html</code>.
+        Dán đúng URL <b>Google Apps Script Web App (.../exec)</b> để đồng bộ 2 chiều với web <code>index.html</code> và tab <code>Orders</code>.
       </div>
       <div class="field">
-        <label>URL API nhận/cập nhật đơn (tùy chọn)</label>
+        <label>URL API nhận/cập nhật đơn</label>
         <input id="setApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
       <div class="field">
@@ -365,459 +218,73 @@
         <input id="setPin" placeholder="2026" />
       </div>
       <div class="actions">
-        <button class="act-btn act-done full" onclick="saveSettings()">💾 Lưu cài đặt</button>
+        <button class="act-btn act-done full" onclick="saveSettings()">💾 Lưu & Đồng bộ ngay</button>
         <button class="act-btn act-cancel full" onclick="resetDemoData()">🔄 Khôi phục đơn mẫu</button>
       </div>
     </div>
   </div>
-
-  <!-- Bottom Navigation -->
   <nav class="bottom-nav">
     <button class="bnav-item on" onclick="setTab('all')"><span>📋</span>Đơn hàng</button>
     <button class="bnav-item" onclick="simulateNewOrder()"><span>➕</span>Test đơn</button>
-    <button class="bnav-item" onclick="refreshFromApi()"><span>🔄</span>Đồng bộ</button>
+    <button class="bnav-item" onclick="refreshFromApi(false)"><span>🔄</span>Đồng bộ</button>
     <button class="bnav-item" onclick="openSettings()"><span>⚙️</span>Cài đặt</button>
   </nav>
-
   <script>
-    function isOrderDeposited(o) {
-      if (!o) return false;
-      if (o.depositPaid === true || String(o.depositPaid).toLowerCase() === "true") return true;
-      const st = String(o.status || "").toLowerCase();
-      if (["deposited", "paid", "packed", "shipped", "delivered"].includes(st)) return true;
-      const depAmt = Number(o.depositPaidAmount || o.depositedAmount || 0);
-      const reqAmt = Number(o.depositRequired || 200000);
-      return depAmt > 0 && depAmt >= reqAmt;
-    }
-    function renderDepositBadge(o) {
-      if (isOrderDeposited(o)) {
-        const amt = Number(o.depositPaidAmount || o.depositRequired || 200000);
-        return `<span class="dep-pill dep-paid">✅ Đã cọc ${fmt(amt)}</span>`;
-      }
-      return `<span class="dep-pill dep-unpaid">⛔ Chưa cọc</span>`;
-    }
-
+    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwdLBDYjTvQ-oOYOHzF0U7ViSVFzMRcPiSsP4lj717vyAZqXOGfKh5vzkmCpXliBrhn5Q/exec";
     const STATUS_LABEL = {
       awaiting_deposit: { text: "Chờ cọc", cls: "b-pending" },
       pending: { text: "Mới đặt", cls: "b-pending" },
+      deposited: { text: "Đã cọc 200k", cls: "b-deposited" },
+      paid: { text: "Đã cọc 200k", cls: "b-deposited" },
       packed: { text: "Đã gói hàng", cls: "b-packed" },
       shipped: { text: "Đã vận chuyển", cls: "b-shipped" },
       delivered: { text: "Hoàn tất", cls: "b-delivered" },
       cancelled: { text: "Đã hủy", cls: "b-cancelled" }
     };
-
     const DEMO_ORDERS = [
-      {
-        code: "SV-261220-01",
-        name: "Nguyễn Minh Khôi",
-        phone: "0912345678",
-        address: "123 Trần Hưng Đạo, P. Mỹ Bình, Long Xuyên, An Giang",
-        items: "1x Blokees Optimus Yearly 2027 (Pre-order 10-15 ngày)",
-        total: 1700000,
-        note: "Bọc kỹ góc hộp giúp em nha shop",
-        status: "pending",
-        carrier: "",
-        tracking: "",
-        time: "20/12/2026 20:05",
-        unread: true
-      },
-      {
-        code: "SV-261220-02",
-        name: "Trần Quốc Bảo",
-        phone: "0987654321",
-        address: "45 Nguyễn Huệ, Quận 1, TP.HCM",
-        items: "1x Blokees Galvatron II (Member)",
-        total: 600000,
-        note: "",
-        status: "packed",
-        carrier: "GHN",
-        tracking: "",
-        time: "20/12/2026 18:40",
-        unread: false
-      },
-      {
-        code: "SV-261219-03",
-        name: "Lê Hoàng Nam",
-        phone: "0905112233",
-        address: "78 Lê Lợi, Ninh Kiều, Cần Thơ",
-        items: "1x Blokees Autobot Megatron (Comic Version)",
-        total: 729000,
-        note: "Giao giờ hành chính",
-        status: "shipped",
-        carrier: "Viettel Post",
-        tracking: "VTP88291044",
-        time: "19/12/2026 14:15",
-        unread: false
-      }
+      { code: "SV-261220-01", name: "Nguyễn Minh Khôi", phone: "0912345678", address: "Long Xuyên, An Giang", items: "1x Blokees Optimus Yearly 2027", total: 1700000, note: "", status: "pending", carrier: "", tracking: "", time: "20/12/2026 20:05", depositPaid: false, unread: true }
     ];
-
-    let orders = [];
-    let currentTab = "all";
-    let activeCode = null;
-    let apiUrl = localStorage.getItem("sv_admin_api") || "";
+    let orders = [], currentTab = "all", activeCode = null;
+    let apiUrl = localStorage.getItem("sv_admin_api") || DEFAULT_API;
     let adminPin = localStorage.getItem("sv_admin_pin") || "2026";
-
+    let audioCtx = null, soundEnabled = localStorage.getItem("sv_admin_sound") !== "0";
+    let autoPollEnabled = localStorage.getItem("sv_admin_poll") !== "0", pollTimer = null, seenOrderCodes = new Set();
 
     function isOrderDeposited(o) {
       if (!o) return false;
-      if (o.depositPaid === false) return false;
-      if (o.status === "awaiting_deposit") return false;
-      return true;
+      if (o.depositPaid === true || String(o.depositPaid).toLowerCase() === "true") return true;
+      const st = String(o.status || "").toLowerCase();
+      if (["deposited", "paid", "packed", "shipped", "delivered"].includes(st)) return true;
+      return Number(o.depositPaidAmount || 0) >= Number(o.depositRequired || 200000) && Number(o.depositPaidAmount || 0) > 0;
     }
-
     function fmt(v) { return (Number(v) || 0).toLocaleString("vi-VN") + "đ"; }
-
+    function renderDepositBadge(o) {
+      return isOrderDeposited(o)
+        ? `<span class="dep-pill dep-paid">✅ Đã cọc ${fmt(o.depositPaidAmount || o.depositRequired || 200000)}</span>`
+        : `<span class="dep-pill dep-unpaid">⛔ Chưa cọc</span>`;
+    }
     function loadOrders() {
       try {
         const saved = JSON.parse(localStorage.getItem("sv_admin_orders") || "null");
-        orders = (Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEMO_ORDERS))).filter(isOrderDeposited);
-      } catch (e) {
-        orders = JSON.parse(JSON.stringify(DEMO_ORDERS));
-      }
-      saveOrders();
+        orders = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEMO_ORDERS));
+      } catch (e) { orders = JSON.parse(JSON.stringify(DEMO_ORDERS)); }
     }
-
-    function saveOrders() {
-      localStorage.setItem("sv_admin_orders", JSON.stringify(orders));
-    }
-
+    function saveOrders() { localStorage.setItem("sv_admin_orders", JSON.stringify(orders)); }
     function doLogin() {
       const val = document.getElementById("pinInput").value.trim();
       if (val === adminPin) {
         sessionStorage.setItem("sv_admin_logged", "1");
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("loginErr").textContent = "";
-        updateApiBadge();
-        renderOrders();
-      } else {
-        document.getElementById("loginErr").textContent = "Sai mã PIN! Mặc định là 2026.";
-      }
+        updateApiBadge(); renderOrders(); refreshFromApi(true);
+      } else { document.getElementById("loginErr").textContent = "Sai mã PIN! Mặc định là 2026."; }
     }
-
-    function logout() {
-      sessionStorage.removeItem("sv_admin_logged");
-      document.getElementById("pinInput").value = "";
-      document.getElementById("loginScreen").style.display = "flex";
-    }
-
+    function logout() { sessionStorage.removeItem("sv_admin_logged"); document.getElementById("pinInput").value = ""; document.getElementById("loginScreen").style.display = "flex"; }
     function showToast(msg, isNew = false) {
-      const wrap = document.getElementById("toastWrap");
-      const el = document.createElement("div");
-      el.className = "toast" + (isNew ? " new-order" : "");
-      el.textContent = msg;
-      wrap.appendChild(el);
-      setTimeout(() => el.remove(), 3800);
+      const wrap = document.getElementById("toastWrap"), el = document.createElement("div");
+      el.className = "toast" + (isNew ? " new-order" : ""); el.textContent = msg;
+      wrap.appendChild(el); setTimeout(() => el.remove(), 3800);
     }
-
-    function playBeep() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.frequency.value = 880; osc.type = "sine";
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        osc.start(); osc.stop(ctx.currentTime + 0.18);
-      } catch (e) {}
-    }
-
-    function enableNotify() {
-      if (!("Notification" in window)) {
-        showToast("Trình duyệt này chưa hỗ trợ thông báo đẩy.");
-        return;
-      }
-      Notification.requestPermission().then(p => {
-        if (p === "granted") showToast("🔔 Đã bật thông báo khi có đơn mới!");
-        else showToast("Bạn đã từ chối quyền thông báo.");
-      });
-    }
-
-    function fireBrowserNotify(order) {
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("🛒 Đơn hàng mới: " + order.code, {
-          body: order.name + " - " + fmt(order.total)
-        });
-      }
-    }
-
-    function setTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === tab));
-      renderOrders();
-    }
-
-    function renderOrders() {
-      const kw = (document.getElementById("searchBox").value || "").toLowerCase().trim();
-      const counts = { pending: 0, packed: 0, shipped: 0, delivered: 0 };
-      orders.forEach(o => { if (counts[o.status] !== undefined) counts[o.status]++; });
-      document.getElementById("stPending").textContent = counts.pending;
-      document.getElementById("stPacked").textContent = counts.packed;
-      document.getElementById("stShipped").textContent = counts.shipped;
-      document.getElementById("stDone").textContent = counts.delivered;
-
-      const list = orders.filter(o => {
-        const okTab = currentTab === "all" || o.status === currentTab;
-        const hay = (o.code + " " + o.name + " " + o.phone + " " + o.items).toLowerCase();
-        return okTab && (!kw || hay.includes(kw));
-      });
-
-      const el = document.getElementById("orderList");
-      if (!list.length) {
-        el.innerHTML = '<div class="empty">Không có đơn hàng nào trong mục này.</div>';
-        return;
-      }
-      el.innerHTML = list.map(o => {
-        const st = STATUS_LABEL[o.status] || STATUS_LABEL.pending;
-        const trk = (o.carrier || o.tracking)
-          ? `<div class="oc-track">🚚 ${o.carrier || "VĐ"} ${o.tracking ? "• " + o.tracking : ""}</div>` : "";
-        return `
-          <div class="order-card ${o.unread ? "unread" : ""}" onclick="openOrder('${o.code}')">
-            <div class="oc-top">
-              <span class="oc-code">${o.unread ? "🔴 " : ""}${o.code}</span>
-              <span class="badge ${st.cls}">${st.text}</span> ${renderDepositBadge(o)}
-            </div>
-            <div class="oc-cust">${o.name} • ${o.phone}</div>
-            <div class="oc-items">${o.items}</div>
-            ${trk}
-            <div class="oc-bot">
-              <span class="oc-total">${fmt(o.total)}</span>
-              <span class="oc-time">${o.time}</span>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openOrder(code) {
-      const o = orders.find(x => x.code === code);
-      if (!o) return;
-      activeCode = code;
-      o.unread = false;
-      saveOrders();
-      renderOrders();
-
-      const st = STATUS_LABEL[o.status] || STATUS_LABEL.pending;
-      document.getElementById("mCode").textContent = o.code;
-      document.getElementById("mCarrier").value = o.carrier || "";
-      document.getElementById("mTracking").value = o.tracking || "";
-      const depOk = isOrderDeposited(o);
-      const depReq = Number(o.depositRequired || 200000);
-      document.getElementById("mBody").innerHTML = `
-        <div class="info-box">
-          <div><b>Trạng thái:</b> <span class="badge ${st.cls}">${st.text}</span> ${renderDepositBadge(o)}</div>
-          <div><b>Tiền cọc:</b> ${depOk ? `<b style="color:#166534">Đã nhận ${fmt(o.depositPaidAmount || depReq)}</b>` : `<b style="color:#991b1b">Chưa nhận cọc (cần ${fmt(depReq)})</b>`}</div>
-          <div><b>Khách hàng:</b> ${o.name}</div>
-          <div><b>SĐT:</b> <a href="tel:${o.phone}">${o.phone}</a></div>
-          <div><b>Địa chỉ:</b> ${o.address}</div>
-          <div><b>Sản phẩm:</b> ${o.items}</div>
-          <div><b>Tổng tiền:</b> <span style="color:#c2410c;font-weight:800">${fmt(o.total)}</span></div>
-          ${o.note ? `<div><b>Ghi chú:</b> ${o.note}</div>` : ""}
-          <button type="button" class="dep-toggle-btn" onclick="toggleDepositConfirm('${o.code}')">
-            ${depOk ? "↩ Đánh dấu CHƯA cọc" : "✅ Xác nhận ĐÃ nhận cọc 200k"}
-          </button>
-        </div>
-      `;
-      document.getElementById("orderModal").classList.add("open");
-    }
-
-    async function toggleDepositConfirm(code) {
-      const o = orders.find(x => x.code === code);
-      if (!o) return;
-      const nextPaid = !isOrderDeposited(o);
-      o.depositPaid = nextPaid;
-      o.depositPaidAmount = nextPaid ? Number(o.depositRequired || 200000) : 0;
-      if (nextPaid && (o.status === "awaiting_deposit" || o.status === "pending")) {
-        o.status = "deposited";
-      } else if (!nextPaid && o.status === "deposited") {
-        o.status = "awaiting_deposit";
-      }
-      saveOrders();
-      renderOrders();
-      openOrder(code);
-      showToast(nextPaid ? `✅ ${o.code}: Đã xác nhận cọc` : `⛔ ${o.code}: Đã chuyển về chưa cọc`);
-
-      if (apiUrl) {
-        try {
-          await fetch(apiUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "updateDeposit",
-              code: o.code,
-              depositPaid: nextPaid,
-              depositPaidAmount: o.depositPaidAmount,
-              status: o.status
-            })
-          });
-        } catch (e) {}
-      }
-    }
-
-    function closeOrderModal() {
-      document.getElementById("orderModal").classList.remove("open");
-      activeCode = null;
-    }
-
-    async function updateStatus(newStatus) {
-      const o = orders.find(x => x.code === activeCode);
-      if (!o) return;
-      o.status = newStatus;
-      o.carrier = document.getElementById("mCarrier").value;
-      o.tracking = document.getElementById("mTracking").value.trim();
-      saveOrders();
-      renderOrders();
-      closeOrderModal();
-
-      const label = (STATUS_LABEL[newStatus] || {}).text || newStatus;
-      showToast(`✅ ${o.code} → ${label}`);
-
-      if (apiUrl) {
-        try {
-          await fetch(apiUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "updateStatus", code: o.code, status: newStatus, carrier: o.carrier, tracking: o.tracking })
-          });
-        } catch (e) {
-          showToast("⚠️ Đã lưu máy, nhưng chưa đẩy được lên API.");
-        }
-      }
-    }
-
-    function simulateNewOrder() {
-      const num = String(orders.length + 1).padStart(2, "0");
-      const now = new Date();
-      const t = now.toLocaleDateString("vi-VN") + " " + now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
-      const newO = {
-        code: "SV-TEST-" + num,
-        name: "Khách Test #" + num,
-        phone: "09338889" + num,
-        address: "Long Xuyên, An Giang",
-        items: "1x Blokees Galaxy Version 12 (Pre-order 10-15 ngày)",
-        total: 1500000,
-        note: "Đơn thử nghiệm thông báo",
-        status: "pending",
-        carrier: "",
-        tracking: "",
-        time: t,
-        unread: true
-      };
-      orders.unshift(newO);
-      saveOrders();
-      setTab("pending");
-      playBeep();
-      fireBrowserNotify(newO);
-      showToast(`🔔 ĐƠN MỚI: ${newO.code} (${fmt(newO.total)})`, true);
-    }
-
-
-    async function cancelOrderFromModal() {
-      if (!activeCode) return;
-      const o = orders.find(x => x.code === activeCode);
-      if (!o) return;
-      if (!confirm("Hủy đơn " + o.code + "?")) return;
-      o.status = "cancelled";
-      o.unread = false;
-      saveOrders();
-      if (apiUrl) {
-        try {
-          await fetch(apiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "updateStatus", code: o.code, status: "cancelled" })
-          });
-        } catch (e) {}
-      }
-      closeModal();
-      renderOrders();
-      showToast("✕ Đã hủy đơn " + o.code);
-    }
-
-    async function deleteOrderLocalFromModal() {
-      if (!activeCode) return;
-      const code = activeCode;
-      if (!confirm("Xóa đơn " + code + " khỏi máy (localStorage)?")) return;
-      orders = orders.filter(x => x.code !== code);
-      saveOrders();
-      try {
-        const mine = JSON.parse(localStorage.getItem("sv_my_orders") || "[]").filter(x => x.code !== code);
-        localStorage.setItem("sv_my_orders", JSON.stringify(mine));
-      } catch (e) {}
-      closeModal();
-      renderOrders();
-      showToast("🗑 Đã xóa đơn " + code + " khỏi máy.");
-    }
-
-    async function refreshFromApi() {
-      if (!apiUrl) {
-        showToast("Chưa gắn URL API — đang dùng dữ liệu test.");
-        return;
-      }
-      try {
-        const res = await fetch(apiUrl + (apiUrl.includes("?") ? "&" : "?") + "action=listOrders&t=" + Date.now());
-        const data = await res.json();
-        if (Array.isArray(data)) {
-          orders = data;
-          saveOrders();
-          renderOrders();
-          showToast("🔄 Đã đồng bộ " + orders.length + " đơn hàng.");
-        }
-      } catch (e) {
-        showToast("⚠️ Không tải được dữ liệu từ API.");
-      }
-    }
-
-    function openSettings() {
-      document.getElementById("setApiUrl").value = apiUrl;
-      document.getElementById("setPin").value = adminPin;
-      document.getElementById("settingsModal").classList.add("open");
-    }
-
-    function closeSettings() {
-      document.getElementById("settingsModal").classList.remove("open");
-    }
-
-    function saveSettings() {
-      apiUrl = document.getElementById("setApiUrl").value.trim();
-      adminPin = document.getElementById("setPin").value.trim() || "2026";
-      localStorage.setItem("sv_admin_api", apiUrl);
-      localStorage.setItem("sv_admin_pin", adminPin);
-      updateApiBadge();
-      closeSettings();
-      showToast("💾 Đã lưu cài đặt!");
-    }
-
-    function resetDemoData() {
-      orders = JSON.parse(JSON.stringify(DEMO_ORDERS));
-      saveOrders();
-      renderOrders();
-      closeSettings();
-      showToast("🔄 Đã khôi phục 3 đơn mẫu.");
-    }
-
-    function updateApiBadge() {
-      const pill = document.getElementById("apiStatus");
-      const sub = document.getElementById("hdrSub");
-      if (apiUrl) {
-        pill.className = "api-pill live";
-        pill.textContent = "🟢 Đã kết nối API đồng bộ với web";
-        sub.textContent = "Đồng bộ trực tiếp qua API";
-      } else {
-        pill.className = "api-pill";
-        pill.textContent = "⚡ Chưa nối Google Sheet/Supabase — Đang chạy chế độ test";
-        sub.textContent = "Chế độ Demo (localStorage)";
-      }
-    }
-
-
-    let audioCtx = null;
-    let soundEnabled = localStorage.getItem("sv_admin_sound") !== "0";
-    let autoPollEnabled = localStorage.getItem("sv_admin_poll") !== "0";
-    let pollTimer = null;
-    let seenOrderCodes = new Set();
-
     function unlockAudio() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -825,190 +292,173 @@
       } catch (e) {}
     }
     document.addEventListener("pointerdown", unlockAudio, { passive: true });
-
-    function toggleSound() {
-      unlockAudio();
-      soundEnabled = !soundEnabled;
-      localStorage.setItem("sv_admin_sound", soundEnabled ? "1" : "0");
-      updateStatusStrip();
-      if (soundEnabled) playBeep();
-    }
-
-    function toggleAutoPoll() {
-      autoPollEnabled = !autoPollEnabled;
-      localStorage.setItem("sv_admin_poll", autoPollEnabled ? "1" : "0");
-      updateStatusStrip();
-      setupPolling();
-    }
-
+    function toggleSound() { unlockAudio(); soundEnabled = !soundEnabled; localStorage.setItem("sv_admin_sound", soundEnabled ? "1" : "0"); updateStatusStrip(); if (soundEnabled) playBeep(); }
+    function toggleAutoPoll() { autoPollEnabled = !autoPollEnabled; localStorage.setItem("sv_admin_poll", autoPollEnabled ? "1" : "0"); updateStatusStrip(); setupPolling(); }
     function updateStatusStrip() {
-      const pSound = document.getElementById("pillSound");
-      const pNotif = document.getElementById("pillNotif");
-      const pPoll = document.getElementById("pillPoll");
-      if (pSound) {
-        pSound.textContent = soundEnabled ? "🔊 Chuông: Bật" : "🔇 Chuông: Tắt";
-        pSound.classList.toggle("on", soundEnabled);
-      }
-      if (pNotif) {
-        const granted = ("Notification" in window) && Notification.permission === "granted";
-        pNotif.textContent = granted ? "🖥️ Thông báo PC: Đã bật" : "🖥️ Thông báo PC: Bật";
-        pNotif.classList.toggle("on", granted);
-      }
-      if (pPoll) {
-        pPoll.textContent = autoPollEnabled ? "⏱ Tự động quét: 15s" : "⏸ Tự động quét: Tắt";
-        pPoll.classList.toggle("on", autoPollEnabled);
-      }
+      const pS = document.getElementById("pillSound"), pN = document.getElementById("pillNotif"), pP = document.getElementById("pillPoll");
+      if (pS) { pS.textContent = soundEnabled ? "🔊 Chuông: Bật" : "🔇 Chuông: Tắt"; pS.classList.toggle("on", soundEnabled); }
+      if (pN) { const g = ("Notification" in window) && Notification.permission === "granted"; pN.textContent = g ? "🖥️ Thông báo PC: Đã bật" : "🖥️ Thông báo PC: Bật"; pN.classList.toggle("on", g); }
+      if (pP) { pP.textContent = autoPollEnabled ? "⏱ Tự động quét: 15s" : "⏸ Tự động quét: Tắt"; pP.classList.toggle("on", autoPollEnabled); }
     }
-
     function playBeep() {
       if (!soundEnabled) return;
       try {
         unlockAudio();
-        const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const now = ctx.currentTime;
-        const notes = [880, 1174.66, 880, 1174.66, 1318.51, 1567.98];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.45, now + idx * 0.16 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.14);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.16);
-          osc.stop(now + idx * 0.16 + 0.15);
+        const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(), now = ctx.currentTime;
+        [880, 1174.66, 1318.51].forEach((freq, idx) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.35, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.12);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14); osc.stop(now + idx * 0.14 + 0.13);
         });
       } catch (e) {}
     }
-
+    function enableNotify() {
+      if (!("Notification" in window)) { showToast("Trình duyệt này chưa hỗ trợ thông báo."); return; }
+      Notification.requestPermission().then(p => { updateStatusStrip(); showToast(p === "granted" ? "🔔 Đã bật thông báo!" : "Đã từ chối quyền thông báo."); });
+    }
     function fireBrowserNotify(order) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
-        const n = new Notification("🛒 Đơn mới Smallverse: " + order.code, {
-          body: (order.name || "Khách") + " • " + fmt(order.total) + (order.items ? "\n" + order.items : ""),
-          tag: "sv-order-" + order.code,
-          renotify: true,
-          requireInteraction: document.hidden
-        });
-        n.onclick = function() {
-          window.focus();
-          openOrder(order.code);
-          n.close();
-        };
+        const n = new Notification("🛒 Đơn mới Smallverse: " + order.code, { body: (order.name || "Khách") + " • " + fmt(order.total) });
+        n.onclick = () => { window.focus(); openOrder(order.code); n.close(); };
       } catch (e) {}
     }
-
-    function pruneOldCancelledOrders() {
-      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
-      const now = Date.now();
-      const before = orders.length;
-      orders = orders.filter(o => {
-        if (o.status !== "cancelled") return true;
-        const ts = o.updatedAt || o.createdAt || 0;
-        if (!ts) return true;
-        return (now - ts) < sevenDaysMs;
+    function setTab(tab) { currentTab = tab; document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === tab)); renderOrders(); }
+    function renderOrders() {
+      const kw = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      const counts = { pending: 0, packed: 0, shipped: 0, delivered: 0 };
+      orders.forEach(o => {
+        if (o.status === "pending" || o.status === "awaiting_deposit" || o.status === "deposited") counts.pending++;
+        if (counts[o.status] !== undefined && o.status !== "pending") counts[o.status]++;
       });
-      if (orders.length !== before) saveOrders();
+      document.getElementById("stPending").textContent = counts.pending;
+      document.getElementById("stPacked").textContent = counts.packed;
+      document.getElementById("stShipped").textContent = counts.shipped;
+      document.getElementById("stDone").textContent = counts.delivered;
+      const list = orders.filter(o => {
+        const okTab = currentTab === "all" || o.status === currentTab;
+        const hay = (o.code + " " + o.name + " " + o.phone + " " + o.items).toLowerCase();
+        return okTab && (!kw || hay.includes(kw));
+      });
+      const el = document.getElementById("orderList");
+      if (!list.length) { el.innerHTML = '<div class="empty">Không có đơn hàng nào trong mục này.</div>'; return; }
+      el.innerHTML = list.map(o => {
+        const st = STATUS_LABEL[o.status] || STATUS_LABEL.pending;
+        const trk = (o.carrier || o.tracking) ? `<div class="oc-track">🚚 ${o.carrier || "VĐ"} ${o.tracking ? "• " + o.tracking : ""}</div>` : "";
+        return `<div class="order-card ${o.unread ? "unread" : ""}" onclick="openOrder('${o.code}')">
+          <div class="oc-top"><span class="oc-code">${o.unread ? "🔴 " : ""}${o.code}</span><div><span class="badge ${st.cls}">${st.text}</span> ${renderDepositBadge(o)}</div></div>
+          <div class="oc-cust">${o.name || ""} • ${o.phone || ""}</div>
+          <div class="oc-items">${o.items || ""}</div>${trk}
+          <div class="oc-bot"><span class="oc-total">${fmt(o.total)}</span><span class="oc-time">${o.time || ""}</span></div>
+        </div>`;
+      }).join("");
     }
-
+    function openOrder(code) {
+      const o = orders.find(x => x.code === code); if (!o) return;
+      activeCode = code; o.unread = false; saveOrders(); renderOrders();
+      const st = STATUS_LABEL[o.status] || STATUS_LABEL.pending;
+      document.getElementById("mCode").textContent = o.code;
+      document.getElementById("mCarrier").value = o.carrier || "";
+      document.getElementById("mTracking").value = o.tracking || "";
+      const depOk = isOrderDeposited(o), depReq = Number(o.depositRequired || 200000);
+      document.getElementById("mBody").innerHTML = `<div class="info-box">
+        <div><b>Trạng thái:</b> <span class="badge ${st.cls}">${st.text}</span> ${renderDepositBadge(o)}</div>
+        <div><b>Tiền cọc:</b> ${depOk ? `<b style="color:#166534">Đã nhận ${fmt(o.depositPaidAmount || depReq)}</b>` : `<b style="color:#991b1b">Chưa nhận cọc (cần ${fmt(depReq)})</b>`}</div>
+        <div><b>Khách hàng:</b> ${o.name || ""}</div>
+        <div><b>SĐT:</b> <a href="tel:${o.phone || ""}">${o.phone || ""}</a></div>
+        <div><b>Địa chỉ:</b> ${o.address || ""}</div>
+        <div><b>Sản phẩm:</b> ${o.items || ""}</div>
+        <div><b>Tổng tiền:</b> <span style="color:#c2410c;font-weight:800">${fmt(o.total)}</span></div>
+        ${o.note ? `<div><b>Ghi chú:</b> ${o.note}</div>` : ""}
+        <button type="button" class="dep-toggle-btn" onclick="toggleDepositConfirm('${o.code}')">${depOk ? "↩ Đánh dấu CHƯA cọc" : "✅ Xác nhận ĐÃ nhận cọc 200k"}</button>
+      </div>`;
+      document.getElementById("orderModal").classList.add("open");
+    }
+    function closeOrderModal() { document.getElementById("orderModal").classList.remove("open"); closeConfirmBox(); activeCode = null; }
+    async function postApi(payload) {
+      if (!apiUrl) return null;
+      const res = await fetch(apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+      return await res.json();
+    }
+    async function toggleDepositConfirm(code) {
+      const o = orders.find(x => x.code === code); if (!o) return;
+      const nextPaid = !isOrderDeposited(o);
+      o.depositPaid = nextPaid; o.depositPaidAmount = nextPaid ? Number(o.depositRequired || 200000) : 0;
+      if (nextPaid && (o.status === "awaiting_deposit" || o.status === "pending")) o.status = "deposited";
+      else if (!nextPaid && o.status === "deposited") o.status = "awaiting_deposit";
+      saveOrders(); renderOrders(); openOrder(code);
+      try {
+        await postApi({ action: "updateOrderStatus", code: o.code, status: o.status, depositPaid: nextPaid, note: buildCarrierNote(o.carrier, o.tracking, o.note) });
+        showToast(nextPaid ? `✅ ${o.code}: Đã xác nhận cọc & đẩy lên Sheet` : `⛔ ${o.code}: Đã chuyển chưa cọc`);
+      } catch (e) { showToast("⚠️ Đã lưu máy, chưa đẩy được lên Sheet."); }
+    }
+    function buildCarrierNote(carrier, tracking, rawNote) {
+      const clean = String(rawNote || "").replace(/^\[VĐ:[^\]]*\]\s*/i, "").trim();
+      const trk = [carrier, tracking].filter(Boolean).join(" • ");
+      return trk ? `[VĐ: ${trk}]${clean ? " " + clean : ""}` : clean;
+    }
+    async function updateStatus(newStatus) {
+      const o = orders.find(x => x.code === activeCode); if (!o) return;
+      o.status = newStatus;
+      o.carrier = document.getElementById("mCarrier").value;
+      o.tracking = document.getElementById("mTracking").value.trim();
+      if (["deposited", "packed", "shipped", "delivered"].includes(newStatus)) o.depositPaid = true;
+      o.note = buildCarrierNote(o.carrier, o.tracking, o.note);
+      saveOrders(); renderOrders(); closeOrderModal();
+      const label = (STATUS_LABEL[newStatus] || {}).text || newStatus;
+      try {
+        await postApi({ action: "updateOrderStatus", code: o.code, status: newStatus, depositPaid: !!o.depositPaid, carrier: o.carrier, tracking: o.tracking, note: o.note });
+        showToast(`✅ ${o.code} → ${label} (đã đẩy lên web)`);
+      } catch (e) { showToast("⚠️ Đã lưu máy, chưa đẩy được lên Sheet."); }
+    }
     function openConfirmBox(text, onYes) {
-      const box = document.getElementById("confirmBox");
-      const txt = document.getElementById("confirmText");
-      const yesBtn = document.getElementById("confirmYesBtn");
-      if (!box || !txt || !yesBtn) return;
-      txt.textContent = text;
-      yesBtn.onclick = () => { closeConfirmBox(); onYes(); };
-      box.classList.add("open");
+      const box = document.getElementById("confirmBox"), txt = document.getElementById("confirmText"), yesBtn = document.getElementById("confirmYesBtn");
+      txt.textContent = text; yesBtn.onclick = () => { closeConfirmBox(); onYes(); }; box.classList.add("open");
     }
-    function closeConfirmBox() {
-      const box = document.getElementById("confirmBox");
-      if (box) box.classList.remove("open");
-    }
-
-    function askDeleteOrder() {
-      deleteOrderLocalFromModal();
-    }
-
-    cancelOrderFromModal = function() {
+    function closeConfirmBox() { const box = document.getElementById("confirmBox"); if (box) box.classList.remove("open"); }
+    function cancelOrderFromModal() {
       if (!activeCode) return;
-      const o = orders.find(x => x.code === activeCode);
-      if (!o) return;
+      const o = orders.find(x => x.code === activeCode); if (!o) return;
       openConfirmBox("Xác nhận hủy đơn " + o.code + "?", async () => {
-        o.status = "cancelled";
-        o.updatedAt = Date.now();
-        o.unread = false;
-        saveOrders();
-        if (apiUrl) {
-          try {
-            await fetch(apiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "updateStatus", code: o.code, status: "cancelled" })
-            });
-          } catch (e) {}
-        }
-        closeOrderModal();
-        renderOrders();
-        showToast("✕ Đã hủy đơn " + o.code);
+        o.status = "cancelled"; o.unread = false; saveOrders();
+        try { await postApi({ action: "cancelOrder", code: o.code, status: "cancelled" }); } catch (e) {}
+        closeOrderModal(); renderOrders(); showToast("✕ Đã hủy đơn " + o.code);
       });
-    };
-
-    deleteOrderLocalFromModal = function() {
+    }
+    function askDeleteOrder() {
       if (!activeCode) return;
       const code = activeCode;
-      openConfirmBox("Xóa vĩnh viễn đơn " + code + " khỏi máy & Sheet?", async () => {
-        orders = orders.filter(x => x.code !== code);
-        saveOrders();
-        try {
-          const mine = JSON.parse(localStorage.getItem("sv_my_orders") || "[]").filter(x => x.code !== code);
-          localStorage.setItem("sv_my_orders", JSON.stringify(mine));
-        } catch (e) {}
-        if (apiUrl) {
-          try {
-            await fetch(apiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({ action: "deleteOrder", code: code })
-            });
-          } catch (e) {}
-        }
-        closeOrderModal();
-        renderOrders();
-        showToast("🗑 Đã xóa đơn " + code);
+      openConfirmBox("Xóa đơn " + code + " khỏi máy?", async () => {
+        orders = orders.filter(x => x.code !== code); saveOrders();
+        try { const mine = JSON.parse(localStorage.getItem("sv_my_orders") || "[]").filter(x => x.code !== code); localStorage.setItem("sv_my_orders", JSON.stringify(mine)); } catch (e) {}
+        closeOrderModal(); renderOrders(); showToast("🗑 Đã xóa đơn " + code);
       });
-    };
-
-    refreshFromApi = async function(silent = false) {
+    }
+    function simulateNewOrder() {
+      const num = String(orders.length + 1).padStart(2, "0"), now = new Date();
+      const newO = { code: "SV-TEST-" + num, name: "Khách Test #" + num, phone: "09338889" + num, address: "Long Xuyên, An Giang", items: "1x Blokees Galaxy Version 12", total: 1500000, note: "", status: "pending", carrier: "", tracking: "", time: now.toLocaleDateString("vi-VN") + " " + now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }), depositPaid: false, unread: true };
+      orders.unshift(newO); saveOrders(); setTab("pending"); playBeep(); fireBrowserNotify(newO); showToast(`🔔 ĐƠN MỚI: ${newO.code}`, true);
+    }
+    async function refreshFromApi(silent = false) {
       const stateEl = document.getElementById("pollState");
-      if (!apiUrl) {
-        if (!silent) showToast("Chưa gắn URL API — đang dùng dữ liệu test.");
-        if (stateEl) stateEl.textContent = "Chế độ Demo";
-        return;
-      }
+      if (!apiUrl) { if (!silent) showToast("Chưa gắn URL API."); if (stateEl) stateEl.textContent = "Chế độ Demo"; return; }
       try {
         const res = await fetch(apiUrl + (apiUrl.includes("?") ? "&" : "?") + "action=listOrders&t=" + Date.now());
         const data = await res.json();
-        if (Array.isArray(data)) {
+        const rows = Array.isArray(data) ? data : (Array.isArray(data && data.orders) ? data.orders : null);
+        if (rows) {
           const prevCodes = new Set(orders.map(o => o.code));
-          const newOrders = data.filter(o => o && o.code && !prevCodes.has(o.code) && !seenOrderCodes.has(o.code));
-          orders = data.filter(isOrderDeposited).map(o => Object.assign({ createdAt: Date.now() }, o));
-          pruneOldCancelledOrders();
-          saveOrders();
-          renderOrders();
-          if (newOrders.length > 0) {
-            newOrders.forEach(no => {
-              seenOrderCodes.add(no.code);
-              no.unread = true;
-              playBeep();
-              fireBrowserNotify(no);
-              showToast("🔔 ĐƠN MỚI: " + no.code + " (" + fmt(no.total) + ")", true);
-            });
-            document.title = "🔴 (" + newOrders.length + ") SV Admin | Đơn mới!";
-          } else if (!document.hidden) {
-            document.title = "Smallverse Admin | Quản Lý Đơn Hàng";
-          }
+          const newOrders = rows.filter(o => o && o.code && !prevCodes.has(o.code) && !seenOrderCodes.has(o.code));
+          orders = rows.map(o => {
+            const m = String(o.note || "").match(/^\[VĐ:\s*([^\]•]+)(?:\s*•\s*([^\]]+))?\]/i);
+            return Object.assign({ carrier: m ? m[1].trim() : "", tracking: m && m[2] ? m[2].trim() : "", unread: false }, o);
+          });
+          saveOrders(); renderOrders();
+          newOrders.forEach(no => { seenOrderCodes.add(no.code); no.unread = true; playBeep(); fireBrowserNotify(no); showToast("🔔 ĐƠN MỚI: " + no.code + " (" + fmt(no.total) + ")", true); });
           if (stateEl) stateEl.textContent = "Cập nhật " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
           if (!silent) showToast("🔄 Đã đồng bộ " + orders.length + " đơn hàng.");
         }
@@ -1016,32 +466,24 @@
         if (stateEl) stateEl.textContent = "Lỗi kết nối API";
         if (!silent) showToast("⚠️ Không tải được dữ liệu từ API.");
       }
-    };
-
-    function setupPolling() {
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      if (!autoPollEnabled || !apiUrl) return;
-      pollTimer = setInterval(() => refreshFromApi(true), 15000);
     }
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        document.title = "Smallverse Admin | Quản Lý Đơn Hàng";
-        refreshFromApi(true);
-      }
-    });
-
-    loadOrders();
-    pruneOldCancelledOrders();
-    orders.forEach(o => { if (o && o.code) seenOrderCodes.add(o.code); });
-    updateStatusStrip();
-    setupPolling();
-    if (sessionStorage.getItem("sv_admin_logged") === "1") {
-      document.getElementById("loginScreen").style.display = "none";
-      updateApiBadge();
-      renderOrders();
-      refreshFromApi(true);
+    function setupPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } if (!autoPollEnabled || !apiUrl) return; pollTimer = setInterval(() => refreshFromApi(true), 15000); }
+    function openSettings() { document.getElementById("setApiUrl").value = apiUrl; document.getElementById("setPin").value = adminPin; document.getElementById("settingsModal").classList.add("open"); }
+    function closeSettings() { document.getElementById("settingsModal").classList.remove("open"); }
+    function saveSettings() {
+      apiUrl = document.getElementById("setApiUrl").value.trim();
+      adminPin = document.getElementById("setPin").value.trim() || "2026";
+      localStorage.setItem("sv_admin_api", apiUrl); localStorage.setItem("sv_admin_pin", adminPin);
+      updateApiBadge(); closeSettings(); setupPolling(); refreshFromApi(false); showToast("💾 Đã lưu cài đặt!");
     }
+    function resetDemoData() { orders = JSON.parse(JSON.stringify(DEMO_ORDERS)); saveOrders(); renderOrders(); closeSettings(); showToast("🔄 Đã khôi phục đơn mẫu."); }
+    function updateApiBadge() {
+      const pill = document.getElementById("apiStatus"), sub = document.getElementById("hdrSub");
+      if (apiUrl) { pill.className = "api-pill live"; pill.textContent = "🟢 Đã kết nối API đồng bộ với web"; sub.textContent = "Đồng bộ trực tiếp qua API"; }
+      else { pill.className = "api-pill"; pill.textContent = "⚡ Chưa nối Google Sheet — Đang chạy chế độ test"; sub.textContent = "Chế độ Demo (localStorage)"; }
+    }
+    loadOrders(); orders.forEach(o => { if (o && o.code) seenOrderCodes.add(o.code); }); updateStatusStrip(); setupPolling();
+    if (sessionStorage.getItem("sv_admin_logged") === "1") { document.getElementById("loginScreen").style.display = "none"; updateApiBadge(); renderOrders(); refreshFromApi(true); }
   </script>
 </body>
 </html>
