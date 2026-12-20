@@ -240,6 +240,13 @@
     .od-btn-copy{background:#f3ece4;color:#2c221e}
 .od-btn-cancel{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
     .od-btn-cancel:hover{background:#fecaca}
+.od-confirm-box{display:none;margin-top:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px;text-align:left}
+    .od-confirm-box.open{display:block}
+    .od-confirm-txt{font-size:13px;font-weight:700;color:#991b1b;margin-bottom:8px;line-height:1.4}
+    .od-confirm-btns{display:flex;gap:8px;flex-wrap:wrap}
+    .od-confirm-yes{background:#dc2626;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:800;cursor:pointer;flex:1}
+    .od-confirm-no{background:#fff;color:#3f322b;border:1px solid #e5dcd2;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;flex:1}
+    .od-notice{margin-top:10px;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:10px;background:#fef3c7;color:#92400e;border:1px solid #fde68a}
   </style>
 </head>
 <body>
@@ -451,6 +458,14 @@
       <div id="odSteps" class="od-steps"></div>
       <div id="odRows" style="background:#fff;border:1px solid #ede5dc;border-radius:12px;padding:6px 12px"></div>
       <div id="odActions" class="od-actions"></div>
+      <div id="odConfirmBox" class="od-confirm-box">
+        <div id="odConfirmTxt" class="od-confirm-txt"></div>
+        <div class="od-confirm-btns">
+          <button type="button" class="od-confirm-yes" onclick="confirmCancelOrderDetail()">✓ Xác nhận hủy</button>
+          <button type="button" class="od-confirm-no" onclick="closeCancelConfirm()">Giữ đơn</button>
+        </div>
+      </div>
+      <div id="odNotice" class="od-notice" style="display:none"></div>
     </div>
   </div>
 
@@ -728,6 +743,8 @@
     }
     function renderOrderDetailModal(order) {
       currentDetailOrder = order;
+      var cBox = document.getElementById("odConfirmBox"); if (cBox) cBox.classList.remove("open");
+      var nBox = document.getElementById("odNotice"); if (nBox) { nBox.style.display = "none"; nBox.textContent = ""; }
       var stKey = order.status || "pending";
       var st = ORDER_STATUS_MAP[stKey] || ORDER_STATUS_MAP.pending;
       document.getElementById("odHead").innerHTML =
