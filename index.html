@@ -1,1466 +1,190 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smallverse — Tài khoản, Ví số dư & Đặt cọc mô hình</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smallverse | Cozy Toy & Model Store</title>
   <style>
-    /* =========================================================================
-       THIẾT KẾ TỔNG THỂ & BIẾN MÀU SMALLVERSE
-       ========================================================================= */
-    :root {
-      --bg-page: #f7f3ee;
-      --bg-card: #fffcf8;
-      --bg-header: #2c221e;
-      --ink-main: #2c221e;
-      --ink-muted: #6b5b52;
-      --accent-amber: #d97706;
-      --accent-gold: #fbbf24;
-      --border-soft: #e6ddd2;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-page);
-      color: var(--ink-main);
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    /* Tuyết rơi nhẹ nhàng trên nền */
-    .snow-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 5;
-      overflow: hidden;
-    }
-
-    .snowflake {
-      position: absolute;
-      top: -16px;
-      color: #ffffff;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
-      user-select: none;
-      animation: snowFall linear infinite;
-    }
-
-    @keyframes snowFall {
-      0% { transform: translate3d(0, -16px, 0) rotate(0deg); opacity: 0.9; }
-      50% { transform: translate3d(16px, 50vh, 0) rotate(180deg); opacity: 0.75; }
-      100% { transform: translate3d(-12px, 105vh, 0) rotate(360deg); opacity: 0.2; }
-    }
-
-    /* Dây đèn trang trí đầu trang */
-    .xmas-lights {
-      display: flex;
-      justify-content: space-around;
-      padding: 0 8px;
-      margin-bottom: 8px;
-      pointer-events: none;
-    }
-
-    .bulb {
-      width: 8px;
-      height: 11px;
-      border-radius: 50% 50% 45% 45%;
-      position: relative;
-      animation: twinkle 1.8s infinite alternate;
-    }
-
-    .bulb::before {
-      content: "";
-      position: absolute;
-      top: -4px;
-      left: 2px;
-      width: 4px;
-      height: 4px;
-      background: #4a3b32;
-      border-radius: 1px;
-    }
-
-    .bulb:nth-child(3n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-    .bulb:nth-child(3n+2) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: 0.4s; }
-    .bulb:nth-child(3n) { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation-delay: 0.8s; }
-
-    @keyframes twinkle {
-      from { opacity: 0.55; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1.08); }
-    }
-
-    /* =========================================================================
-       HEADER & CỤM SỐ DƯ / TÀI KHOẢN
-       ========================================================================= */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(44, 34, 30, 0.97);
-      backdrop-filter: blur(10px);
-      color: #fdf8f6;
-      padding: 10px 14px 12px;
-      box-shadow: 0 6px 20px rgba(44, 34, 30, 0.16);
-    }
-
-    .c {
-      max-width: 1140px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-
-    .top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .logo-img {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      object-fit: cover;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      background: #1c1512;
-      flex-shrink: 0;
-    }
-
-    .brand-title-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-    }
-
-    .brand-title-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .autobot-badge {
-      width: 34px;
-      height: 20px;
-      object-fit: cover;
-      border-radius: 6px;
-      flex-shrink: 0;
-      border: 1px solid rgba(251, 191, 36, 0.45);
-    }
-
-    .top h1 {
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: #fef3c7;
-      line-height: 1.15;
-    }
-
-    .top p {
-      font-size: 11px;
-      color: #d6c7be;
-      font-style: italic;
-      margin-top: 2px;
-    }
-
-    .hdr-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      justify-content: flex-end;
-    }
-
-    @media (min-width: 900px) {
-      .top { flex-wrap: nowrap; }
-      .hdr-actions { width: auto; flex-wrap: nowrap; gap: 8px; }
-    }
-
-    .wallet-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(135deg, #fef3c7, #fde68a);
-      color: #78350f;
-      border: 1px solid #f59e0b;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.24);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-
-    .wallet-pill:hover {
-      filter: brightness(1.04);
-      transform: translateY(-1px);
-    }
-
-    .acc-hdr-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #fef3c7;
-      border: 1px solid rgba(251, 191, 36, 0.42);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      max-width: 185px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .acc-hdr-btn:hover {
-      background: rgba(251, 191, 36, 0.22);
-      border-color: #fbbf24;
-    }
-
-    .acc-hdr-btn.logged-in {
-      background: rgba(21, 128, 61, 0.28);
-      border-color: #4ade80;
-      color: #dcfce7;
-    }
-
-    .bxh-btn {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #2c221e;
-      border: none;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-
-    .bxh-btn:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-    }
-
-    .q {
-      width: 100%;
-      max-width: 205px;
-      padding: 8px 12px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      border-radius: 12px;
-      font-size: 12.5px;
-      outline: none;
-    }
-
-    .q::placeholder { color: #b8a79e; }
-    .q:focus { border-color: #fbbf24; background: rgba(255, 255, 255, 0.16); }
-
-    .menu-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fef3c7;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      border-radius: 12px;
-      padding: 8px 11px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .menu-btn:hover { background: rgba(251, 191, 36, 0.22); }
-
-    /* =========================================================================
-       BANNER TRƯỢT, BXH & LƯỚI SẢN PHẨM
-       ========================================================================= */
-    .top-noel-zone {
-      position: relative;
-      z-index: 10;
-      overflow: hidden;
-      border-bottom: 1px solid rgba(226, 232, 240, 0.7);
-      padding-bottom: 16px;
-      background: radial-gradient(circle at top right, rgba(251, 191, 36, 0.16), transparent 55%);
-    }
-
-    .top-noel-overlay { position: relative; z-index: 1; }
-    .top-stage { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
-    .top-stage-main { min-width: 0; }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      border-radius: 16px;
-      margin-top: 14px;
-      aspect-ratio: 16 / 9;
-      max-height: 340px;
-      background: #2c221e;
-      box-shadow: 0 8px 24px rgba(44, 34, 30, 0.14);
-    }
-
-    .slides {
-      display: flex;
-      height: 100%;
-      transition: transform 0.5s ease;
-    }
-
-    .slide {
-      min-width: 100%;
-      height: 100%;
-      position: relative;
-      cursor: pointer;
-    }
-
-    .slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: brightness(0.74);
-    }
-
-    .stxt {
-      position: absolute;
-      bottom: 24px;
-      left: 16px;
-      right: 16px;
-      color: #ffffff;
-    }
-
-    .stxt span {
-      background: #d97706;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 99px;
-    }
-
-    .stxt h2 {
-      font-size: 16px;
-      font-weight: 800;
-      margin-top: 6px;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
-    }
-
-    .dots {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 5px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.45);
-      border: none;
-      cursor: pointer;
-    }
-
-    .dot.on { width: 16px; background: #fbbf24; }
-
-    .sec {
-      font-size: 15px;
-      font-weight: 800;
-      margin: 18px 0 8px;
-      color: #2c221e;
-    }
-
-    .nrow {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-
-    .nrow .card { min-width: 160px; max-width: 160px; flex-shrink: 0; }
-
-    .cats {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding: 10px 14px;
-      background: #fffcf8;
-      border-block: 1px solid #ede5dc;
-    }
-
-    .cat {
-      border: 1px solid #e5dcd2;
-      background: #ffffff;
-      color: #5c4b41;
-      padding: 6px 13px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .cat.on {
-      background: #3f322b;
-      color: #fef3c7;
-      border-color: #3f322b;
-    }
-
-    .grid {
-      position: relative;
-      z-index: 10;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    @media (min-width: 768px) {
-      .grid { grid-template-columns: repeat(4, 1fr); }
-    }
-
-    .card {
-      background: rgba(255, 255, 255, 0.98);
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid #ede5dc;
-      box-shadow: 0 3px 10px rgba(63, 50, 43, 0.06);
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(63, 50, 43, 0.12);
-    }
-
-    .card:active { transform: scale(0.98); }
-
-    .thumb {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      background: #4a3b32;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fef3c7;
-      font-weight: 700;
-      text-align: center;
-      padding: 8px;
-      font-size: 12px;
-    }
-
-    .thumb img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .bg {
-      position: absolute;
-      top: 7px;
-      left: 7px;
-      z-index: 2;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 99px;
-      color: #ffffff;
-    }
-
-    .in { background: #15803d; }
-    .out { background: #78716c; }
-    .pre { background: #7c3aed; }
-    .hot { right: 7px; left: auto; background: #d97706; }
-
-    .info { padding: 10px; }
-    .info small { font-size: 10px; color: #9c897d; font-weight: 600; }
-    .title-line { line-height: 1.3; margin: 3px 0 5px; }
-    .info h3 { display: inline; font-size: 13px; font-weight: 700; line-height: 1.3; color: #2c221e; }
-    .ltd-txt {
-      display: inline;
-      margin-left: 5px;
-      padding: 1px 6px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #92400e;
-      background: #fef3c7;
-      border: 1px solid #fde68a;
-      border-radius: 6px;
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-    .info b { font-size: 14px; color: #c2410c; }
-    .eta-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: #6d28d9;
-      background: #f3e8ff;
-      border: 1px solid #ddd6fe;
-      border-radius: 7px;
-      padding: 2px 7px;
-      margin-top: 5px;
-      width: fit-content;
-    }
-    .mem {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: #b45309;
-      background: #fef3c7;
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-top: 4px;
-      width: fit-content;
-    }
-
-    /* Bảng BXH bên cạnh trên màn hình lớn */
-    .pc-bxh-panel { display: none; }
-    @media (min-width: 900px) {
-      .top-stage {
-        grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
-        gap: 18px;
-        align-items: stretch;
-      }
-      .pc-bxh-panel {
-        display: flex;
-        flex-direction: column;
-        background: rgba(255, 252, 248, 0.96);
-        border: 1px solid #ede5dc;
-        border-radius: 16px;
-        padding: 14px;
-        margin-top: 14px;
-        box-shadow: 0 8px 24px rgba(44, 34, 30, 0.12);
-        max-height: 540px;
-      }
-      .pc-bxh-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 10px;
-      }
-      .pc-bxh-head h2 { font-size: 15px; font-weight: 800; color: #2c221e; }
-      .pc-bxh-open {
-        background: #fef3c7;
-        color: #92400e;
-        border: 1px solid #fde68a;
-        border-radius: 8px;
-        padding: 4px 9px;
-        font-size: 11px;
-        font-weight: 800;
-        cursor: pointer;
-      }
-      .pc-bxh-search {
-        width: 100%;
-        padding: 7px 10px;
-        border: 1px solid #e5dcd2;
-        border-radius: 9px;
-        font-size: 12px;
-        margin-bottom: 8px;
-        outline: none;
-        background: #ffffff;
-        color: #2c221e;
-      }
-      .pc-bxh-list {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        overflow-y: auto;
-        padding-right: 2px;
-        flex: 1;
-      }
-      .pc-bxh-list .bxh-row { padding: 8px 10px; gap: 9px; border-radius: 12px; }
-      .pc-bxh-list .bxh-rank { width: 28px; height: 28px; font-size: 12px; }
-      .pc-bxh-list .bxh-name { font-size: 13px; }
-      .pc-bxh-list .bxh-score b { font-size: 12.5px; }
-      .pc-bxh-foot { margin-top: 8px; font-size: 10.5px; color: #78716c; text-align: center; }
-    }
-
-    /* =========================================================================
-       MENU NGĂN KÉO & TRANG DANH MỤC
-       ========================================================================= */
-    .nav-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(28, 21, 18, 0.45);
-      backdrop-filter: blur(2px);
-      z-index: 55;
-      display: none;
-    }
-    .nav-backdrop.open { display: block; }
-
-    .nav-drawer {
-      position: fixed;
-      top: 0;
-      right: -320px;
-      width: 290px;
-      max-width: 85vw;
-      height: 100vh;
-      background: #fffcf8;
-      box-shadow: -8px 0 28px rgba(44, 34, 30, 0.22);
-      z-index: 60;
-      display: flex;
-      flex-direction: column;
-      transition: right 0.28s ease;
-      overflow-y: auto;
-    }
-    .nav-drawer.open { right: 0; }
-
-    .nav-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 18px;
-      background: #2c221e;
-      color: #fef3c7;
-    }
-    .nav-head h3 { font-size: 16px; font-weight: 800; }
-    .nav-close {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: none;
-      border-radius: 99px;
-      width: 30px;
-      height: 30px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .nav-list { padding: 10px 12px 24px; display: flex; flex-direction: column; gap: 4px; }
-    .nav-item {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #2c221e;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-item:hover { background: #f3ece4; color: #b45309; }
-
-    .nav-sub {
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      padding-left: 14px;
-      margin-top: 2px;
-      border-left: 2px solid #fde68a;
-      margin-left: 14px;
-    }
-    .nav-sub.open { display: flex; }
-
-    .nav-sub-item {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #5c4b41;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-sub-item:hover { background: #fef3c7; color: #92400e; }
-
-    .nav-sub2 {
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      padding-left: 12px;
-      margin: 2px 0 4px 12px;
-      border-left: 2px solid #e5dcd2;
-    }
-    .nav-sub2.open { display: flex; }
-
-    .nav-leaf {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      padding: 7px 10px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #5c4b41;
-      cursor: pointer;
-    }
-    .nav-leaf:hover { background: #fff7ed; color: #c2410c; }
-    .nav-arrow { font-size: 11px; opacity: 0.7; transition: transform 0.2s; }
-    .nav-toggle.open .nav-arrow { transform: rotate(90deg); }
-
-    .catalog-page { position: relative; z-index: 10; display: none; min-height: 70vh; padding: 20px 0 36px; }
-    .catalog-page.active { display: block; }
-    .catalog-topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: #fffcf8;
-      border: 1px solid #ede5dc;
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-    }
-    .catalog-back {
-      background: #2c221e;
-      color: #fef3c7;
-      border: none;
-      border-radius: 10px;
-      padding: 8px 14px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .catalog-heading h2 { font-size: 19px; font-weight: 800; color: #2c221e; }
-    .catalog-heading p { font-size: 12px; color: #78716c; margin-top: 2px; }
-    .catalog-count {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-      border-radius: 99px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    /* =========================================================================
-       MODAL CHUNG, TÀI KHOẢN, VÍ SỐ DƯ, ĐẶT CỌC & ĐƠN HÀNG
-       ========================================================================= */
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(28, 21, 18, 0.65);
-      backdrop-filter: blur(4px);
-      z-index: 50;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-    }
-    .modal.open { display: flex; }
-
-    .box {
-      background: #fffcf8;
-      border-radius: 18px;
-      width: 100%;
-      max-width: 500px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 16px;
-      position: relative;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-    }
-
-    .pol-box, .bxh-box { max-width: 620px; padding: 18px; }
-    .cls {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: #f3ece4;
-      color: #3f322b;
-      border: none;
-      border-radius: 99px;
-      padding: 6px 12px;
-      font-weight: 700;
-      font-size: 12px;
-      z-index: 2;
-      cursor: pointer;
-    }
-    .cls:hover { background: #e5dcd2; }
-
-    /* Chi tiết sản phẩm */
-    .box > img.m-main-img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      border-radius: 12px;
-      margin-top: 6px;
-    }
-    .gal { display: flex; gap: 7px; overflow-x: auto; padding: 7px 0; }
-    .gal img {
-      width: 56px;
-      height: 56px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 2px solid #e5dcd2;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .gal img.on { border-color: #d97706; }
-
-    .m-head { margin-top: 6px; line-height: 1.35; }
-    .box h2.m-title-inline { display: inline; font-size: 17px; font-weight: 800; color: #2c221e; }
-    .m-ltd {
-      display: inline;
-      margin-left: 6px;
-      padding: 2px 7px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #92400e;
-      background: #fef3c7;
-      border: 1px solid #fde68a;
-      border-radius: 6px;
-      vertical-align: middle;
-      white-space: nowrap;
-    }
-    .stk { font-size: 12px; font-weight: 700; margin-top: 4px; color: #5c4b41; }
-    .prc { font-size: 19px; font-weight: 800; color: #c2410c; margin: 5px 0 0; }
-    .m-mem {
-      font-size: 13px;
-      font-weight: 700;
-      color: #b45309;
-      background: #fef3c7;
-      padding: 4px 9px;
-      border-radius: 8px;
-      display: inline-block;
-      margin: 4px 0 8px;
-    }
-    .dsc {
-      font-size: 13px;
-      color: #5c4b41;
-      line-height: 1.45;
-      white-space: pre-line;
-      border-top: 1px solid #ede5dc;
-      padding-top: 8px;
-      margin-top: 6px;
-    }
-    .buy-btn {
-      display: block;
-      width: 100%;
-      margin-top: 10px;
-      text-align: center;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      color: #2c221e;
-      border: none;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 12px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-    .buy-btn:hover { filter: brightness(1.05); }
-    .zalo {
-      display: block;
-      width: 100%;
-      margin-top: 8px;
-      text-align: center;
-      background: #2563eb;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      padding: 11px;
-      border-radius: 12px;
-      font-size: 13.5px;
-    }
-
-    /* Bảng xếp hạng */
-    .bxh-head { text-align: center; margin-bottom: 12px; padding-top: 4px; }
-    .bxh-head h2 { font-size: 19px; font-weight: 800; color: #2c221e; }
-    .bxh-head p { font-size: 12px; color: #78716c; margin-top: 4px; }
-    .bxh-search {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #e5dcd2;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 10px;
-      outline: none;
-      background: #ffffff;
-      color: #2c221e;
-    }
-    .bxh-list { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; padding-right: 2px; }
-    .bxh-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #ffffff;
-      border: 1px solid #ede5dc;
-      border-radius: 14px;
-      padding: 10px 12px;
-    }
-    .bxh-row.r1 { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fbbf24; }
-    .bxh-row.r2 { background: linear-gradient(135deg, #f8fafc, #e2e8f0); border-color: #cbd5e1; }
-    .bxh-row.r3 { background: linear-gradient(135deg, #fff7ed, #ffedd5); border-color: #fdba74; }
-    .bxh-rank {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      flex-shrink: 0;
-      background: #f3ece4;
-      color: #5c4b41;
-    }
-    .r1 .bxh-rank { background: #f59e0b; color: #ffffff; }
-    .r2 .bxh-rank { background: #64748b; color: #ffffff; }
-    .r3 .bxh-rank { background: #ea580c; color: #ffffff; }
-    .bxh-info { flex: 1; min-width: 0; }
-    .bxh-name { font-size: 14px; font-weight: 800; color: #2c221e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bxh-sub { font-size: 11px; color: #78716c; margin-top: 2px; }
-    .bxh-tier {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 99px;
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-    }
-    .bxh-score { text-align: right; flex-shrink: 0; }
-    .bxh-score b { display: block; font-size: 14px; color: #c2410c; }
-    .bxh-score small { font-size: 10px; color: #9c897d; font-weight: 600; }
-    .bxh-note { margin-top: 12px; font-size: 11px; color: #78716c; text-align: center; border-top: 1px dashed #e5dcd2; padding-top: 10px; }
-
-    /* Giao diện Tài khoản & Ví số dư */
-    .acc-modal-tabs { display: flex; gap: 6px; margin: 10px 0 12px; }
-    .acc-modal-tab {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: 11px;
-      border: 1px solid #e5dcd2;
-      background: #ffffff;
-      color: #5c4b41;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .acc-modal-tab.on { background: #2c221e; color: #fef3c7; border-color: #2c221e; }
-
-    .acc-tabs { display: flex; gap: 6px; }
-    .acc-tab {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid #e5dcd2;
-      background: #ffffff;
-      color: #5c4b41;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .acc-tab.on { background: #fef3c7; color: #92400e; border-color: #d97706; font-weight: 800; }
-
-    .wallet-hero-card {
-      background: linear-gradient(135deg, #2c221e, #4a372e);
-      color: #fef3c7;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .wallet-hero-card small { display: block; font-size: 11px; color: #e7d7c9; }
-    .wallet-hero-card strong { font-size: 21px; font-weight: 900; color: #fbbf24; letter-spacing: 0.3px; }
-    .wallet-user-chip {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      border-radius: 99px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
-    @media (min-width: 460px) { .preset-grid { grid-template-columns: repeat(4, 1fr); } }
-    .preset-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1px solid #e5dcd2;
-      background: #ffffff;
-      color: #2c221e;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .preset-btn.on { background: #fef3c7; border-color: #d97706; color: #92400e; }
-
-    .topup-qr-box {
-      background: #ffffff;
-      border: 1px solid #ede5dc;
-      border-radius: 14px;
-      padding: 12px;
-      margin: 10px 0;
-      text-align: center;
-    }
-    .topup-qr-box img {
-      width: 185px;
-      height: 185px;
-      object-fit: contain;
-      margin: 0 auto 8px;
-      display: block;
-      border-radius: 10px;
-      border: 1px solid #f3ece4;
-    }
-    .topup-meta {
-      font-size: 12px;
-      text-align: left;
-      background: #faf7f2;
-      padding: 9px 11px;
-      border-radius: 10px;
-      line-height: 1.55;
-      color: #2c221e;
-    }
-
-    .ledger-list { display: flex; flex-direction: column; gap: 7px; max-height: 210px; overflow-y: auto; margin-top: 8px; }
-    .ledger-item {
-      background: #ffffff;
-      border: 1px solid #ede5dc;
-      border-radius: 11px;
-      padding: 9px 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-    }
-    .ledger-item b { display: block; color: #2c221e; }
-    .ledger-item small { color: #78716c; font-size: 11px; }
-    .amt-plus { color: #15803d; font-weight: 800; white-space: nowrap; }
-    .amt-minus { color: #b91c1c; font-weight: 800; white-space: nowrap; }
-
-    /* Chọn phương thức cọc trong modal đặt hàng */
-    .dep-method-box {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 12px;
-      padding: 11px;
-      margin-bottom: 12px;
-    }
-    .dep-method-title {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: #92400e;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .dep-choice {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      background: #ffffff;
-      border: 1px solid #e5dcd2;
-      border-radius: 10px;
-      padding: 9px 10px;
-      margin-bottom: 7px;
-      cursor: pointer;
-      font-size: 12.5px;
-    }
-    .dep-choice:last-child { margin-bottom: 0; }
-    .dep-choice.selected { border-color: #d97706; background: #fef3c7; }
-    .dep-choice input { margin-top: 2px; accent-color: #d97706; }
-    .dep-choice-sub { display: block; font-size: 11px; color: #5c4b41; margin-top: 2px; line-height: 1.35; }
-
-    /* Biểu mẫu đặt hàng & tra cứu */
-    .ord-field { margin-bottom: 10px; }
-    .ord-field label { display: block; font-size: 12px; font-weight: 700; color: #5c4b41; margin-bottom: 4px; }
-    .ord-field input, .ord-field textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #e5dcd2;
-      border-radius: 10px;
-      font-size: 13px;
-      background: #ffffff;
-      color: #2c221e;
-      outline: none;
-    }
-    .ord-field input:focus, .ord-field textarea:focus { border-color: #d97706; }
-    .ord-summary {
-      background: #faf7f2;
-      border: 1px solid #ede5dc;
-      border-radius: 12px;
-      padding: 11px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #2c221e;
-    }
-    .ord-submit {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: #15803d;
-      color: #ffffff;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .ord-submit:hover { background: #166534; }
-
-    .ord-tabs { display: flex; gap: 6px; margin: 10px 0; }
-    .ord-tab {
-      flex: 1;
-      padding: 8px;
-      border: 1px solid #e5dcd2;
-      background: #ffffff;
-      color: #5c4b41;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .ord-tab.on { background: #2c221e; color: #fef3c7; border-color: #2c221e; }
-    .ord-result {
-      background: #ffffff;
-      border: 1px solid #ede5dc;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 13px;
-      line-height: 1.55;
-      color: #2c221e;
-    }
-    .ord-badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 800;
-      color: #ffffff;
-      background: #d97706;
-    }
-    .ord-badge.packed { background: #7c3aed; }
-    .ord-badge.shipped { background: #2563eb; }
-    .ord-badge.deposited { background: #0ea5e9; }
-    .ord-badge.delivered { background: #15803d; }
-    .ord-badge.cancelled { background: #78716c; }
-
-    .acc-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #fef3c7;
-      border: 1px solid #fde68a;
-      border-radius: 10px;
-      padding: 8px 11px;
-      margin-bottom: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #92400e;
-    }
-    .acc-bar button {
-      background: #92400e;
-      color: #ffffff;
-      border: none;
-      border-radius: 7px;
-      padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mem-code-box {
-      background: #fffbeb;
-      border: 1px dashed #d97706;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-    }
-    .mem-code-row { display: flex; gap: 6px; margin-top: 4px; }
-    .mem-code-row input {
-      flex: 1;
-      padding: 8px 10px;
-      border: 1px solid #e5dcd2;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      background: #ffffff;
-      color: #2c221e;
-      outline: none;
-    }
-    .mem-code-row button {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 9px;
-      background: #2c221e;
-      color: #fef3c7;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .mem-msg { font-size: 11.5px; font-weight: 700; margin-top: 6px; line-height: 1.4; }
-    .mem-ok { color: #15803d; }
-    .mem-err { color: #b91c1c; }
-
-    /* Modal cọc QR */
-    .dep-box { max-width: 460px; padding: 18px; text-align: center; }
-    .dep-alert {
-      background: #fef3c7;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin: 10px 0;
-      line-height: 1.45;
-    }
-    .dep-timer {
-      font-size: 26px;
-      font-weight: 900;
-      color: #c2410c;
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      border-radius: 12px;
-      padding: 8px 14px;
-      display: inline-block;
-      margin: 6px 0 10px;
-      font-variant-numeric: tabular-nums;
-    }
-    .dep-qr-wrap {
-      background: #ffffff;
-      border: 1px solid #ede5dc;
-      border-radius: 14px;
-      padding: 10px;
-      margin: 0 auto 10px;
-      max-width: 240px;
-    }
-    .dep-qr-wrap img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: contain;
-      border-radius: 10px;
-      display: block;
-    }
-    .dep-info {
-      background: #faf7f2;
-      border: 1px solid #ede5dc;
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      text-align: left;
-      line-height: 1.55;
-      margin-bottom: 10px;
-      color: #2c221e;
-    }
-    .dep-actions { display: flex; gap: 8px; margin-top: 8px; }
-    .dep-actions button {
-      flex: 1;
-      padding: 10px;
-      border-radius: 10px;
-      border: none;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .dep-check { background: #2563eb; color: #ffffff; }
-    .dep-copy { background: #f3ece4; color: #2c221e; }
-
-    /* Chi tiết đơn & hủy hoàn tiền */
-    .mine-card {
-      background: #ffffff;
-      border: 1px solid #ede5dc;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 8px;
-      cursor: pointer;
-      text-align: left;
-    }
-    .mine-card:hover { border-color: #d97706; background: #fffbeb; }
-    .mine-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .mine-card-sub { font-size: 12.5px; color: #5c4b41; margin-top: 4px; }
-    .mine-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 11.5px; color: #92400e; font-weight: 700; }
-
-    .od-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 7px 0;
-      border-bottom: 1px dashed #ede5dc;
-      font-size: 13px;
-    }
-    .od-row:last-child { border-bottom: none; }
-    .od-row span { color: #78716c; font-weight: 600; }
-    .od-row b { color: #2c221e; text-align: right; max-width: 65%; word-break: break-word; }
-
-    .od-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin: 12px 0;
-      background: #faf7f2;
-      border: 1px solid #ede5dc;
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-    .od-step { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #9c897d; font-weight: 600; }
-    .od-step.done { color: #15803d; font-weight: 800; }
-    .od-step.active { color: #c2410c; font-weight: 800; }
-
-    .od-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-    .od-actions button {
-      flex: 1;
-      min-width: 120px;
-      padding: 10px 12px;
-      border: none;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .od-btn-qr { background: linear-gradient(135deg, #f59e0b, #d97706); color: #2c221e; }
-    .od-btn-copy { background: #f3ece4; color: #2c221e; }
-    .od-btn-cancel { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-
-    .od-confirm-box {
-      display: none;
-      margin-top: 10px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: left;
-    }
-    .od-confirm-box.open { display: block; }
-    .od-confirm-txt { font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 8px; line-height: 1.4; }
-    .od-confirm-btns { display: flex; gap: 8px; }
-    .od-confirm-yes {
-      background: #dc2626;
-      color: #ffffff;
-      border: none;
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      flex: 1;
-    }
-    .od-confirm-no {
-      background: #ffffff;
-      color: #3f322b;
-      border: 1px solid #e5dcd2;
-      border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .pol-content { font-size: 13px; line-height: 1.65; color: #3f322b; padding-top: 6px; }
-    .pol-h1 { font-size: 17px; font-weight: 800; color: #2c221e; margin-bottom: 8px; }
-
-    /* Thông báo nổi thay thế alert() */
-    .sv-toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #2c221e;
-      color: #fef3c7;
-      border: 1px solid #fbbf24;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
-      z-index: 90;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 92vw;
-      text-align: center;
-    }
-    .sv-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    /* Chân trang */
-    footer.sv-credit {
-      position: relative;
-      z-index: 10;
-      margin-top: 28px;
-      padding: 18px 14px;
-      background: #fffcf8;
-      border-top: 1px solid #ede5dc;
-      text-align: center;
-      color: #5c4b41;
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .sv-credit-brand { font-weight: 800; font-size: 13px; color: #2c221e; }
-    .sv-credit-copy { font-size: 11px; font-weight: 700; color: #92400e; margin-top: 2px; }
-    .sv-credit-dev {
-      margin-top: 6px;
-      font-size: 12px;
-      color: #3f322b;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .sv-tiktok-link { color: #2563eb; font-weight: 700; text-decoration: none; }
-    .sv-policy-links { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .sv-policy-btn {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #fde68a;
-      border-radius: 99px;
-      padding: 6px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif;transition:all .25s ease}
+    body{background:#faf7f2;color:#3f322b;padding-bottom:40px;position:relative;overflow-x:hidden}
+    .snow-layer{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+    .snowflake{position:absolute;top:-12px;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.85);user-select:none;animation:snowFall linear infinite}
+    @keyframes snowFall{
+      0%{transform:translate3d(0,-10px,0) rotate(0deg);opacity:.95}
+      50%{transform:translate3d(18px,50vh,0) rotate(180deg);opacity:.85}
+      100%{transform:translate3d(-12px,105vh,0) rotate(360deg);opacity:.2}
+    }
+    .xmas-lights{display:flex;justify-content:space-around;padding:0 8px;margin-bottom:8px;pointer-events:none}
+    .bulb{width:8px;height:11px;border-radius:50% 50% 45% 45%;position:relative;animation:twinkle 1.8s infinite alternate}
+    .bulb::before{content:"";position:absolute;top:-4px;left:2px;width:4px;height:4px;background:#3f322b;border-radius:1px}
+    .bulb:nth-child(3n+1){background:#ef4444;box-shadow:0 0 8px #ef4444}
+    .bulb:nth-child(3n+2){background:#22c55e;box-shadow:0 0 8px #22c55e;animation-delay:.4s}
+    .bulb:nth-child(3n){background:#fbbf24;box-shadow:0 0 8px #fbbf24;animation-delay:.8s}
+    @keyframes twinkle{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.08)}}
+    header{position:sticky;top:0;z-index:30;background:rgba(44,34,30,.95);backdrop-filter:blur(10px);color:#fdf8f6;padding:12px 16px 14px;box-shadow:0 6px 20px rgba(44,34,30,.12)}
+    .c{max-width:1100px;margin:0 auto;padding:0 14px}
+    .top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+    @media(min-width:900px){.top{flex-wrap:nowrap}}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo-img{width:44px;height:44px;border-radius:12px;object-fit:cover;border:1px solid rgba(251,191,36,.35);background:#000;flex-shrink:0}
+    .brand-title-stack{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+    .autobot-badge{width:34px;height:22px;object-fit:cover;object-position:center;border-radius:6px;flex-shrink:0;border:1px solid rgba(251,191,36,.45);box-shadow:0 0 8px rgba(239,68,68,.35)}
+    .header-center-logo{display:none}
+    @media(min-width:900px){
+      .top{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:16px}
+      .hdr-actions{width:auto;max-width:none;margin-left:auto;gap:10px}
+      .hdr-actions .header-center-logo{display:flex;align-items:center;justify-content:center;flex-shrink:0}
+      .hdr-actions .header-center-logo img{height:38px;width:auto;max-width:112px;object-fit:cover;object-position:center;border-radius:9px;border:1px solid rgba(251,191,36,.65);box-shadow:0 3px 12px rgba(0,0,0,.4)}
+      .brand-title-stack .autobot-badge{display:none}
+      .hdr-actions .q{width:230px;max-width:230px}
+    }
+    @media(max-width:899px){
+      .brand-title-row{display:flex;align-items:center;gap:6px}
+      .brand-title-stack .autobot-badge{width:28px;height:18px;border-radius:5px}
+    }
+    .top h1{font-size:19px;font-weight:800;letter-spacing:.6px;color:#fef3c7;line-height:1.15}.top p{font-size:11px;color:#d6c7be;font-style:italic;margin-top:2px}
+    .q{width:100%;max-width:260px;padding:9px 13px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;font-size:13px;outline:none}
+    .q::placeholder{color:#b8a79e}.q:focus{border-color:#fbbf24;background:rgba(255,255,255,.15)}
+    .top-noel-zone{position:relative;overflow:hidden;border-bottom:1px solid rgba(226,232,240,.6);padding-bottom:16px}
+    .top-noel-bg{position:absolute;inset:0;background:url("noel-optimus.jpg") center 22%/cover no-repeat;filter:blur(4px) saturate(1.12);transform:scale(1.06);opacity:.42;pointer-events:none;z-index:0}
+    .top-noel-overlay{position:relative;z-index:1}
+    .top-noel-overlay::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(250,247,242,.35) 0%,rgba(250,247,242,.68) 72%,rgba(250,247,242,.95) 100%);pointer-events:none;z-index:-1}
+    .hero{position:relative;overflow:hidden;border-radius:16px;margin-top:14px;aspect-ratio:16/9;max-height:340px;background:#2c221e;box-shadow:0 8px 24px rgba(44,34,30,.14);cursor:pointer}
+    .slides{display:flex;height:100%;transition:transform .5s}.slide{min-width:100%;height:100%;position:relative}
+    .slide img{width:100%;height:100%;object-fit:cover;filter:brightness(.76)}.stxt{position:absolute;bottom:22px;left:14px;right:14px;color:#fff;z-index:2}
+    .stxt span{background:#d97706;font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px}.stxt h2{font-size:16px;margin-top:5px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+    .dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;z-index:3}
+    .dot{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.45);border:none;cursor:pointer}.dot.on{width:16px;background:#fbbf24}
+    .sec{font-size:15px;font-weight:800;margin:18px 0 8px;color:#2c221e;text-shadow:0 1px 6px rgba(255,255,255,.85)}
+    .nrow{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.nrow .card{min-width:155px;max-width:155px;flex-shrink:0}
+    .cats{display:flex;gap:7px;overflow-x:auto;padding:10px 14px;background:#fffcf8;border-block:1px solid #ede5dc;margin-top:0}
+    .cat{border:1px solid #e5dcd2;background:#fff;color:#5c4b41;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}.cat.on{background:#3f322b;color:#fef3c7}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}@media(min-width:768px){.grid{grid-template-columns:repeat(4,1fr)}}
+    .card{background:rgba(255,255,255,.94);border-radius:14px;overflow:hidden;border:1px solid #ede5dc;box-shadow:0 3px 10px rgba(63,50,43,.06);cursor:pointer}.card:active{transform:scale(.97)}
+    .thumb{position:relative;aspect-ratio:1/1;background:#4a3b32;display:flex;align-items:center;justify-content:center;color:#fef3c7;font-weight:700;text-align:center;padding:8px;font-size:12px}
+    .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+    .bg{position:absolute;top:7px;left:7px;z-index:2;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;color:#fff}.in{background:#15803d}.out{background:#78716c}.pre{background:#7c3aed}.hot{right:7px;left:auto;background:#d97706}
+    .info{padding:10px}.info small{font-size:10px;color:#9c897d;font-weight:600}
+    .title-line{line-height:1.3;margin:3px 0 5px}
+    .info h3{display:inline;font-size:13px;line-height:1.3;color:#2c221e}
+    .ltd-txt{display:inline;margin-left:5px;padding:1px 6px;font-size:10px;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:6px;vertical-align:middle;white-space:nowrap}
+    .info b{font-size:14px;color:#c2410c}
+    .eta-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#6d28d9;background:#f3e8ff;border:1px solid #ddd6fe;border-radius:7px;padding:2px 7px;margin-top:5px;width:fit-content}
+    .m-eta{font-size:12.5px;font-weight:700;color:#6d28d9;background:#f3e8ff;border:1px solid #ddd6fe;padding:4px 10px;border-radius:8px;display:inline-block;margin:2px 0 8px}
+    .mem{display:block;font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;padding:2px 6px;border-radius:6px;margin-top:4px;width:fit-content}
+    .modal{position:fixed;inset:0;background:rgba(28,21,18,.65);backdrop-filter:blur(4px);z-index:50;display:none;align-items:center;justify-content:center;padding:14px}.modal.open{display:flex}
+    .box{background:#fffcf8;border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:14px;position:relative}
+    .pol-box{max-width:620px;padding:18px}
+    .cls{position:absolute;top:8px;right:8px;background:#f3ece4;color:#3f322b;border:none;border-radius:99px;padding:5px 11px;font-weight:700;z-index:2;cursor:pointer}
+    .box>img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;margin-top:6px}
+    .gal{display:flex;gap:7px;overflow-x:auto;padding:7px 0}.gal img{width:56px;height:56px;border-radius:8px;object-fit:cover;border:2px solid #e5dcd2;flex-shrink:0;cursor:pointer}.gal img.on{border-color:#d97706}
+    .m-head{margin-top:6px;line-height:1.35}
+    .box h2{display:inline;font-size:17px;color:#2c221e}
+    .m-ltd{display:inline;margin-left:6px;padding:2px 7px;font-size:11px;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:6px;vertical-align:middle;white-space:nowrap}
+    .stk{font-size:12px;font-weight:700;margin-top:4px}.prc{font-size:19px;font-weight:800;color:#c2410c;margin:5px 0 0}
+    .m-mem{font-size:13px;font-weight:700;color:#b45309;background:#fef3c7;padding:4px 9px;border-radius:8px;display:inline-block;margin:4px 0 8px}
+    .dsc{font-size:13px;color:#5c4b41;line-height:1.45;white-space:pre-line;border-top:1px solid #ede5dc;padding-top:7px}
+    .zalo{display:block;width:100%;margin-top:12px;text-align:center;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;padding:12px;border-radius:12px}
+    footer.sv-credit{margin-top:28px;padding:18px 14px;background:#fffcf8;border-top:1px solid #ede5dc;text-align:center;color:#5c4b41;font-size:12px;line-height:1.6}
+    .sv-credit-brand{font-weight:800;font-size:13px;color:#2c221e}
+    .sv-credit-copy{font-size:11px;font-weight:700;color:#92400e;margin-top:2px}
+    .sv-credit-dev{margin-top:6px;font-size:12px;color:#3f322b;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .sv-dev-name{font-weight:700;color:#2c221e}
+    .sv-tiktok-link{color:#2563eb;font-weight:700;text-decoration:none;border-bottom:1px dashed rgba(37,99,235,.45)}
+    .sv-tiktok-link:hover{color:#1d4ed8}
+    .sv-policy-links{margin-top:10px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+    .sv-policy-btn{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer}
+    .sv-policy-btn:hover{background:#fde68a}
+    .pol-content{margin-top:10px;font-size:13px;color:#3f322b;line-height:1.55}
+    .pol-h1{font-size:17px;font-weight:800;color:#2c221e;margin-bottom:4px}
+    .hdr-actions{display:flex;align-items:center;gap:8px;width:100%;max-width:380px;justify-self:end}
+    .bxh-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#2c221e;border:none;border-radius:12px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 2px 10px rgba(245,158,11,.35)}
+    .bxh-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    .acc-hdr-btn{background:rgba(255,255,255,.12);color:#fef3c7;border:1px solid rgba(251,191,36,.45);border-radius:12px;padding:9px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+    .acc-hdr-btn:hover{background:rgba(251,191,36,.2)}
+    .pol-box,.bxh-box{max-width:620px;padding:18px}
+    .bxh-head{text-align:center;margin-bottom:12px;padding-top:6px}
+    .bxh-head h2{display:block;font-size:19px;font-weight:800;color:#2c221e}
+    .bxh-head p{font-size:12px;color:#78716c;margin-top:4px}
+    .bxh-search{width:100%;padding:9px 12px;border:1px solid #e5dcd2;border-radius:10px;font-size:13px;margin-bottom:10px;outline:none;background:#fff;color:#2c221e}
+    .bxh-list{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding-right:2px}
+    .bxh-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ede5dc;border-radius:14px;padding:10px 12px}
+    .bxh-row.r1{background:linear-gradient(135deg,#fffbeb,#fef3c7);border-color:#fbbf24;box-shadow:0 4px 12px rgba(245,158,11,.18)}
+    .bxh-row.r2{background:linear-gradient(135deg,#f8fafc,#e2e8f0);border-color:#cbd5e1}
+    .bxh-row.r3{background:linear-gradient(135deg,#fff7ed,#ffedd5);border-color:#fdba74}
+    .bxh-rank{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;background:#f3ece4;color:#5c4b41}
+    .r1 .bxh-rank{background:#f59e0b;color:#fff}.r2 .bxh-rank{background:#64748b;color:#fff}.r3 .bxh-rank{background:#ea580c;color:#fff}
+    .bxh-info{flex:1;min-width:0}.bxh-name{font-size:14px;font-weight:800;color:#2c221e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bxh-sub{font-size:11px;color:#78716c;margin-top:2px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .bxh-tier{font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+    .bxh-score{text-align:right;flex-shrink:0}.bxh-score b{display:block;font-size:14px;color:#c2410c}.bxh-score small{font-size:10px;color:#9c897d;font-weight:600}
+    .bxh-note{margin-top:12px;font-size:11px;color:#78716c;text-align:center;line-height:1.5;border-top:1px dashed #e5dcd2;padding-top:10px}
+    .menu-btn{background:rgba(255,255,255,.12);color:#fef3c7;border:1px solid rgba(251,191,36,.35);border-radius:12px;padding:8px 12px;font-size:16px;font-weight:800;cursor:pointer;line-height:1;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .nav-backdrop{position:fixed;inset:0;background:rgba(28,21,18,.45);backdrop-filter:blur(2px);z-index:55;display:none}.nav-backdrop.open{display:block}
+    .nav-drawer{position:fixed;top:0;right:-320px;width:290px;max-width:85vw;height:100vh;background:#fffcf8;box-shadow:-8px 0 28px rgba(44,34,30,.22);z-index:60;display:flex;flex-direction:column;transition:right .28s ease;overflow-y:auto}.nav-drawer.open{right:0}
+    .nav-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;background:#2c221e;color:#fef3c7}.nav-head h3{font-size:16px;font-weight:800;letter-spacing:.4px}
+    .nav-close{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:99px;width:30px;height:30px;font-size:14px;font-weight:800;cursor:pointer}
+    .nav-list{padding:10px 12px 24px;display:flex;flex-direction:column;gap:4px}
+    .nav-item{width:100%;text-align:left;background:transparent;border:none;padding:11px 12px;border-radius:10px;font-size:14px;font-weight:700;color:#2c221e;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+    .nav-item:hover{background:#f3ece4;color:#b45309}
+    .nav-sub{display:none;flex-direction:column;gap:2px;padding-left:14px;margin-top:2px;border-left:2px solid #fde68a;margin-left:14px}.nav-sub.open{display:flex}
+    .nav-sub-item{width:100%;text-align:left;background:transparent;border:none;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:700;color:#5c4b41;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+    .nav-sub-item:hover{background:#fef3c7;color:#92400e}
+    .nav-sub2{display:none;flex-direction:column;gap:2px;padding-left:12px;margin:2px 0 4px 12px;border-left:2px solid #e5dcd2}.nav-sub2.open{display:flex}
+    .nav-leaf{width:100%;text-align:left;background:transparent;border:none;padding:7px 10px;border-radius:7px;font-size:12.5px;font-weight:600;color:#5c4b41;cursor:pointer}.nav-leaf:hover{background:#fff7ed;color:#c2410c}
+    .nav-arrow{font-size:11px;opacity:.7;transition:transform .2s}.nav-toggle.open .nav-arrow{transform:rotate(90deg)}
+    .catalog-page{display:none;min-height:70vh;padding:20px 0 36px}.catalog-page.active{display:block}
+    .catalog-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fffcf8;border:1px solid #ede5dc;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(63,50,43,.06);margin-bottom:14px}
+    .catalog-back{background:#2c221e;color:#fef3c7;border:none;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
+    .catalog-heading h2{font-size:19px;font-weight:800;color:#2c221e}.catalog-heading p{font-size:12px;color:#78716c;margin-top:2px}
+    .catalog-count{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800}
+    .top-stage{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}.top-stage-main{min-width:0}.pc-bxh-panel{display:none}
+    @media(min-width:900px){
+      .top-stage{grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:18px;align-items:stretch}
+      .pc-bxh-panel{display:flex;flex-direction:column;background:rgba(255,252,248,.94);border:1px solid #ede5dc;border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 8px 24px rgba(44,34,30,.12);max-height:540px}
+      .pc-bxh-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.pc-bxh-head h2{font-size:15px;font-weight:800;color:#2c221e}
+      .pc-bxh-open{background:#fef3c7;color:#92400e;border:1px solid #fde68a;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer}
+      .pc-bxh-search{width:100%;padding:7px 10px;border:1px solid #e5dcd2;border-radius:9px;font-size:12px;margin-bottom:8px;outline:none;background:#fff;color:#2c221e}
+      .pc-bxh-list{display:flex;flex-direction:column;gap:7px;overflow-y:auto;padding-right:2px;flex:1}
+      .pc-bxh-list .bxh-row{padding:8px 10px;gap:9px;border-radius:12px}.pc-bxh-list .bxh-rank{width:28px;height:28px;font-size:12px}.pc-bxh-list .bxh-name{font-size:13px}.pc-bxh-list .bxh-score b{font-size:12.5px}
+      .pc-bxh-foot{margin-top:8px;font-size:10.5px;color:#78716c;text-align:center}
+    }
+    .buy-btn{display:block;width:100%;margin-top:10px;text-align:center;background:linear-gradient(135deg,#f59e0b,#d97706);color:#2c221e;border:none;font-weight:800;font-size:14px;padding:12px;border-radius:12px;cursor:pointer}
+    .buy-btn:hover{filter:brightness(1.06)}
+    .ord-box{max-width:500px;padding:18px}.ord-field{margin-bottom:10px}.ord-field label{display:block;font-size:12px;font-weight:700;color:#5c4b41;margin-bottom:4px}
+    .ord-field input,.ord-field textarea{width:100%;padding:10px 12px;border:1px solid #e5dcd2;border-radius:10px;font-size:13px;background:#fff;color:#2c221e;outline:none}
+    .ord-summary{background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:11px;margin-bottom:12px;font-size:13px;line-height:1.5}
+    .ord-submit{width:100%;padding:12px;border:none;border-radius:12px;background:#15803d;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+    .ord-tabs{display:flex;gap:6px;margin:10px 0}.ord-tab{flex:1;padding:8px;border:1px solid #e5dcd2;background:#fff;color:#5c4b41;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}.ord-tab.on{background:#2c221e;color:#fef3c7;border-color:#2c221e}
+    .ord-result{background:#fff;border:1px solid #ede5dc;border-radius:12px;padding:12px;margin-top:10px;font-size:13px;line-height:1.55}
+    .ord-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:800;color:#fff;background:#d97706}
+    .ord-badge.packed{background:#7c3aed}.ord-badge.shipped{background:#2563eb}.ord-badge.deposited{background:#0ea5e9}.ord-badge.delivered{background:#15803d}.ord-badge.cancelled{background:#78716c}
+    .acc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12px;font-weight:700;color:#92400e}
+    .acc-bar button{background:#92400e;color:#fff;border:none;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}
+    .mem-code-box{background:#fffbeb;border:1px dashed #d97706;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+    .mem-code-row{display:flex;gap:6px;margin-top:4px}.mem-code-row input{flex:1;padding:9px 11px;border:1px solid #e5dcd2;border-radius:9px;font-size:13px;font-weight:700;text-transform:uppercase;background:#fff;color:#2c221e;outline:none}
+    .mem-code-row button{padding:9px 12px;border:none;border-radius:9px;background:#2c221e;color:#fef3c7;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+    .mem-msg{font-size:11.5px;font-weight:700;margin-top:6px;line-height:1.4}.mem-ok{color:#15803d}.mem-err{color:#b91c1c}
+    .acc-tabs{display:flex;gap:6px;margin-bottom:8px}.acc-tab{flex:1;padding:7px;border:1px solid #e5dcd2;background:#fff;color:#5c4b41;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}.acc-tab.on{background:#2c221e;color:#fef3c7;border-color:#2c221e}
+    .dep-box{max-width:460px;padding:18px;text-align:center}.dep-alert{background:#fef3c7;border:1px solid #fde68a;color:#92400e;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin:10px 0;line-height:1.45}
+    .dep-timer{font-size:26px;font-weight:900;color:#c2410c;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:8px 14px;display:inline-block;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+    .dep-qr-wrap{background:#fff;border:1px solid #ede5dc;border-radius:14px;padding:10px;margin:0 auto 10px;max-width:270px}.dep-qr-wrap img{width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:10px;display:block}
+    .dep-info{background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:10px 12px;font-size:12.5px;text-align:left;line-height:1.55;margin-bottom:10px}
+    .dep-actions{display:flex;gap:8px;margin-top:8px}.dep-actions button{flex:1;padding:10px;border:none;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer}
+    .dep-check{background:#2563eb;color:#fff}.dep-copy{background:#f3ece4;color:#2c221e}
+    .mine-card{background:#fff;border:1px solid #ede5dc;border-radius:12px;padding:12px;margin-top:8px;cursor:pointer;text-align:left}.mine-card:hover{border-color:#d97706;background:#fffbeb}
+    .mine-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.mine-card-sub{font-size:12.5px;color:#5c4b41;margin-top:4px}.mine-card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11.5px;color:#92400e;font-weight:700}
+    .od-box{max-width:500px;padding:18px}.od-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #ede5dc;font-size:13px}.od-row:last-child{border-bottom:none}.od-row span{color:#78716c;font-weight:600}.od-row b{color:#2c221e;text-align:right;max-width:65%;word-break:break-word}
+    .od-steps{display:flex;flex-direction:column;gap:6px;margin:12px 0;background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:10px 12px}
+    .od-step{display:flex;align-items:center;gap:8px;font-size:12px;color:#9c897d;font-weight:600}.od-step.done{color:#15803d;font-weight:800}.od-step.active{color:#c2410c;font-weight:800}
+    .od-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.od-actions button{flex:1;min-width:120px;padding:10px 12px;border:none;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer}
+    .od-btn-qr{background:linear-gradient(135deg,#f59e0b,#d97706);color:#2c221e}.od-btn-ref{background:#2563eb;color:#fff}.od-btn-copy{background:#f3ece4;color:#2c221e}.od-btn-cancel{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+    .od-confirm-box{display:none;margin-top:10px;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px;text-align:left}.od-confirm-box.open{display:block}
+    .od-confirm-txt{font-size:13px;font-weight:700;color:#991b1b;margin-bottom:8px;line-height:1.4}.od-confirm-btns{display:flex;gap:8px;flex-wrap:wrap}
+    .od-confirm-yes{background:#dc2626;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:800;cursor:pointer;flex:1}.od-confirm-no{background:#fff;color:#3f322b;border:1px solid #e5dcd2;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;flex:1}
   </style>
 </head>
 <body>
   <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
-  <div id="svToast" class="sv-toast" role="status" aria-live="polite"></div>
-
-  <!-- Menu ngăn kéo bên phải -->
   <div id="navBackdrop" class="nav-backdrop" onclick="closeMenu()"></div>
   <aside id="navDrawer" class="nav-drawer" aria-label="Mục lục">
     <div class="nav-head">
@@ -1469,18 +193,13 @@
     </div>
     <nav class="nav-list">
       <button type="button" class="nav-item" onclick="goHome()">🏠 Trang chủ</button>
+      <button type="button" class="nav-item" onclick="closeMenu();openStandaloneAccountModal('register')">🔐 Tạo TK / Đăng nhập</button>
       <div>
-        <button type="button" class="nav-item nav-toggle" onclick="toggleSub('subBlokees', this)">
-          <span>🤖 Blokees</span>
-          <span class="nav-arrow">▶</span>
-        </button>
+        <button type="button" class="nav-item nav-toggle" onclick="toggleSub('subBlokees', this)"><span>🤖 Blokees</span><span class="nav-arrow">▶</span></button>
         <div id="subBlokees" class="nav-sub">
           <button type="button" class="nav-sub-item" onclick="openCatalogPage('Blokees - Marvel', 'marvel')">Marvel</button>
           <div>
-            <button type="button" class="nav-sub-item nav-toggle" onclick="toggleSub('subTransformers', this)">
-              <span>Transformers</span>
-              <span class="nav-arrow">▶</span>
-            </button>
+            <button type="button" class="nav-sub-item nav-toggle" onclick="toggleSub('subTransformers', this)"><span>Transformers</span><span class="nav-arrow">▶</span></button>
             <div id="subTransformers" class="nav-sub2">
               <button type="button" class="nav-leaf" onclick="openCatalogPage('Transformers - Action Figure', 'action')">• Action Figure</button>
               <button type="button" class="nav-leaf" onclick="openCatalogPage('Transformers - Hero', 'hero')">• Hero</button>
@@ -1493,14 +212,11 @@
           <button type="button" class="nav-sub-item" onclick="openCatalogPage('Blokees - Anime', 'anime')">Anime</button>
         </div>
       </div>
-      <button type="button" class="nav-item" onclick="closeMenu();openAccountModal('wallet')">💰 Nạp tiền &amp; Số dư ví</button>
-      <button type="button" class="nav-item" onclick="closeMenu();openAccountModal('login')">👤 Tạo TK / Đăng nhập</button>
       <button type="button" class="nav-item" onclick="closeMenu();openTrackModal('code')">📦 Tra cứu đơn hàng</button>
       <button type="button" class="nav-item" onclick="closeMenu();openMyOrdersMenu()">🧾 Đơn hàng của bạn</button>
     </nav>
   </aside>
 
-  <!-- Thanh Header hiển thị Số dư & nút Tạo TK / Đăng nhập -->
   <header>
     <div class="xmas-lights" aria-hidden="true">
       <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -1509,39 +225,34 @@
     </div>
     <div class="c top">
       <div class="brand">
-        <img class="logo-img" src="logo.jpg" alt="Logo Smallverse" onerror="this.onerror=null;this.src='https://placehold.co/88x88/2c221e/fbbf24?text=SV'" />
+        <img class="logo-img" src="logo.jpg" onerror="handleImgFallback(this, 'Logo.jpg')"/>
         <div class="brand-title-stack">
           <div class="brand-title-row">
             <h1>SMALLVERSE</h1>
-            <img class="autobot-badge" src="AutoAndDecep.jpg" alt="Autobot & Decepticon" onerror="this.style.display='none'" />
+            <img class="autobot-badge" src="AutoAndDecep.jpg" alt="Autobot & Decepticon Logo" onerror="handleImgFallback(this)"/>
           </div>
           <p>Thu Thập Vũ Trụ Của Riêng Bạn 🤖🪐</p>
         </div>
       </div>
       <div class="hdr-actions">
-        <button type="button" id="hdrWalletBtn" class="wallet-pill" onclick="handleHeaderWalletClick()" title="Xem số dư &amp; nạp tiền cọc">
-          💰 Số dư: <span id="hdrBalanceText">0đ</span>
-        </button>
-        <button type="button" id="hdrAccBtn" class="acc-hdr-btn" onclick="openAccountModal('login')" title="Tạo tài khoản, mật khẩu hoặc đăng nhập">
-          👤 Tạo TK / Đăng nhập
-        </button>
+        <button type="button" id="hdrAccBtn" class="acc-hdr-btn" onclick="openStandaloneAccountModal('register')">🔐 Tạo TK</button>
         <button type="button" class="bxh-btn" onclick="openBXH()">🏆 BXH</button>
-        <input id="q" class="q" placeholder="🔍 Tìm mô hình, mã SKU..." oninput="draw()" />
+        <div class="header-center-logo" aria-hidden="true">
+          <img src="AutoAndDecep.jpg" alt="Autobot & Decepticon Logo" onerror="handleImgFallback(this)"/>
+        </div>
+        <input id="q" class="q" placeholder="🔍 Tìm mô hình, mã SKU..." oninput="draw()"/>
         <button type="button" class="menu-btn" onclick="toggleMenu()" aria-label="Mở mục lục" title="Mục lục">☰</button>
       </div>
     </div>
   </header>
 
-  <!-- Trang chủ -->
   <div id="homeView">
     <section class="top-noel-zone">
+      <div class="top-noel-bg" aria-hidden="true"></div>
       <main class="c top-noel-overlay">
         <div class="top-stage">
           <div class="top-stage-main">
-            <div class="hero">
-              <div id="slides" class="slides"></div>
-              <div id="dots" class="dots"></div>
-            </div>
+            <div class="hero"><div id="slides" class="slides"></div><div id="dots" class="dots"></div></div>
             <div id="newSection">
               <h2 class="sec">🎄 SẢN PHẨM MỚI LÊN KỆ</h2>
               <div id="nrow" class="nrow"></div>
@@ -1552,21 +263,19 @@
               <h2>🏆 BXH KHÁCH HÀNG</h2>
               <button type="button" class="pc-bxh-open" onclick="openBXH()">Mở rộng</button>
             </div>
-            <input id="pcBxhSearch" class="pc-bxh-search" placeholder="🔍 Tìm khách hàng..." oninput="renderBXH(BXH_DATA)" />
+            <input id="pcBxhSearch" class="pc-bxh-search" placeholder="🔍 Tìm khách hàng..." oninput="renderBXH(BXH_DATA)"/>
             <div id="pcBxhList" class="pc-bxh-list"></div>
-            <div class="pc-bxh-foot">Bảng xếp hạng nhà sưu tầm Smallverse</div>
+            <div class="pc-bxh-foot">Đồng bộ trực tiếp từ Google Sheet</div>
           </aside>
         </div>
       </main>
     </section>
-
     <div id="cats" class="cats"></div>
     <main class="c">
       <div id="grid" class="grid"></div>
     </main>
   </div>
 
-  <!-- Trang danh mục con -->
   <section id="catalogPage" class="catalog-page" aria-label="Trang mục lục">
     <div class="c">
       <div class="catalog-topbar">
@@ -1583,242 +292,120 @@
     </div>
   </section>
 
-  <!-- Modal Tài khoản & Ví số dư -->
   <div id="accountModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="box" style="max-width:520px;padding:18px">
-      <button type="button" class="cls" onclick="document.getElementById('accountModal').classList.remove('open')">✕ Đóng</button>
-      <h2 style="font-size:18px;font-weight:800;color:#2c221e">👛 Tài khoản &amp; Ví số dư Smallverse</h2>
-
-      <div class="wallet-hero-card">
-        <div>
-          <small>Số dư khả dụng (dùng để cọc 200.000đ)</small>
-          <strong id="modalWalletBalance">0đ</strong>
-        </div>
-        <div style="text-align:right">
-          <span id="modalWalletUserBadge" class="wallet-user-chip">Chưa đăng nhập</span>
-        </div>
+    <div class="box ord-box">
+      <button class="cls" onclick="document.getElementById('accountModal').classList.remove('open')">✕ Đóng</button>
+      <h2 style="display:block;font-size:18px;margin-bottom:8px">🔐 Tài khoản & Mật khẩu Smallverse</h2>
+      <div id="mainAccStatus" class="acc-bar">
+        <span id="mainAccText">Chưa đăng nhập tài khoản</span>
       </div>
-
-      <div class="acc-modal-tabs">
-        <button type="button" id="tabMainAccount" class="acc-modal-tab on" onclick="switchAccountModalTab('login')">👤 Tài khoản (TK / MK)</button>
-        <button type="button" id="tabMainWallet" class="acc-modal-tab" onclick="switchAccountModalTab('wallet')">💳 Nạp tiền &amp; Lịch sử</button>
+      <div class="acc-tabs">
+        <button type="button" id="mainTabReg" class="acc-tab on" onclick="switchMainAccMode('register')">Tạo TK / MK mới</button>
+        <button type="button" id="mainTabLogin" class="acc-tab" onclick="switchMainAccMode('login')">Đăng nhập</button>
       </div>
-
-      <!-- Tab Tài khoản: Tạo TK/MK & Đăng nhập -->
-      <div id="accPaneLogin">
-        <div id="accCurrentSessionBox" class="acc-bar" style="display:none">
-          <span id="accSessionLabel"></span>
-          <button type="button" onclick="logoutCustomer()">Đăng xuất</button>
-        </div>
-
-        <div class="acc-tabs" style="margin-bottom:10px">
-          <button type="button" id="amSubLogin" class="acc-tab on" onclick="setAccountFormMode('login')">Đăng nhập</button>
-          <button type="button" id="amSubRegister" class="acc-tab" onclick="setAccountFormMode('register')">Tạo TK &amp; MK mới</button>
-        </div>
-
-        <div class="ord-field">
-          <label for="amUser">Tên tài khoản / SĐT / Email *</label>
-          <input id="amUser" placeholder="VD: 0912345678 hoặc collector_sv" />
-        </div>
-        <div class="ord-field">
-          <label for="amPass">Mật khẩu (tối thiểu 4 ký tự) *</label>
-          <input id="amPass" type="password" placeholder="Nhập mật khẩu" />
-        </div>
-        <div id="amPass2Group" class="ord-field" style="display:none">
-          <label for="amPass2">Nhập lại mật khẩu *</label>
-          <input id="amPass2" type="password" placeholder="Xác nhận lại mật khẩu" />
-        </div>
-        <div id="amProfileGroup" style="display:none">
-          <div class="ord-field">
-            <label for="amName">Họ và tên (tùy chọn)</label>
-            <input id="amName" placeholder="VD: Trần Minh Khoa" />
-          </div>
-          <div class="ord-field">
-            <label for="amAddress">Địa chỉ nhận hàng mặc định (tùy chọn)</label>
-            <input id="amAddress" placeholder="VD: 123 Nguyễn Huệ, Long Xuyên" />
-          </div>
-        </div>
-
-        <button type="button" id="amSubmitBtn" class="ord-submit" onclick="submitAccountModalForm()">Đăng nhập tài khoản</button>
-        <div id="amFeedback" class="mem-msg"></div>
+      <div class="ord-field"><label>Tài khoản / SĐT hoặc Email *</label><input id="mainAccUser" placeholder="VD: 0912345678 hoặc ten@mail.com"/></div>
+      <div class="ord-field"><label>Mật khẩu (tối thiểu 4 ký tự) *</label><input id="mainAccPass" type="password" placeholder="Nhập mật khẩu"/></div>
+      <div id="mainAccPass2Wrap" class="ord-field"><label>Nhập lại mật khẩu *</label><input id="mainAccPass2" type="password" placeholder="Nhập lại mật khẩu"/></div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <button type="button" id="mainAccSubmit" class="ord-submit" onclick="submitMainAccount()">✓ Tạo tài khoản</button>
+        <button type="button" class="cat" style="padding:12px 14px;border-radius:12px" onclick="logoutMainAccount()">Đăng xuất</button>
       </div>
-
-      <!-- Tab Ví số dư: Nạp tiền QR & Lịch sử giao dịch -->
-      <div id="accPaneWallet" style="display:none">
-        <div id="walletNeedLoginBox" class="dep-alert" style="display:none">
-          Bạn cần <b>Đăng nhập hoặc Tạo TK/MK</b> trước để nạp tiền vào ví cá nhân.
-          <div style="margin-top:8px">
-            <button type="button" class="bxh-btn" onclick="switchAccountModalTab('login')">Tạo TK / Đăng nhập ngay</button>
-          </div>
-        </div>
-
-        <div id="walletTopupControls">
-          <label for="topupAmountInput" style="display:block;font-size:12px;font-weight:800;color:#5c4b41;margin-bottom:6px">Chọn mức nạp nhanh hoặc nhập số tiền (VNĐ):</label>
-          <div class="preset-grid">
-            <button type="button" class="preset-btn on" onclick="selectTopupAmount(200000, this)">200.000đ</button>
-            <button type="button" class="preset-btn" onclick="selectTopupAmount(500000, this)">500.000đ</button>
-            <button type="button" class="preset-btn" onclick="selectTopupAmount(1000000, this)">1.000.000đ</button>
-            <button type="button" class="preset-btn" onclick="selectTopupAmount(2000000, this)">2.000.000đ</button>
-          </div>
-          <div class="ord-field">
-            <input id="topupAmountInput" type="number" min="10000" step="10000" value="200000" oninput="refreshTopupQr()" placeholder="Nhập số tiền nạp..." />
-          </div>
-
-          <div class="topup-qr-box">
-            <img id="topupQrImg" src="" alt="QR nạp số dư ví Smallverse" onerror="this.src='https://placehold.co/190x190/fffcf8/92400e?text=VietQR'" />
-            <div class="topup-meta">
-              <b>Ngân hàng:</b> TPBank (TPB) — <b>STK:</b> 88101032009<br />
-              <b>Chủ TK:</b> TRAN HUYNH PHUOC THINH<br />
-              <b>Số tiền nạp:</b> <span id="topupAmountLabel">200.000đ</span><br />
-              <b>Nội dung CK:</b> <code id="topupMemoLabel">SV NAP USER</code>
-            </div>
-          </div>
-
-          <button type="button" class="ord-submit" onclick="confirmTopupBalance()">✓ Xác nhận đã nạp tiền (Cộng số dư)</button>
-          <div id="topupFeedback" class="mem-msg"></div>
-        </div>
-
-        <div style="margin-top:14px">
-          <b style="font-size:12.5px;color:#2c221e">📜 Lịch sử biến động số dư</b>
-          <div id="walletLedgerList" class="ledger-list"></div>
-        </div>
-      </div>
+      <div id="mainAccMsg" class="mem-msg"></div>
     </div>
   </div>
 
-  <!-- Modal Chi tiết sản phẩm -->
   <div id="modal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="box">
-      <button type="button" class="cls" onclick="document.getElementById('modal').classList.remove('open')">✕ Đóng</button>
-      <img id="mImg" class="m-main-img" src="" alt="Ảnh sản phẩm" onerror="this.src='https://placehold.co/480x480/4a3b32/fef3c7?text=Smallverse'" />
+      <button class="cls" onclick="document.getElementById('modal').classList.remove('open')">✕ Đóng</button>
+      <img id="mImg" src="" onerror="handleImgFallback(this, 'logo.jpg')"/>
       <div id="mGal" class="gal"></div>
-      <div class="m-head">
-        <h2 id="mName" class="m-title-inline"></h2>
-        <span id="mLtd" class="m-ltd" style="display:none">Limited</span>
-      </div>
+      <div class="m-head"><h2 id="mName"></h2><span id="mLtd" class="m-ltd" style="display:none">Limited</span></div>
       <div id="mStk" class="stk"></div>
+      <div id="mEta" class="m-eta" style="display:none"></div>
       <div id="mPrc" class="prc"></div>
       <div id="mMem" class="m-mem" style="display:none"></div>
       <div id="mDsc" class="dsc"></div>
-      <button type="button" id="buyBtn" class="buy-btn" onclick="openOrderModalFromCurrent()">🛒 Đặt hàng ngay</button>
+      <button type="button" id="buyBtn" class="buy-btn" onclick="openOrderModalFromCurrent()">🛒 Đặt hàng ngay (Không cần TK)</button>
       <a id="zBtn" class="zalo" href="#">💬 Chốt đơn qua Zalo (0559.422.866)</a>
     </div>
   </div>
 
-  <!-- Modal Bảng xếp hạng -->
   <div id="bxhModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="box bxh-box">
-      <button type="button" class="cls" onclick="document.getElementById('bxhModal').classList.remove('open')">✕ Đóng</button>
+      <button class="cls" onclick="document.getElementById('bxhModal').classList.remove('open')">✕ Đóng</button>
       <div class="bxh-head">
         <h2>🏆 BẢNG XẾP HẠNG KHÁCH HÀNG</h2>
         <p>Vinh danh những nhà sưu tầm đồng hành cùng Smallverse</p>
       </div>
-      <input id="bxhSearch" class="bxh-search" placeholder="🔍 Gõ tên khách hàng để tìm trên BXH..." oninput="renderBXH(BXH_DATA)" />
+      <input id="bxhSearch" class="bxh-search" placeholder="🔍 Gõ tên khách hàng để tìm trên BXH..." oninput="renderBXH(BXH_DATA)"/>
       <div id="bxhList" class="bxh-list"></div>
-      <div class="bxh-note">Bảng xếp hạng tích lũy khách hàng thân thiết Smallverse.</div>
+      <div class="bxh-note">Dữ liệu đồng bộ trực tiếp từ Google Sheet của Smallverse.</div>
     </div>
   </div>
 
-  <!-- Modal Chính sách -->
   <div id="polModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="box pol-box">
-      <button type="button" class="cls" onclick="document.getElementById('polModal').classList.remove('open')">✕ Đóng</button>
+      <button class="cls" onclick="document.getElementById('polModal').classList.remove('open')">✕ Đóng</button>
       <div id="polBody" class="pol-content"></div>
     </div>
   </div>
 
-  <!-- Modal Đặt hàng & chọn phương thức cọc 200.000đ -->
   <div id="orderModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="box" style="max-width:500px;padding:18px">
-      <button type="button" class="cls" onclick="document.getElementById('orderModal').classList.remove('open')">✕ Đóng</button>
-      <h2 style="font-size:18px;font-weight:800;margin-bottom:8px;color:#2c221e">🛒 Đặt hàng Smallverse</h2>
-
+    <div class="box ord-box">
+      <button class="cls" onclick="document.getElementById('orderModal').classList.remove('open')">✕ Đóng</button>
+      <h2 style="display:block;font-size:18px;margin-bottom:8px">🛒 Đặt hàng Smallverse</h2>
       <div id="accBar" class="acc-bar">
-        <span id="accStatusText">Khách vãng lai</span>
-        <div style="display:flex;gap:5px">
-          <button type="button" onclick="document.getElementById('orderModal').classList.remove('open');openAccountModal('wallet')">Nạp ví</button>
-          <button type="button" onclick="toggleAccountBox()">TK / MK</button>
-        </div>
+        <span id="accStatusText">Khách vãng lai (đặt nhanh không cần TK)</span>
+        <button type="button" id="accToggleBtn" onclick="toggleAccountBox()">TK / MK</button>
       </div>
-
       <div id="accBox" style="display:none;background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:10px;margin-bottom:10px">
         <div class="acc-tabs">
           <button type="button" id="tabAccLogin" class="acc-tab on" onclick="switchAccMode('login')">Đăng nhập TK</button>
           <button type="button" id="tabAccRegister" class="acc-tab" onclick="switchAccMode('register')">Tạo TK / MK mới</button>
         </div>
-        <div class="ord-field"><label for="accUser">Tài khoản / SĐT hoặc Email</label><input id="accUser" placeholder="VD: 0912345678 hoặc user@mail.com" /></div>
-        <div class="ord-field"><label for="accPass">Mật khẩu</label><input id="accPass" type="password" placeholder="Nhập mật khẩu (tối thiểu 4 ký tự)" /></div>
+        <div class="ord-field"><label>Tài khoản / SĐT hoặc Email</label><input id="accUser" placeholder="VD: 0912345678 hoặc user@mail.com"/></div>
+        <div class="ord-field"><label>Mật khẩu</label><input id="accPass" type="password" placeholder="Nhập mật khẩu (tối thiểu 4 ký tự)"/></div>
+        <div id="accPass2Wrap" class="ord-field" style="display:none"><label>Nhập lại mật khẩu</label><input id="accPass2" type="password" placeholder="Nhập lại mật khẩu"/></div>
         <div style="display:flex;gap:6px">
-          <button type="button" id="accSubmitBtn" class="acc-tab on" onclick="submitCustomerAcc()">Xác nhận</button>
-          <button type="button" class="acc-tab" onclick="logoutCustomer()">Đăng xuất</button>
+          <button type="button" id="accSubmitBtn" class="ord-tab on" onclick="submitCustomerAcc()">Đăng nhập</button>
+          <button type="button" class="ord-tab" onclick="logoutCustomer()">Đăng xuất</button>
         </div>
         <div id="accMsg" class="mem-msg"></div>
       </div>
-
       <div class="mem-code-box">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-          <label for="memberCodeInput" style="font-size:12px;font-weight:800;color:#92400e">🎟 Mã Member ưu đãi</label>
-          <span id="memberCodeBadge" style="font-size:11px;font-weight:700;color:#78716c">Chưa áp dụng</span>
+          <label for="memberCodeInput" style="font-size:12px;font-weight:800;color:#92400e">🎟 Áp dụng mã Member</label>
+          <span id="memberCodeBadge" style="font-size:11px;font-weight:700;color:#78716c">Chưa render mã</span>
         </div>
         <div class="mem-code-row">
           <input id="memberCodeInput" placeholder="VD: SV-MEM-2026" oninput="onMemberCodeInput()" />
           <button type="button" onclick="applyMemberCode()">Áp dụng</button>
         </div>
-        <div id="memberCodeMsg" class="mem-msg">Nhập mã Member để áp dụng giá thành viên nếu có.</div>
+        <div id="memberCodeMsg" class="mem-msg">Nhập hoặc render mã Member để kích hoạt giá giảm.</div>
       </div>
-
       <div id="ordSummary" class="ord-summary"></div>
-
-      <div class="dep-method-box">
-        <div class="dep-method-title">
-          <span>💰 Phương thức cọc 200.000đ</span>
-          <span id="orderWalletHint">Số dư ví: 0đ</span>
-        </div>
-        <label id="choiceWalletLabel" class="dep-choice" onclick="selectDepositMethod('wallet')">
-          <input type="radio" name="depMethod" id="radioDepWallet" value="wallet" />
-          <div>
-            <b>💳 Dùng số dư ví để cọc 200.000đ ngay</b>
-            <span id="walletChoiceSub" class="dep-choice-sub">Đăng nhập tài khoản và nạp ví để cọc tức thì.</span>
-          </div>
-        </label>
-        <label id="choiceQrLabel" class="dep-choice selected" onclick="selectDepositMethod('qr')">
-          <input type="radio" name="depMethod" id="radioDepQr" value="qr" checked />
-          <div>
-            <b>🏦 Chuyển khoản QR 200.000đ (3 phút)</b>
-            <span class="dep-choice-sub">Quét mã VietQR TPBank chuyển khoản trực tiếp theo mã đơn.</span>
-          </div>
-        </label>
-        <div id="walletShortfallRow" style="display:none;margin-top:8px;font-size:11.5px;font-weight:700;color:#b91c1c">
-          <span id="walletShortfallText"></span>
-          <button type="button" class="bxh-btn" style="padding:4px 9px;font-size:11px;margin-left:6px" onclick="document.getElementById('orderModal').classList.remove('open');openAccountModal('wallet')">Nạp tiền ngay</button>
-        </div>
-      </div>
-
-      <div class="ord-field"><label for="ordName">Họ và tên *</label><input id="ordName" placeholder="Nguyễn Văn A" /></div>
-      <div class="ord-field"><label for="ordPhone">Số điện thoại *</label><input id="ordPhone" placeholder="09xxxxxxxx" /></div>
-      <div class="ord-field"><label for="ordAddress">Địa chỉ nhận hàng *</label><input id="ordAddress" placeholder="Số nhà, đường, phường/xã, tỉnh/thành" /></div>
-      <div class="ord-field"><label for="ordNote">Ghi chú</label><textarea id="ordNote" rows="2" placeholder="Tùy chọn"></textarea></div>
-      <button type="button" id="ordSubmitBtn" class="ord-submit" onclick="submitOrder()">✓ Xác nhận đặt hàng</button>
+      <div class="ord-field"><label>Họ và tên *</label><input id="ordName" placeholder="Nguyễn Văn A"/></div>
+      <div class="ord-field"><label>Số điện thoại *</label><input id="ordPhone" placeholder="09xxxxxxxx"/></div>
+      <div class="ord-field"><label>Địa chỉ nhận hàng *</label><input id="ordAddress" placeholder="Số nhà, đường, phường/xã, tỉnh/thành"/></div>
+      <div class="ord-field"><label>Ghi chú</label><textarea id="ordNote" rows="2" placeholder="Tùy chọn"></textarea></div>
+      <button type="button" class="ord-submit" onclick="submitOrder()">✓ Xác nhận đặt hàng & mở QR cọc 200k</button>
       <div id="ordFeedback" class="ord-result" style="display:none"></div>
     </div>
   </div>
 
-  <!-- Modal Quét mã QR cọc 200.000đ -->
   <div id="depositModal" class="modal" onclick="if(event.target===this)closeDepositModal()">
     <div class="box dep-box">
-      <button type="button" class="cls" onclick="closeDepositModal()">✕ Đóng</button>
-      <h2 style="font-size:18px;font-weight:800;margin-bottom:4px;color:#2c221e">💳 Cọc giữ đơn 200.000đ</h2>
-      <div class="dep-alert">Vui lòng chuyển cọc <b>200.000đ</b> trong <b>3 phút</b> để giữ hàng.</div>
+      <button class="cls" onclick="closeDepositModal()">✕ Đóng</button>
+      <h2 style="display:block;font-size:18px;margin-bottom:4px">💳 Cọc giữ đơn 200.000đ</h2>
+      <div class="dep-alert">Vui lòng chuyển cọc <b>200.000đ</b> trong <b>3 phút</b>.</div>
       <div id="depTimer" class="dep-timer">03:00</div>
-      <div class="dep-qr-wrap">
-        <img id="depQr" src="" alt="Mã QR cọc 200k" onerror="this.src='https://placehold.co/240x240/fffcf8/92400e?text=VietQR+200k'" />
-      </div>
+      <div class="dep-qr-wrap"><img id="depQr" src="" alt="Mã QR cọc 200k"/></div>
       <div class="dep-info">
-        <b>Ngân hàng:</b> TPBank (TPB)<br />
-        <b>STK:</b> 88101032009<br />
-        <b>Chủ TK:</b> TRAN HUYNH PHUOC THINH<br />
-        <b>Mã đơn:</b> <span id="depCode"></span><br />
-        <b>Số tiền cọc:</b> 200.000đ<br />
+        <b>Ngân hàng:</b> TPBank (TPB)<br>
+        <b>STK:</b> 88101032009<br>
+        <b>Chủ TK:</b> TRAN HUYNH PHUOC THINH<br>
+        <b>Mã đơn:</b> <span id="depCode"></span><br>
+        <b>Số tiền cọc:</b> 200.000đ<br>
         <b>Nội dung CK:</b> <span id="depMemo"></span>
       </div>
       <div id="depStatus" class="ord-result">⏳ Đang chờ chuyển khoản cọc <b>200.000đ</b>...</div>
@@ -1830,11 +417,10 @@
     </div>
   </div>
 
-  <!-- Modal Chi tiết đơn hàng & Hủy đơn hoàn tiền -->
   <div id="orderDetailModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="box" style="max-width:500px;padding:18px">
-      <button type="button" class="cls" onclick="document.getElementById('orderDetailModal').classList.remove('open')">✕ Đóng</button>
-      <h2 style="font-size:18px;font-weight:800;margin-bottom:4px;color:#2c221e">📋 Chi tiết đơn hàng</h2>
+    <div class="box od-box">
+      <button class="cls" onclick="document.getElementById('orderDetailModal').classList.remove('open')">✕ Đóng</button>
+      <h2 style="display:block;font-size:18px;margin-bottom:4px">📋 Chi tiết đơn hàng</h2>
       <div id="odHead" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 10px"></div>
       <div id="odSteps" class="od-steps"></div>
       <div id="odRows" style="background:#fff;border:1px solid #ede5dc;border-radius:12px;padding:6px 12px"></div>
@@ -1849,18 +435,17 @@
     </div>
   </div>
 
-  <!-- Modal Tra cứu đơn hàng -->
   <div id="trackModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="box" style="max-width:500px;padding:18px">
-      <button type="button" class="cls" onclick="document.getElementById('trackModal').classList.remove('open')">✕ Đóng</button>
-      <h2 style="font-size:18px;font-weight:800;margin-bottom:6px;color:#2c221e">📦 Tra cứu đơn hàng</h2>
+    <div class="box ord-box">
+      <button class="cls" onclick="document.getElementById('trackModal').classList.remove('open')">✕ Đóng</button>
+      <h2 style="display:block;font-size:18px;margin-bottom:6px">📦 Tra cứu đơn hàng</h2>
       <div class="ord-tabs">
         <button type="button" id="tabTrackCode" class="ord-tab on" onclick="switchTrackTab('code')">Theo mã đơn</button>
         <button type="button" id="tabTrackMine" class="ord-tab" onclick="switchTrackTab('mine')">Đơn trên máy</button>
       </div>
       <div id="trackCodePane">
-        <div class="ord-field"><label for="trCode">Mã đơn hàng</label><input id="trCode" placeholder="VD: SV-261220-203000" /></div>
-        <div class="ord-field"><label for="trPhone4">4 số cuối SĐT</label><input id="trPhone4" maxlength="4" placeholder="VD: 5678" /></div>
+        <div class="ord-field"><label>Mã đơn hàng</label><input id="trCode" placeholder="VD: SV-261220-203000"/></div>
+        <div class="ord-field"><label>4 số cuối SĐT</label><input id="trPhone4" maxlength="4" placeholder="VD: 5678"/></div>
         <button type="button" class="ord-submit" onclick="doTrackOrder()">🔍 Kiểm tra trạng thái</button>
       </div>
       <div id="trackMinePane" style="display:none"></div>
@@ -1868,14 +453,13 @@
     </div>
   </div>
 
-  <!-- Footer -->
   <footer class="sv-credit">
     <div class="c">
       <div class="sv-credit-brand">Smallverse Your Universe</div>
       <div class="sv-credit-copy">BẢN QUYỀN THUỘC Smallverse</div>
       <div class="sv-credit-dev">
-        <span>Dev By Suynobii</span>
-        <a class="sv-tiktok-link" href="https://www.tiktok.com/@ngayngu_dembrick" target="_blank" rel="noopener noreferrer">TikTok @ngayngu_dembrick</a>
+        <span class="sv-dev-name">Dev By Suynobii</span>
+        <a class="sv-tiktok-link" href="https://www.tiktok.com/@ngayngu_dembrick?_r=1&_t=ZS-9CJVKbnhrN9" target="_blank" rel="noopener noreferrer">TikTok @ngayngu_dembrick</a>
       </div>
       <div class="sv-policy-links">
         <button type="button" class="sv-policy-btn" onclick="openPolicy('creator')">📜 Chính Sách Content Creator</button>
@@ -1885,1483 +469,413 @@
   </footer>
 
   <script>
-    /* =========================================================================
-       1. TIỆN ÍCH HIỂN THỊ, THÔNG BÁO & CẤU HÌNH CƠ BẢN
-       ========================================================================= */
-    function showToast(msg) {
-      try {
-        var el = document.getElementById("svToast");
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add("show");
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(function () {
-          el.classList.remove("show");
-        }, 2800);
-      } catch (err) {
-        console.error("Toast error:", err);
+    (function initSnow(){
+      var layer=document.getElementById("snowLayer");if(!layer)return;
+      var glyphs=["❄","❅","✦","•"];
+      for(var i=0;i<22;i++){
+        var s=document.createElement("span");s.className="snowflake";s.textContent=glyphs[i%glyphs.length];
+        s.style.left=(Math.random()*100)+"%";s.style.fontSize=(10+Math.random()*10)+"px";
+        s.style.animationDuration=(7+Math.random()*8)+"s";s.style.animationDelay=(-Math.random()*10)+"s";
+        layer.appendChild(s);
       }
-    }
+    })();
 
-    function initSnowEffect() {
-      try {
-        var layer = document.getElementById("snowLayer");
-        if (!layer) return;
-        layer.innerHTML = "";
-        var glyphs = ["❄", "❅", "✦", "•"];
-        for (var i = 0; i < 22; i++) {
-          var s = document.createElement("span");
-          s.className = "snowflake";
-          s.textContent = glyphs[i % glyphs.length];
-          s.style.left = (Math.random() * 100) + "%";
-          s.style.fontSize = (10 + Math.random() * 10) + "px";
-          s.style.animationDuration = (7 + Math.random() * 8) + "s";
-          s.style.animationDelay = (-Math.random() * 10) + "s";
-          layer.appendChild(s);
-        }
-      } catch (err) {
-        console.error("Snow init error:", err);
-      }
-    }
+    var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSxsphRJ9PPn7P586TSqG5XSljsra3ezd9k80RjbtvZ9YsZaArgFC6RCONv7_zfbUQgCwPFhVPESkUj/pub?output=csv";
+    var BXH_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSvUAhCCbAMianpXNNvwZYwBGNszvHW2JBshaKWQJzWlV1aK1V_URW1heZoEgwQx77j_2PEzOPAssdk/pub?gid=0&single=true&output=csv";
+    var ORDER_API_URL=localStorage.getItem("sv_order_api")||"https://script.google.com/macros/s/AKfycbzpXSi-wsGZRkEB8T0dfJSN9HrMCLM_dXX-BozjPpHUFx5nF6YILHXdX8vbgKvpOlQ/exec";
+    var curCat="Tất cả", ZALO="0559422866", sIdx=0, sT;
+    var menuFilterKw="", menuFilterLabel="", currentPage="home", currentOrderItem=null, currentDetailOrder=null;
+    var accMode="login", mainAccMode="register", appliedMemberCode="", renderedMemberCodes=new Set();
+    var VIETQR_CFG={bankId:"TPB",accountNo:"88101032009",accountName:"TRAN HUYNH PHUOC THINH"}, DEPOSIT_AMOUNT=200000;
+    var depositPollTimer=null, depositCountTimer=null, currentDepositOrder=null;
 
-    var VIETQR_CFG = {
-      bankId: "TPB",
-      accountNo: "88101032009",
-      accountName: "TRAN HUYNH PHUOC THINH"
+    var POLICIES={
+      creator:"<div class=\"pol-block\"><div class=\"pol-h1\">🌌 SMALLVERSE – CHÍNH SÁCH HỢP TÁC CONTENT CREATOR</div><p>Liên hệ Zalo shop để đăng ký mã giới thiệu.</p></div>",
+      loyalty:"<div class=\"pol-block\"><div class=\"pol-h1\">🌌 SMALLVERSE – ĐẶC QUYỀN KHÁCH HÀNG THÂN THIẾT</div><p>Đồng hành càng lâu – Đặc quyền càng lớn.</p></div>"
     };
-    var DEPOSIT_AMOUNT = 200000;
-    var ZALO = "0559422866";
+    function openPolicy(key){var el=document.getElementById("polBody");if(el)el.innerHTML=POLICIES[key]||"";document.getElementById("polModal").classList.add("open");}
 
-    var POLICIES = {
-      creator: "<div class='pol-h1'>🌌 SMALLVERSE – CHÍNH SÁCH HỢP TÁC CONTENT CREATOR</div><p>Liên hệ Zalo shop để đăng ký mã giới thiệu và nhận hoa hồng trên từng đơn hàng thành công.</p>",
-      loyalty: "<div class='pol-h1'>🌌 SMALLVERSE – ĐẶC QUYỀN KHÁCH HÀNG THÂN THIẾT</div><p>Tích lũy chi tiêu để mở khóa mức giá Member ưu đãi và ưu tiên giữ suất Pre-order / Limited.</p>"
-    };
-
-    function openPolicy(key) {
-      var bodyEl = document.getElementById("polBody");
-      var modalEl = document.getElementById("polModal");
-      if (bodyEl) bodyEl.innerHTML = POLICIES[key] || "";
-      if (modalEl) modalEl.classList.add("open");
-    }
-
-    function fmt(v) {
-      var num = Number(String(v || 0).replace(/[^\d-]/g, "")) || 0;
-      return num.toLocaleString("vi-VN") + "đ";
-    }
-
-    function normImg(u) {
-      var str = String(u || "").trim();
-      if (!str) return "https://placehold.co/400x400/4a3b32/fef3c7?text=Smallverse";
-      if (/^https?:\/\//i.test(str) || str.startsWith("./") || str.startsWith("/") || str.startsWith("data:")) {
-        return str;
-      }
-      return str.replace(/^\/+/, "");
-    }
-
-    /* =========================================================================
-       2. HỆ THỐNG TÀI KHOẢN (TẠO TK/MK, ĐĂNG NHẬP) & VÍ SỐ DƯ
-       ========================================================================= */
-    var accFormMode = "login";
-    var selectedTopupAmount = 200000;
-    var selectedDepositMethod = "qr";
-
-    function getCustomerUsers() {
-      try {
-        var raw = JSON.parse(localStorage.getItem("sv_customer_users") || "{}");
-        return raw && typeof raw === "object" ? raw : {};
-      } catch (err) {
-        return {};
-      }
-    }
-
-    function saveCustomerUsers(map) {
-      try {
-        localStorage.setItem("sv_customer_users", JSON.stringify(map || {}));
-      } catch (err) {
-        console.error("Save users error:", err);
-      }
-    }
-
-    function getCustomerAcc() {
-      try {
-        var acc = JSON.parse(localStorage.getItem("sv_customer_acc") || "null");
-        return acc && acc.user ? acc : null;
-      } catch (err) {
-        return null;
-      }
-    }
-
-    function setCustomerAcc(accObj) {
-      try {
-        if (!accObj || !accObj.user) localStorage.removeItem("sv_customer_acc");
-        else localStorage.setItem("sv_customer_acc", JSON.stringify(accObj));
-      } catch (err) {
-        console.error("Set session error:", err);
-      }
-    }
-
-    function ensureUserRecord(userKey, fallbackUser) {
-      var k = String(userKey || "").trim().toLowerCase();
-      if (!k) return null;
-      var users = getCustomerUsers();
-      if (!users[k]) {
-        users[k] = {
-          user: fallbackUser || userKey,
-          pass: "1234",
-          name: "",
-          address: "",
-          balance: 0,
-          history: []
-        };
-        saveCustomerUsers(users);
-      }
-      if (typeof users[k].balance !== "number") users[k].balance = Number(users[k].balance) || 0;
-      if (!Array.isArray(users[k].history)) users[k].history = [];
-      return users[k];
-    }
-
-    function getCurrentUserRecord() {
-      var acc = getCustomerAcc();
-      if (!acc || !acc.user) return null;
-      return ensureUserRecord(acc.user, acc.user);
-    }
-
-    function getCurrentWalletBalance() {
-      var rec = getCurrentUserRecord();
-      return rec ? (Number(rec.balance) || 0) : 0;
-    }
-
-    /**
-     * Cộng hoặc trừ số dư ví người dùng hiện tại và ghi nhận lịch sử giao dịch.
-     */
-    function adjustCurrentUserBalance(delta, type, label, refCode) {
-      var acc = getCustomerAcc();
-      if (!acc || !acc.user) {
-        return { ok: false, msg: "Chưa đăng nhập tài khoản." };
-      }
-      var k = String(acc.user).trim().toLowerCase();
-      var users = getCustomerUsers();
-      var rec = users[k] || ensureUserRecord(k, acc.user);
-      var cur = Number(rec.balance) || 0;
-      var amt = Number(delta) || 0;
-
-      if (cur + amt < 0) {
-        return { ok: false, msg: "Số dư ví không đủ." };
-      }
-
-      rec.balance = cur + amt;
-      rec.history.unshift({
-        id: "TX-" + Date.now().toString().slice(-6) + "-" + Math.floor(Math.random() * 90 + 10),
-        type: type || (amt >= 0 ? "topup" : "deposit"),
-        amount: amt,
-        label: label || (amt >= 0 ? "Nạp tiền vào ví" : "Cọc đơn hàng"),
-        refCode: refCode || "",
-        time: new Date().toLocaleString("vi-VN")
-      });
-
-      users[k] = rec;
-      saveCustomerUsers(users);
-      setCustomerAcc(Object.assign({}, acc, {
-        balance: rec.balance,
-        name: rec.name || acc.name || "",
-        address: rec.address || acc.address || ""
-      }));
-
-      updateHeaderBalanceUI();
-      renderAccountModalUI();
-      renderOrderDepositOptions();
-      return { ok: true, balance: rec.balance };
-    }
-
-    function updateHeaderBalanceUI() {
-      var acc = getCustomerAcc();
-      var balTextEl = document.getElementById("hdrBalanceText");
-      var accBtnEl = document.getElementById("hdrAccBtn");
-      var bal = acc && acc.user ? getCurrentWalletBalance() : 0;
-
-      if (balTextEl) balTextEl.textContent = fmt(bal);
-      if (accBtnEl) {
-        if (acc && acc.user) {
-          accBtnEl.textContent = "👤 " + acc.user;
-          accBtnEl.classList.add("logged-in");
-          accBtnEl.title = "Tài khoản: " + acc.user + " — Số dư: " + fmt(bal);
-        } else {
-          accBtnEl.textContent = "👤 Tạo TK / Đăng nhập";
-          accBtnEl.classList.remove("logged-in");
-          accBtnEl.title = "Tạo tài khoản, mật khẩu hoặc đăng nhập";
-        }
-      }
-    }
-
-    function handleHeaderWalletClick() {
-      var acc = getCustomerAcc();
-      if (!acc || !acc.user) {
-        openAccountModal("login");
-        showToast("Hãy tạo TK/MK hoặc đăng nhập để nạp & dùng số dư ví!");
-      } else {
-        openAccountModal("wallet");
-      }
-    }
-
-    function openAccountModal(targetTab) {
-      var acc = getCustomerAcc();
-      var tab = targetTab || (acc && acc.user ? "wallet" : "login");
-      switchAccountModalTab(tab);
-      renderAccountModalUI();
-      var modal = document.getElementById("accountModal");
-      if (modal) modal.classList.add("open");
-    }
-
-    function switchAccountModalTab(tab) {
-      var isWallet = (tab === "wallet");
-      var tAcc = document.getElementById("tabMainAccount");
-      var tWal = document.getElementById("tabMainWallet");
-      var pAcc = document.getElementById("accPaneLogin");
-      var pWal = document.getElementById("accPaneWallet");
-
-      if (tAcc) tAcc.classList.toggle("on", !isWallet);
-      if (tWal) tWal.classList.toggle("on", isWallet);
-      if (pAcc) pAcc.style.display = isWallet ? "none" : "block";
-      if (pWal) pWal.style.display = isWallet ? "block" : "none";
-
-      if (isWallet) refreshTopupQr();
-      renderAccountModalUI();
-    }
-
-    function setAccountFormMode(mode) {
-      accFormMode = (mode === "register") ? "register" : "login";
-      var btnLogin = document.getElementById("amSubLogin");
-      var btnReg = document.getElementById("amSubRegister");
-      var pass2Grp = document.getElementById("amPass2Group");
-      var profGrp = document.getElementById("amProfileGroup");
-      var submitBtn = document.getElementById("amSubmitBtn");
-      var fb = document.getElementById("amFeedback");
-
-      if (btnLogin) btnLogin.classList.toggle("on", accFormMode === "login");
-      if (btnReg) btnReg.classList.toggle("on", accFormMode === "register");
-      if (pass2Grp) pass2Grp.style.display = accFormMode === "register" ? "block" : "none";
-      if (profGrp) profGrp.style.display = accFormMode === "register" ? "block" : "none";
-      if (submitBtn) {
-        submitBtn.textContent = accFormMode === "register" ? "Tạo tài khoản & mật khẩu" : "Đăng nhập tài khoản";
-      }
-      if (fb) {
-        fb.textContent = "";
-        fb.className = "mem-msg";
-      }
-    }
-
-    function submitAccountModalForm() {
-      var uEl = document.getElementById("amUser");
-      var pEl = document.getElementById("amPass");
-      var p2El = document.getElementById("amPass2");
-      var nmEl = document.getElementById("amName");
-      var addrEl = document.getElementById("amAddress");
-      var fb = document.getElementById("amFeedback");
-
-      var u = uEl ? uEl.value.trim() : "";
-      var p = pEl ? pEl.value.trim() : "";
-      var p2 = p2El ? p2El.value.trim() : "";
-      var nm = nmEl ? nmEl.value.trim() : "";
-      var addr = addrEl ? addrEl.value.trim() : "";
-
-      if (!fb) return;
-
-      if (!u) {
-        fb.className = "mem-msg mem-err";
-        fb.textContent = "Vui lòng nhập tên tài khoản / SĐT / Email.";
-        return;
-      }
-      if (p.length < 4) {
-        fb.className = "mem-msg mem-err";
-        fb.textContent = "Mật khẩu phải có ít nhất 4 ký tự.";
-        return;
-      }
-
-      var users = getCustomerUsers();
-      var k = u.toLowerCase();
-
-      if (accFormMode === "register") {
-        if (p !== p2) {
-          fb.className = "mem-msg mem-err";
-          fb.textContent = "Mật khẩu nhập lại không khớp.";
-          return;
-        }
-        if (users[k]) {
-          fb.className = "mem-msg mem-err";
-          fb.textContent = "Tài khoản này đã tồn tại. Vui lòng chuyển sang tab Đăng nhập.";
-          return;
-        }
-        users[k] = {
-          user: u,
-          pass: p,
-          name: nm,
-          address: addr,
-          balance: 0,
-          history: []
-        };
-        saveCustomerUsers(users);
-        setCustomerAcc({ user: u, name: nm, address: addr, balance: 0 });
-        fb.className = "mem-msg mem-ok";
-        fb.textContent = "✅ Tạo tài khoản thành công! Đã đăng nhập tài khoản " + u + ".";
-      } else {
-        if (!users[k]) {
-          fb.className = "mem-msg mem-err";
-          fb.textContent = "Không tìm thấy tài khoản. Hãy bấm 'Tạo TK & MK mới' để đăng ký.";
-          return;
-        }
-        if (users[k].pass !== p) {
-          fb.className = "mem-msg mem-err";
-          fb.textContent = "Mật khẩu không chính xác.";
-          return;
-        }
-        setCustomerAcc({
-          user: users[k].user || u,
-          name: users[k].name || "",
-          address: users[k].address || "",
-          balance: Number(users[k].balance) || 0
-        });
-        fb.className = "mem-msg mem-ok";
-        fb.textContent = "✅ Đăng nhập thành công: " + (users[k].user || u) + "!";
-      }
-
-      updateHeaderBalanceUI();
-      renderAccountModalUI();
-      refreshCustomerUI();
-      renderOrderDepositOptions();
-      showToast("Xin chào " + u + "!");
-    }
-
-    function logoutCustomer() {
-      setCustomerAcc(null);
-      updateHeaderBalanceUI();
-      renderAccountModalUI();
-      refreshCustomerUI();
-      renderOrderDepositOptions();
-      showToast("Đã đăng xuất tài khoản.");
-    }
-
-    function selectTopupAmount(amt, btnEl) {
-      selectedTopupAmount = Number(amt) || 200000;
-      var inp = document.getElementById("topupAmountInput");
-      if (inp) inp.value = selectedTopupAmount;
-      document.querySelectorAll(".preset-btn").forEach(function (b) {
-        b.classList.remove("on");
-      });
-      if (btnEl) btnEl.classList.add("on");
-      refreshTopupQr();
-    }
-
-    function refreshTopupQr() {
-      var inp = document.getElementById("topupAmountInput");
-      var amt = inp ? (Number(String(inp.value).replace(/[^\d]/g, "")) || 0) : selectedTopupAmount;
-      selectedTopupAmount = amt;
-
-      var acc = getCustomerAcc();
-      var safeTag = (acc && acc.user ? acc.user : "USER")
-        .toUpperCase()
-        .replace(/[^A-Z0-9]/g, "")
-        .slice(0, 14) || "USER";
-      var memo = "SV NAP " + safeTag;
-
-      var amtLbl = document.getElementById("topupAmountLabel");
-      var memoLbl = document.getElementById("topupMemoLabel");
-      var qrImg = document.getElementById("topupQrImg");
-
-      if (amtLbl) amtLbl.textContent = fmt(amt);
-      if (memoLbl) memoLbl.textContent = memo;
-      if (qrImg) {
-        qrImg.src = "https://img.vietqr.io/image/" + VIETQR_CFG.bankId + "-" + VIETQR_CFG.accountNo +
-          "-compact2.png?amount=" + amt + "&addInfo=" + encodeURIComponent(memo) +
-          "&accountName=" + encodeURIComponent(VIETQR_CFG.accountName);
-      }
-    }
-
-    function confirmTopupBalance() {
-      var fb = document.getElementById("topupFeedback");
-      var acc = getCustomerAcc();
-      if (!fb) return;
-
-      if (!acc || !acc.user) {
-        fb.className = "mem-msg mem-err";
-        fb.textContent = "Vui lòng đăng nhập tài khoản trước khi xác nhận nạp tiền.";
-        return;
-      }
-
-      var inp = document.getElementById("topupAmountInput");
-      var amt = inp ? (Number(String(inp.value).replace(/[^\d]/g, "")) || 0) : 0;
-      if (amt < 10000) {
-        fb.className = "mem-msg mem-err";
-        fb.textContent = "Số tiền nạp tối thiểu là 10.000đ.";
-        return;
-      }
-
-      var res = adjustCurrentUserBalance(amt, "topup", "Nạp tiền ví qua VietQR", "NAP-" + Date.now().toString().slice(-6));
-      if (res.ok) {
-        fb.className = "mem-msg mem-ok";
-        fb.textContent = "✅ Đã cộng +" + fmt(amt) + " vào ví! Số dư mới: " + fmt(res.balance) + ".";
-        showToast("Đã nạp +" + fmt(amt) + " vào tài khoản!");
-      }
-    }
-
-    function renderAccountModalUI() {
-      var acc = getCustomerAcc();
-      var rec = getCurrentUserRecord();
-      var bal = rec ? (Number(rec.balance) || 0) : 0;
-
-      var balEl = document.getElementById("modalWalletBalance");
-      var badgeEl = document.getElementById("modalWalletUserBadge");
-      if (balEl) balEl.textContent = fmt(bal);
-      if (badgeEl) badgeEl.textContent = acc && acc.user ? ("TK: " + acc.user) : "Chưa đăng nhập";
-
-      var sessBox = document.getElementById("accCurrentSessionBox");
-      var sessLbl = document.getElementById("accSessionLabel");
-      if (sessBox && sessLbl) {
-        if (acc && acc.user) {
-          sessBox.style.display = "flex";
-          sessLbl.textContent = "Đang đăng nhập: " + acc.user + " (" + fmt(bal) + ")";
-        } else {
-          sessBox.style.display = "none";
-        }
-      }
-
-      var needLoginBox = document.getElementById("walletNeedLoginBox");
-      var topupControls = document.getElementById("walletTopupControls");
-      if (needLoginBox && topupControls) {
-        if (acc && acc.user) {
-          needLoginBox.style.display = "none";
-          topupControls.style.display = "block";
-        } else {
-          needLoginBox.style.display = "block";
-          topupControls.style.display = "none";
-        }
-      }
-
-      var ledgerEl = document.getElementById("walletLedgerList");
-      if (ledgerEl) {
-        if (!rec || !Array.isArray(rec.history) || !rec.history.length) {
-          ledgerEl.innerHTML = "<div style='font-size:12px;color:#78716c;padding:8px'>Chưa có giao dịch số dư nào.</div>";
-        } else {
-          ledgerEl.innerHTML = rec.history.map(function (tx) {
-            var isPlus = Number(tx.amount) >= 0;
-            return "<div class='ledger-item'>" +
-              "<div><b>" + (tx.label || "Giao dịch ví") + (tx.refCode ? " (" + tx.refCode + ")" : "") + "</b><small>" + (tx.time || "") + "</small></div>" +
-              "<span class='" + (isPlus ? "amt-plus" : "amt-minus") + "'>" + (isPlus ? "+" : "") + fmt(tx.amount) + "</span>" +
-            "</div>";
-          }).join("");
-        }
-      }
-    }
-
-    /* =========================================================================
-       3. DANH MỤC SẢN PHẨM, BANNER & BẢNG XẾP HẠNG
-       ========================================================================= */
-    var ITEMS = [
-      {
-        isNew: 1,
-        featured: 1,
-        preorder: 0,
-        limited: 1,
-        shippingDays: "1-5",
-        sku: "BLK-71197",
-        name: "Set Blokees Hero10 Optimus Yearly Version (Full 6 Mẫu)",
-        category: "Blokees Hero10",
-        price: 1700000,
-        memberPrice: 1600000,
-        stock: 2,
-        image: "https://placehold.co/500x500/2c221e/fbbf24?text=Optimus+Hero10+Set",
-        gallery: "https://placehold.co/500x500/2c221e/fbbf24?text=Optimus+Hero10+Set|https://placehold.co/500x500/3f322b/fef3c7?text=6+Variants",
-        desc: "Trọn bộ 1 set gồm 6 phiên bản Optimus Prime bản kỷ niệm.\nHỗ trợ cọc giữ hàng 200.000đ qua ví số dư hoặc VietQR."
-      },
-      {
-        isNew: 1,
-        featured: 1,
-        preorder: 0,
-        limited: 0,
-        shippingDays: "1-4",
-        sku: "BLK-71196",
-        name: "Blokees Autobot Megatron (Comic Version)",
-        category: "Action Figure",
-        price: 729000,
-        memberPrice: 690000,
-        stock: 3,
-        image: "https://placehold.co/500x500/3f322b/f59e0b?text=Megatron+Comic",
-        gallery: "https://placehold.co/500x500/3f322b/f59e0b?text=Megatron+Comic",
-        desc: "Mô hình lắp ráp dòng Action Edition phong cách Comic cực chi tiết."
-      },
-      {
-        isNew: 1,
-        featured: 0,
-        preorder: 0,
-        limited: 1,
-        shippingDays: "2-5",
-        sku: "BLK-WHEELS",
-        name: "Bộ Xe Blokees Wheels Transformers Gold Edition",
-        category: "Blokees Wheel",
-        price: 829000,
-        memberPrice: 780000,
-        stock: 2,
-        image: "https://placehold.co/500x500/2c221e/fde68a?text=Wheels+Gold+Ed",
-        gallery: "https://placehold.co/500x500/2c221e/fde68a?text=Wheels+Gold+Ed",
-        desc: "Trọn bộ 6 mẫu xe Transformers Gold Edition ánh kim sang trọng."
-      },
-      {
-        isNew: 0,
-        featured: 1,
-        preorder: 1,
-        limited: 0,
-        shippingDays: "10-15",
-        sku: "BLK-71112",
-        name: "Blokees Transformers Galvatron II (Hero10)",
-        category: "Blokees Hero10",
-        price: 900000,
-        memberPrice: 850000,
-        stock: 0,
-        image: "https://placehold.co/500x500/4a3b32/fef3c7?text=Galvatron+II",
-        gallery: "https://placehold.co/500x500/4a3b32/fef3c7?text=Galvatron+II",
-        desc: "Mô hình lắp ráp dòng Hero10 Series — Nhận cọc giữ suất Pre-order 200.000đ."
-      },
-      {
-        isNew: 1,
-        featured: 0,
-        preorder: 0,
-        limited: 0,
-        shippingDays: "2-5",
-        sku: "BLK-MV-08",
-        name: "Blokees Marvel Iron Man Mark 85 Champion Class",
-        category: "Marvel",
-        price: 650000,
-        memberPrice: 610000,
-        stock: 4,
-        image: "https://placehold.co/500x500/7c2d12/fef3c7?text=Iron+Man+MK85",
-        gallery: "https://placehold.co/500x500/7c2d12/fef3c7?text=Iron+Man+MK85",
-        desc: "Khớp linh hoạt, kèm hiệu ứng năng lượng và bệ trưng bày."
-      },
-      {
-        isNew: 0,
-        featured: 0,
-        preorder: 0,
-        limited: 0,
-        shippingDays: "2-5",
-        sku: "BLK-DC-03",
-        name: "Blokees DC Batman Armored Edition",
-        category: "DC",
-        price: 580000,
-        memberPrice: 540000,
-        stock: 5,
-        image: "https://placehold.co/500x500/1e293b/fbbf24?text=Batman+Armored",
-        gallery: "https://placehold.co/500x500/1e293b/fbbf24?text=Batman+Armored",
-        desc: "Phiên bản giáp chiến đấu chi tiết sắc nét cho fan DC."
-      }
+    var ITEMS=[
+      {isNew:1,featured:1,preorder:0,limited:1,shippingDays:"1-5",sku:"BLK-71197",name:"Set Blokees Hero10 Optimus Yearly Version (Full 6 Mẫu)",category:"Blokees Hero10",price:1700000,memberPrice:1600000,stock:1,image:"Optimus-set.jpg",gallery:"Optimus-set.jpg",desc:"Trọn bộ 1 set gồm 6 phiên bản Optimus Prime."},
+      {isNew:1,featured:1,preorder:0,limited:0,sku:"BLK-71196",name:"Blokees Autobot Megatron (Comic Version)",category:"Action Figure",price:729000,memberPrice:690000,stock:2,image:"Megatron.jpg",gallery:"Megatron.jpg",desc:"Mô hình lắp ráp dòng Action Edition."},
+      {isNew:1,featured:0,preorder:0,limited:1,sku:"BLK-WHEELS",name:"Bộ Xe Blokees Wheels Transformers Gold Edition",category:"Blokees Wheel",price:829000,memberPrice:780000,stock:1,image:"Xe.jpg",gallery:"Xe.jpg",desc:"Trọn bộ 6 mẫu xe Transformers Gold Edition."},
+      {isNew:0,featured:0,preorder:1,shippingDays:"10-15",sku:"BLK-71112",name:"Blokees Transformers Galvatron II (Hero10)",category:"Blokees Hero10",price:900000,memberPrice:850000,stock:0,image:"Galvatron.jpg",gallery:"Galvatron.jpg",desc:"Mô hình lắp ráp dòng Hero10 Series."}
     ];
 
-    var curCat = "Tất cả";
-    var sIdx = 0;
-    var sTimer = null;
-    var menuFilterKw = "";
-    var menuFilterLabel = "";
-    var currentPage = "home";
-
-    function isPre(p) {
-      return !!(p && (p.preorder === 1 || p.preorder === true || String(p.preorder).toUpperCase() === "TRUE"));
-    }
-
-    function isLtd(p) {
-      return !!(p && (p.limited === 1 || p.limited === true || String(p.limited).toUpperCase() === "TRUE"));
-    }
-
-    function escapeHtmlAttr(str) {
-      return String(str || "").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
-    }
-
-    function card(p, hot) {
-      var idx = ITEMS.indexOf(p);
-      var q = Number(p.stock) || 0;
-      var mp = Number(p.memberPrice) || 0;
-      var pre = isPre(p);
-      var ltd = isLtd(p);
-      var bCls = pre ? "pre" : (q > 0 ? "in" : "out");
-      var bTxt = pre ? "Pre-order" : (q > 0 ? ("Còn " + q) : "Hết hàng");
-      var shipTxt = p.shippingDays ? ("🚚 Dự kiến " + p.shippingDays + " ngày") : (pre ? "🚚 Dự kiến 10–15 ngày" : "");
-
-      return "<div class='card' onclick='openM(" + idx + ")'>" +
-        "<div class='thumb'>" +
-          "<span class='bg " + bCls + "'>" + bTxt + "</span>" +
-          (hot ? "<span class='bg hot'>MỚI</span>" : "") +
-          "<img src='" + normImg(p.image) + "' alt='" + escapeHtmlAttr(p.name) + "' onerror=\"this.src='https://placehold.co/400x400/4a3b32/fef3c7?text=Smallverse'\"/>" +
-        "</div>" +
-        "<div class='info'>" +
-          "<small>" + (p.category || "Mô hình") + "</small>" +
-          "<div class='title-line'><h3>" + p.name + "</h3>" + (ltd ? "<span class='ltd-txt'>Limited</span>" : "") + "</div>" +
-          "<b>" + fmt(p.price) + "</b>" +
-          (mp > 0 ? "<span class='mem'>★ Member: " + fmt(mp) + "</span>" : "") +
-          (shipTxt ? "<span class='eta-tag'>" + shipTxt + "</span>" : "") +
-        "</div>" +
-      "</div>";
-    }
-
-    function heroList() {
-      var f = ITEMS.filter(function (x) { return x.featured; });
-      return f.length ? f : ITEMS.slice(0, 3);
-    }
-
-    function goS(n) {
-      var l = heroList();
-      if (!l.length) return;
-      sIdx = (n + l.length) % l.length;
-      var slidesEl = document.getElementById("slides");
-      if (slidesEl) slidesEl.style.transform = "translateX(-" + (sIdx * 100) + "%)";
-      document.querySelectorAll(".dot").forEach(function (d, i) {
-        d.classList.toggle("on", i === sIdx);
-      });
-    }
-
-    function hero() {
-      var l = heroList();
-      var slidesEl = document.getElementById("slides");
-      var dotsEl = document.getElementById("dots");
-      if (!slidesEl || !dotsEl) return;
-
-      slidesEl.innerHTML = l.map(function (p) {
-        var idx = ITEMS.indexOf(p);
-        return "<div class='slide' onclick='openM(" + idx + ")'>" +
-          "<img src='" + normImg(p.image) + "' alt='" + escapeHtmlAttr(p.name) + "' onerror=\"this.src='https://placehold.co/800x450/2c221e/fbbf24?text=Smallverse'\"/>" +
-          "<div class='stxt'><span>Nổi bật</span><h2>" + p.name + " — " + fmt(p.price) + "</h2></div>" +
-        "</div>";
-      }).join("");
-
-      dotsEl.innerHTML = l.map(function (_, i) {
-        return "<button type='button' class='dot " + (i === 0 ? "on" : "") + "' onclick='goS(" + i + ")'></button>";
-      }).join("");
-
-      clearInterval(sTimer);
-      if (l.length > 1) {
-        sTimer = setInterval(function () { goS(sIdx + 1); }, 3600);
+    function normImg(u){u=String(u||"").trim();if(!u)return"";if(/^https?:\/\//i.test(u)||u.startsWith("./")||u.startsWith("/")||u.startsWith("data:"))return u;return u.replace(/^\/+/,"");}
+    function handleImgFallback(img,fallbackSrc){
+      if(!img)return;
+      var step=Number(img.dataset.fbStep||0),src=img.getAttribute("src")||"",candidates=[];
+      if(/\.(jpe?g|png|webp)$/i.test(src)){
+        candidates.push(src.replace(/\.(jpe?g|png|webp)$/i,".JPG"),src.replace(/\.(jpe?g|png|webp)$/i,".jpg"),src.replace(/\.(jpe?g|png|webp)$/i,".png"),src.replace(/\.(jpe?g|png|webp)$/i,".webp"));
       }
+      if(fallbackSrc)candidates.push(fallbackSrc);
+      candidates=[...new Set(candidates)].filter(function(x){return x&&x!==src;});
+      if(step<candidates.length){img.dataset.fbStep=String(step+1);img.src=candidates[step];}else{img.style.display="none";}
+    }
+    function imgTag(src,alt,cls,fallback){
+      var u=normImg(src);if(!u)return"";
+      var fbAttr=fallback?(", '"+fallback+"'"):"";
+      return `<img${cls?` class="${cls}"`:""} src="${u}" alt="${(alt||"").replace(/"/g,"&quot;")}" onerror="handleImgFallback(this${fbAttr})"/>`;
     }
 
-    function start(list) {
-      if (Array.isArray(list) && list.length) ITEMS = list;
+    var fmt=v=>(Number(String(v).replace(/[^\d]/g,""))||0).toLocaleString("vi-VN")+"đ";
+    function normShipDays(v){var s=String(v||"").trim();if(!s)return"";return s.replace(/[–—~]/g,"-").replace(/\s*ngày\s*$/i,"").trim();}
+    function formatShipLabel(p){var raw=normShipDays(p&&p.shippingDays);if(raw)return"🚚 Dự kiến "+raw+" ngày";return isPre(p)?"🚚 Dự kiến 10–15 ngày":"";}
+    function isPre(p){return !!(p&&(p.preorder===1||p.preorder===true||String(p.preorder).toUpperCase()==="TRUE"));}
+    function isLtd(p){return !!(p&&(p.limited===1||p.limited===true||String(p.limited).toUpperCase()==="TRUE"));}
+
+    function card(p,hot){
+      var i=ITEMS.indexOf(p),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p);
+      var bCls=pre?"pre":(q>0?"in":"out"),bTxt=pre?"Pre-order":(q>0?("Còn "+q):"Hết hàng");
+      var etaHtml=formatShipLabel(p)?`<span class="eta-tag">${formatShipLabel(p)}</span>`:"";
+      return `<div class="card" onclick="openM(${i})"><div class="thumb"><span class="bg ${bCls}">${bTxt}</span>${hot?'<span class="bg hot">MỚI</span>':""}<span>${p.name}</span>${imgTag(p.image,p.name,"","")}</div><div class="info"><small>${p.category||"Mô hình"}</small><div class="title-line"><h3>${p.name}</h3>${ltd?'<span class="ltd-txt">Limited</span>':""}</div><b>${fmt(p.price)}</b>${mp>0?`<span class="mem">★ Member: ${fmt(mp)}</span>`:""}${etaHtml}</div></div>`;
+    }
+
+    function heroList(){var f=ITEMS.filter(x=>x.featured);return f.length?f:ITEMS.slice(0,4);}
+    function goS(n){var t=heroList().length;if(!t)return;sIdx=(n+t)%t;document.getElementById("slides").style.transform=`translateX(-${sIdx*100}%)`;document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("on",i===sIdx));}
+    function hero(){
+      var l=heroList();
+      document.getElementById("slides").innerHTML=l.map(p=>`<div class="slide" onclick="openM(${ITEMS.indexOf(p)})">${imgTag(p.image,p.name,"","logo.jpg")}<div class="stxt"><span>Nổi bật</span><h2>${p.name} — ${fmt(p.price)}</h2></div></div>`).join("");
+      document.getElementById("dots").innerHTML=l.map((_,i)=>`<button type="button" class="dot ${i===0?"on":""}" onclick="event.stopPropagation();goS(${i})"></button>`).join("");
+      clearInterval(sT);if(l.length>1)sT=setInterval(()=>goS(sIdx+1),3500);
+    }
+
+    function parseCSVRows(t){var rows=[],row=[],cell="",q=false;for(var i=0;i<t.length;i++){var ch=t[i],nx=t[i+1];if(ch=='"'&&q&&nx=='"'){cell+='"';i++;}else if(ch=='"'){q=!q;}else if(ch==','&&!q){row.push(cell.trim());cell="";}else if((ch=='\n'||ch=='\r')&&!q){if(ch=='\r'&&nx=='\n')i++;row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);row=[];cell="";}else{cell+=ch;}}if(cell||row.length){row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);}return rows;}
+    function csv(t){
+      var rows=parseCSVRows(t);if(!rows.length)return[];var h=rows[0].map(x=>x.toLowerCase().trim());
+      return rows.slice(1).map(c=>{
+        var o={};h.forEach((k,i)=>o[k]=(c[i]||"").trim());
+        var vis=(o["hiển thị trên web"]||o["visible"]||"").toUpperCase();if(vis==="FALSE"||vis==="0"||vis==="NO")return null;
+        var name=o["tên sản phẩm"]||o["name"]||"";if(!name)return null;
+        return{
+          isNew:String(o["mới lên kệ"]||"").toUpperCase().includes("TRUE")||o["mới lên kệ"]==="1"?1:0,
+          featured:String(o["nổi bật"]||"").toUpperCase().includes("TRUE")?1:0,
+          preorder:String(o["pre-order"]||"").toUpperCase().includes("TRUE")?1:0,
+          limited:String(o["limited edition"]||"").toUpperCase().includes("TRUE")?1:0,
+          shippingDays:normShipDays(o["thời gian giao hàng"]||""),
+          sku:o["mã sp"]||o["sku"]||"",name:name,category:o["danh mục"]||o["category"]||"Mô hình",
+          price:Number(String(o["giá bán (vnđ)"]||o["price"]||"0").replace(/[^\d]/g,""))||0,
+          memberPrice:Number(String(o["giá member (vnđ)"]||o["memberprice"]||"0").replace(/[^\d]/g,""))||0,
+          stock:Number(String(o["số lượng tồn"]||o["stock"]||"0").replace(/[^\d-]/g,""))||0,
+          image:o["file ảnh chính"]||o["image"]||"",
+          gallery:(o["ảnh phụ"]||o["file ảnh chính"]||o["image"]||"").trim().replace(/\s*,\s*/g,"|"),
+          desc:o["mô tả ngắn"]||o["desc"]||""
+        };
+      }).filter(Boolean);
+    }
+
+    function renderCats(){
+      var cs=["Tất cả",...new Set(ITEMS.map(x=>x.category).filter(Boolean))];
+      document.getElementById("cats").innerHTML=cs.map(c=>`<button type="button" class="cat ${c===curCat?"on":""}" onclick="selectCat('${c.replace(/'/g,"\\'")}')">${c}</button>`).join("");
+    }
+    function selectCat(c){curCat=c;renderCats();draw();}
+    function toggleMenu(){document.getElementById("navDrawer").classList.toggle("open");document.getElementById("navBackdrop").classList.toggle("open");}
+    function closeMenu(){document.getElementById("navDrawer").classList.remove("open");document.getElementById("navBackdrop").classList.remove("open");}
+    function toggleSub(id,btn){var el=document.getElementById(id);if(el)el.classList.toggle("open");if(btn)btn.classList.toggle("open");}
+    function goHome(){currentPage="home";curCat="Tất cả";menuFilterKw="";document.getElementById("q").value="";closeMenu();document.getElementById("homeView").style.display="";document.getElementById("catalogPage").classList.remove("active");renderCats();draw();}
+    function openCatalogPage(label,kw){currentPage="catalog";menuFilterKw=(kw||"").toLowerCase();menuFilterLabel=label;closeMenu();document.getElementById("homeView").style.display="none";document.getElementById("catalogPage").classList.add("active");renderCatalogPage();}
+    function renderCatalogPage(){
+      var kw=(document.getElementById("q").value||"").toLowerCase().trim();
+      document.getElementById("catPageTitle").textContent=menuFilterLabel;
+      var list=ITEMS.filter(p=>(!menuFilterKw||(p.name+" "+p.sku+" "+p.category).toLowerCase().includes(menuFilterKw))&&(!kw||(p.name+" "+p.sku+" "+p.category).toLowerCase().includes(kw)));
+      document.getElementById("catPageCount").textContent=list.length+" sản phẩm";
+      document.getElementById("catPageGrid").innerHTML=list.map(p=>card(p,0)).join("");
+    }
+    function draw(){
+      if(currentPage==="catalog"){renderCatalogPage();return;}
+      var kw=(document.getElementById("q").value||"").toLowerCase().trim();
+      var list=ITEMS.filter(p=>(curCat==="Tất cả"||p.category===curCat)&&(!kw||(p.name+" "+p.sku+" "+p.category).toLowerCase().includes(kw)));
+      document.getElementById("grid").innerHTML=list.length?list.map(p=>card(p,0)).join(""):`<p style="grid-column:1/-1;text-align:center;padding:24px;color:#78716c">Không tìm thấy sản phẩm phù hợp.</p>`;
+    }
+    function start(l){
+      if(l&&l.length)ITEMS=l;
       hero();
+      var n=ITEMS.filter(p=>p.isNew);
+      document.getElementById("newSection").style.display=n.length?"":"none";
+      document.getElementById("nrow").innerHTML=n.map(p=>card(p,1)).join("");
+      renderCats();draw();
+    }
 
-      var newSec = document.getElementById("newSection");
-      var nRow = document.getElementById("nrow");
-      var nItems = ITEMS.filter(function (p) { return p.isNew; });
-      if (newSec) newSec.style.display = nItems.length ? "" : "none";
-      if (nRow) nRow.innerHTML = nItems.map(function (p) { return card(p, 1); }).join("");
+    function setM(el,s){var m=document.getElementById("mImg");m.dataset.fbStep="0";m.src=s;m.style.display="block";document.querySelectorAll("#mGal img").forEach(x=>x.classList.remove("on"));el.classList.add("on");}
+    function openM(i){
+      var p=ITEMS[i];if(!p)return;currentOrderItem=p;
+      var m=document.getElementById("mImg"),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p);
+      var ps=(p.gallery?p.gallery.split(/[|,]/):[p.image]).map(s=>normImg(s)).filter(Boolean);if(!ps.length&&p.image)ps=[normImg(p.image)];
+      m.dataset.fbStep="0";m.src=ps[0]||"logo.jpg";m.style.display="block";
+      document.getElementById("mGal").innerHTML=ps.map((s,idx)=>`<img src="${s}" class="${idx===0?"on":""}" onclick="setM(this,'${s}')" onerror="handleImgFallback(this)"/>`).join("");
+      document.getElementById("mName").innerText=p.name+(p.sku?" ("+p.sku+")":"");
+      document.getElementById("mLtd").style.display=ltd?"inline":"none";
+      document.getElementById("mStk").innerText=pre?"● Pre-order":(q>0?`● Còn hàng (${q})`:"● Tạm hết hàng");
+      var etaEl=document.getElementById("mEta"),shipTxt=formatShipLabel(p);if(etaEl){etaEl.style.display=shipTxt?"inline-block":"none";etaEl.textContent=shipTxt;}
+      document.getElementById("mPrc").innerText=fmt(p.price);
+      var mm=document.getElementById("mMem");if(mp>0){mm.style.display="inline-block";mm.innerText=`★ Member: ${fmt(mp)}`;}else{mm.style.display="none";}
+      document.getElementById("mDsc").innerText=p.desc||"";
+      var canOrder=pre||q>0;
+      document.getElementById("buyBtn").style.display=canOrder?"block":"none";
+      var zBtn=document.getElementById("zBtn");
+      zBtn.href="https://zalo.me/"+ZALO+"?text="+encodeURIComponent((canOrder?"Chào Smallverse, mình muốn hỏi mua: ":"Chào Smallverse, mình muốn hỏi khi nào có hàng lại: ")+p.name);
+      zBtn.textContent=canOrder?"💬 Chốt đơn qua Zalo (0559.422.866)":"💬 Hết hàng — Hỏi về hàng qua Zalo";
+      document.getElementById("modal").classList.add("open");
+    }
 
-      var catsEl = document.getElementById("cats");
-      var cs = ["Tất cả"].concat(Array.from(new Set(ITEMS.map(function (x) { return x.category; }).filter(Boolean))));
-      if (catsEl) {
-        catsEl.innerHTML = cs.map(function (c) {
-          var safeCat = c.replace(/'/g, "\\'");
-          return "<button type='button' class='cat " + (c === curCat ? "on" : "") + "' onclick=\"curCat='" + safeCat + "';start()\">" + c + "</button>";
-        }).join("");
+    var BXH_DATA=[{name:"Quang Hugo",total:11795000,orders:12,tier:"Top 1"},{name:"Đặng Văn Nhật",total:8758000,orders:13,tier:"Top 2"},{name:"Hoàng Phong",total:4689000,orders:4,tier:"Top 3"}];
+    function renderBXHListTo(el,kw,sorted){if(!el)return;var filtered=kw?sorted.filter(c=>c.name.toLowerCase().includes(kw)):sorted;el.innerHTML=filtered.map(c=>{var rank=sorted.indexOf(c)+1;return`<div class="bxh-row ${rank<=3?"r"+rank:""}"><div class="bxh-rank">${rank}</div><div class="bxh-info"><div class="bxh-name">${c.name}</div><div class="bxh-sub"><span class="bxh-tier">${c.tier||"Member"}</span></div></div><div class="bxh-score"><b>${fmt(c.total)}</b><small>Tổng chi tiêu</small></div></div>`;}).join("");}
+    function renderBXH(list){var sorted=(list||[]).slice().sort((a,b)=>(b.total||0)-(a.total||0));renderBXHListTo(document.getElementById("bxhList"),(document.getElementById("bxhSearch").value||"").toLowerCase(),sorted);renderBXHListTo(document.getElementById("pcBxhList"),(document.getElementById("pcBxhSearch").value||"").toLowerCase(),sorted);}
+    function openBXH(){renderBXH(BXH_DATA);document.getElementById("bxhModal").classList.add("open");}
+
+    var ORDER_STATUS_MAP={awaiting_deposit:{text:"Chưa cọc (chờ QR 200k)",cls:""},pending:{text:"Chưa cọc (mới đặt)",cls:""},deposited:{text:"Đã cọc 200k",cls:"deposited"},paid:{text:"Đã thanh toán cọc",cls:"deposited"},packed:{text:"Đã gói hàng",cls:"packed"},shipped:{text:"Đã vận chuyển",cls:"shipped"},delivered:{text:"Đã giao hàng thành công",cls:"delivered"},cancelled:{text:"Đã hủy",cls:"cancelled"}};
+    var ORDER_FLOW=[{key:"pending",label:"Mới đặt (chờ cọc 200k)"},{key:"deposited",label:"Đã cọc 200k"},{key:"packed",label:"Đã gói hàng"},{key:"shipped",label:"Đã vận chuyển"},{key:"delivered",label:"Đã giao hàng thành công"}];
+
+    function getLocalOrders(){try{return JSON.parse(localStorage.getItem("sv_my_orders")||"[]");}catch(e){return[];}}
+    function saveLocalOrderList(list){try{localStorage.setItem("sv_my_orders",JSON.stringify(list||[]));}catch(e){}}
+    function saveLocalOrder(o){var l=getLocalOrders();l.unshift(o);saveLocalOrderList(l);}
+    function mergeOrderToLocal(o){if(!o||!o.code)return;var l=getLocalOrders();var i=l.findIndex(x=>String(x.code||"").toUpperCase()===String(o.code).toUpperCase());if(i>=0)l[i]=Object.assign({},l[i],o);else l.unshift(o);saveLocalOrderList(l);}
+    function updateLocalOrderStatus(code,st){
+      mergeOrderToLocal({code:code,status:st});
+      try{var al=JSON.parse(localStorage.getItem("sv_admin_orders")||"[]");al.forEach(o=>{if(o.code===code)o.status=st;});localStorage.setItem("sv_admin_orders",JSON.stringify(al));}catch(e){}
+    }
+
+    function getCustomerUsers(){try{return JSON.parse(localStorage.getItem("sv_customer_users")||"{}");}catch(e){return{};}}
+    function saveCustomerUsers(m){try{localStorage.setItem("sv_customer_users",JSON.stringify(m||{}));}catch(e){}}
+    function getCustomerAcc(){try{return JSON.parse(localStorage.getItem("sv_customer_acc")||"null");}catch(e){return null;}}
+
+    function syncAccountBadges(){
+      var acc=getCustomerAcc();
+      var hdrBtn=document.getElementById("hdrAccBtn");
+      var mainTxt=document.getElementById("mainAccText");
+      if(hdrBtn){
+        hdrBtn.textContent=(acc&&acc.user)?("👤 "+acc.user):"🔐 Tạo TK";
       }
-      draw();
+      if(mainTxt){
+        mainTxt.textContent=(acc&&acc.user)?("Đang đăng nhập: "+acc.user):"Chưa đăng nhập tài khoản";
+      }
     }
 
-    function toggleMenu() {
-      var dr = document.getElementById("navDrawer");
-      var bd = document.getElementById("navBackdrop");
-      if (dr) dr.classList.toggle("open");
-      if (bd) bd.classList.toggle("open");
+    function openStandaloneAccountModal(mode){
+      switchMainAccMode(mode||"register");
+      document.getElementById("mainAccMsg").textContent="";
+      document.getElementById("mainAccMsg").className="mem-msg";
+      syncAccountBadges();
+      document.getElementById("accountModal").classList.add("open");
     }
 
-    function closeMenu() {
-      var dr = document.getElementById("navDrawer");
-      var bd = document.getElementById("navBackdrop");
-      if (dr) dr.classList.remove("open");
-      if (bd) bd.classList.remove("open");
+    function switchMainAccMode(m){
+      mainAccMode=m==="login"?"login":"register";
+      document.getElementById("mainTabReg").classList.toggle("on",mainAccMode==="register");
+      document.getElementById("mainTabLogin").classList.toggle("on",mainAccMode==="login");
+      document.getElementById("mainAccPass2Wrap").style.display=mainAccMode==="register"?"block":"none";
+      document.getElementById("mainAccSubmit").textContent=mainAccMode==="register"?"✓ Tạo tài khoản":"✓ Đăng nhập";
     }
 
-    function toggleSub(id, btn) {
-      var sub = document.getElementById(id);
-      if (sub) sub.classList.toggle("open");
-      if (btn) btn.classList.toggle("open");
-    }
-
-    function goHome() {
-      currentPage = "home";
-      curCat = "Tất cả";
-      menuFilterKw = "";
-      var qEl = document.getElementById("q");
-      if (qEl) qEl.value = "";
-      closeMenu();
-      var homeView = document.getElementById("homeView");
-      var catPage = document.getElementById("catalogPage");
-      if (homeView) homeView.style.display = "";
-      if (catPage) catPage.classList.remove("active");
-      start();
-    }
-
-    function openCatalogPage(label, kw) {
-      currentPage = "catalog";
-      menuFilterKw = String(kw || "").toLowerCase();
-      menuFilterLabel = label || "Danh mục";
-      closeMenu();
-      var homeView = document.getElementById("homeView");
-      var catPage = document.getElementById("catalogPage");
-      if (homeView) homeView.style.display = "none";
-      if (catPage) catPage.classList.add("active");
-      renderCatalogPage();
-    }
-
-    function renderCatalogPage() {
-      var qEl = document.getElementById("q");
-      var kw = qEl ? qEl.value.toLowerCase().trim() : "";
-      var titleEl = document.getElementById("catPageTitle");
-      var cntEl = document.getElementById("catPageCount");
-      var gridEl = document.getElementById("catPageGrid");
-
-      if (titleEl) titleEl.textContent = menuFilterLabel;
-      var list = ITEMS.filter(function (p) {
-        var hay = ((p.name || "") + " " + (p.sku || "") + " " + (p.category || "")).toLowerCase();
-        return (!menuFilterKw || hay.indexOf(menuFilterKw) !== -1) && (!kw || hay.indexOf(kw) !== -1);
-      });
-      if (cntEl) cntEl.textContent = list.length + " sản phẩm";
-      if (gridEl) gridEl.innerHTML = list.map(function (p) { return card(p, 0); }).join("");
-    }
-
-    function draw() {
-      if (currentPage === "catalog") {
-        renderCatalogPage();
+    function submitMainAccount(){
+      var u=(document.getElementById("mainAccUser").value||"").trim();
+      var p=(document.getElementById("mainAccPass").value||"").trim();
+      var p2=(document.getElementById("mainAccPass2").value||"").trim();
+      var msg=document.getElementById("mainAccMsg");
+      if(!u||p.length<4){
+        msg.className="mem-msg mem-err";
+        msg.textContent="Vui lòng nhập tài khoản và mật khẩu tối thiểu 4 ký tự.";
         return;
       }
-      var qEl = document.getElementById("q");
-      var kw = qEl ? qEl.value.toLowerCase().trim() : "";
-      var gridEl = document.getElementById("grid");
-      if (!gridEl) return;
-
-      var list = ITEMS.filter(function (p) {
-        var hay = ((p.name || "") + " " + (p.sku || "") + " " + (p.category || "")).toLowerCase();
-        return (curCat === "Tất cả" || p.category === curCat) && (!kw || hay.indexOf(kw) !== -1);
-      });
-      gridEl.innerHTML = list.map(function (p) { return card(p, 0); }).join("");
-    }
-
-    function setM(el, src) {
-      var mImg = document.getElementById("mImg");
-      if (mImg) mImg.src = src;
-      document.querySelectorAll("#mGal img").forEach(function (x) { x.classList.remove("on"); });
-      if (el) el.classList.add("on");
-    }
-
-    function openM(i) {
-      var p = ITEMS[i];
-      if (!p) return;
-      currentOrderItem = p;
-
-      var q = Number(p.stock) || 0;
-      var mp = Number(p.memberPrice) || 0;
-      var pre = isPre(p);
-      var ltd = isLtd(p);
-      var ps = (p.gallery ? String(p.gallery).split(/[|,]/) : [p.image]).map(normImg).filter(Boolean);
-      if (!ps.length) ps = [normImg(p.image)];
-
-      var mImg = document.getElementById("mImg");
-      var mGal = document.getElementById("mGal");
-      var mName = document.getElementById("mName");
-      var mLtd = document.getElementById("mLtd");
-      var mStk = document.getElementById("mStk");
-      var mPrc = document.getElementById("mPrc");
-      var mMem = document.getElementById("mMem");
-      var mDsc = document.getElementById("mDsc");
-      var buyBtn = document.getElementById("buyBtn");
-      var zBtn = document.getElementById("zBtn");
-
-      if (mImg) mImg.src = ps[0];
-      if (mGal) {
-        mGal.innerHTML = ps.map(function (s, idx) {
-          var safeS = s.replace(/'/g, "\\'");
-          return "<img src='" + s + "' alt='Ảnh phụ " + (idx + 1) + "' class='" + (idx === 0 ? "on" : "") + "' onclick=\"setM(this,'" + safeS + "')\" onerror=\"this.src='https://placehold.co/120x120/4a3b32/fef3c7?text=SV'\"/>";
-        }).join("");
-      }
-      if (mName) mName.innerText = p.name + (p.sku ? " (" + p.sku + ")" : "");
-      if (mLtd) mLtd.style.display = ltd ? "inline" : "none";
-      if (mStk) mStk.innerText = pre ? "● Pre-order" : (q > 0 ? ("● Còn hàng (" + q + ")") : "● Tạm hết hàng");
-      if (mPrc) mPrc.innerText = fmt(p.price);
-      if (mMem) {
-        if (mp > 0) {
-          mMem.style.display = "inline-block";
-          mMem.innerText = "★ Member: " + fmt(mp);
-        } else {
-          mMem.style.display = "none";
-        }
-      }
-      if (mDsc) mDsc.innerText = p.desc || "";
-      if (buyBtn) buyBtn.style.display = (pre || q > 0) ? "block" : "none";
-      if (zBtn) {
-        zBtn.href = "https://zalo.me/" + ZALO + "?text=" + encodeURIComponent("Chào Smallverse, mình muốn hỏi về: " + p.name);
-      }
-
-      var modal = document.getElementById("modal");
-      if (modal) modal.classList.add("open");
-    }
-
-    var BXH_DATA = [
-      { name: "Quang Hugo", total: 11795000, tier: "Top 1" },
-      { name: "Đặng Văn Nhật", total: 8758000, tier: "Top 2" },
-      { name: "Hoàng Phong", total: 4689000, tier: "Top 3" },
-      { name: "Minh Khôi Brick", total: 3420000, tier: "VIP" }
-    ];
-
-    function renderBXHListTo(el, kw, sorted) {
-      if (!el) return;
-      var filtered = kw ? sorted.filter(function (c) { return c.name.toLowerCase().indexOf(kw) !== -1; }) : sorted;
-      el.innerHTML = filtered.map(function (c) {
-        var rank = sorted.indexOf(c) + 1;
-        return "<div class='bxh-row " + (rank <= 3 ? "r" + rank : "") + "'>" +
-          "<div class='bxh-rank'>" + rank + "</div>" +
-          "<div class='bxh-info'><div class='bxh-name'>" + c.name + "</div><div class='bxh-sub'><span class='bxh-tier'>" + (c.tier || "Member") + "</span></div></div>" +
-          "<div class='bxh-score'><b>" + fmt(c.total) + "</b><small>Tổng chi tiêu</small></div>" +
-        "</div>";
-      }).join("");
-    }
-
-    function renderBXH(list) {
-      var sorted = (list || []).slice().sort(function (a, b) { return (b.total || 0) - (a.total || 0); });
-      var sModal = document.getElementById("bxhSearch");
-      var sPc = document.getElementById("pcBxhSearch");
-      renderBXHListTo(document.getElementById("bxhList"), sModal ? sModal.value.toLowerCase().trim() : "", sorted);
-      renderBXHListTo(document.getElementById("pcBxhList"), sPc ? sPc.value.toLowerCase().trim() : "", sorted);
-    }
-
-    function openBXH() {
-      renderBXH(BXH_DATA);
-      var m = document.getElementById("bxhModal");
-      if (m) m.classList.add("open");
-    }
-
-    /* =========================================================================
-       4. ĐẶT HÀNG, CỌC VÍ 200.000Đ / QR & HỦY ĐƠN HOÀN TIỀN
-       ========================================================================= */
-    var currentOrderItem = null;
-    var appliedMemberCode = "";
-    var accMode = "login";
-    var currentDetailOrder = null;
-    var depositCountTimer = null;
-    var currentDepositOrder = null;
-
-    var ORDER_STATUS_MAP = {
-      awaiting_deposit: { text: "Chưa cọc (chờ QR 200k)", cls: "" },
-      pending: { text: "Chưa cọc (mới đặt)", cls: "" },
-      deposited: { text: "Đã cọc 200k", cls: "deposited" },
-      paid: { text: "Đã cọc 200k", cls: "deposited" },
-      packed: { text: "Đã gói hàng", cls: "packed" },
-      shipped: { text: "Đã vận chuyển", cls: "shipped" },
-      delivered: { text: "Đã giao hàng thành công", cls: "delivered" },
-      cancelled: { text: "Đã hủy", cls: "cancelled" }
-    };
-
-    var ORDER_FLOW = [
-      { key: "pending", label: "Mới đặt (chờ cọc 200k)" },
-      { key: "deposited", label: "Đã cọc 200k" },
-      { key: "packed", label: "Đã gói hàng" },
-      { key: "shipped", label: "Đã vận chuyển" },
-      { key: "delivered", label: "Đã giao hàng thành công" }
-    ];
-
-    function refreshCustomerUI() {
-      var acc = getCustomerAcc();
-      var txt = document.getElementById("accStatusText");
-      var nameInp = document.getElementById("ordName");
-      var addrInp = document.getElementById("ordAddress");
-
-      if (!txt) return;
-      if (acc && acc.user) {
-        txt.textContent = "TK: " + acc.user + " • Số dư: " + fmt(getCurrentWalletBalance());
-        if (nameInp && acc.name && !nameInp.value) nameInp.value = acc.name;
-        if (addrInp && acc.address && !addrInp.value) addrInp.value = acc.address;
-      } else {
-        txt.textContent = "Khách vãng lai — Có thể tạo TK/MK hoặc nạp ví";
-      }
-    }
-
-    function toggleAccountBox() {
-      var box = document.getElementById("accBox");
-      if (box) {
-        box.style.display = (box.style.display === "none" || !box.style.display) ? "block" : "none";
-      }
-    }
-
-    function switchAccMode(mode) {
-      accMode = (mode === "register") ? "register" : "login";
-      var tLogin = document.getElementById("tabAccLogin");
-      var tReg = document.getElementById("tabAccRegister");
-      if (tLogin) tLogin.classList.toggle("on", accMode === "login");
-      if (tReg) tReg.classList.toggle("on", accMode === "register");
-    }
-
-    function submitCustomerAcc() {
-      var uInp = document.getElementById("accUser");
-      var pInp = document.getElementById("accPass");
-      var msg = document.getElementById("accMsg");
-      var u = uInp ? uInp.value.trim() : "";
-      var p = pInp ? pInp.value.trim() : "";
-      if (!msg) return;
-
-      if (!u || p.length < 4) {
-        msg.className = "mem-msg mem-err";
-        msg.textContent = "Nhập tài khoản và mật khẩu (tối thiểu 4 ký tự).";
+      if(mainAccMode==="register"&&p!==p2){
+        msg.className="mem-msg mem-err";
+        msg.textContent="Mật khẩu nhập lại không khớp.";
         return;
       }
-
-      var users = getCustomerUsers();
-      var k = u.toLowerCase();
-      var nameInp = document.getElementById("ordName");
-      var addrInp = document.getElementById("ordAddress");
-      var nm = nameInp ? nameInp.value.trim() : "";
-      var addr = addrInp ? addrInp.value.trim() : "";
-
-      if (accMode === "register") {
-        if (users[k]) {
-          msg.className = "mem-msg mem-err";
-          msg.textContent = "Tài khoản đã tồn tại, hãy chuyển sang Đăng nhập TK.";
-          return;
-        }
-        users[k] = { user: u, pass: p, name: nm, address: addr, balance: 0, history: [] };
-        saveCustomerUsers(users);
-        setCustomerAcc({ user: u, name: nm, address: addr, balance: 0 });
-      } else {
-        if (!users[k]) {
-          users[k] = { user: u, pass: p, name: nm, address: addr, balance: 0, history: [] };
-          saveCustomerUsers(users);
-        } else if (users[k].pass !== p) {
-          msg.className = "mem-msg mem-err";
-          msg.textContent = "Sai mật khẩu.";
-          return;
-        }
-        setCustomerAcc({
-          user: users[k].user || u,
-          name: users[k].name || "",
-          address: users[k].address || "",
-          balance: Number(users[k].balance) || 0
-        });
+      var users=getCustomerUsers(),k=u.toLowerCase();
+      if(mainAccMode==="register"&&users[k]){
+        msg.className="mem-msg mem-err";
+        msg.textContent="Tài khoản này đã tồn tại, hãy chọn Đăng nhập.";
+        return;
       }
-
-      msg.className = "mem-msg mem-ok";
-      msg.textContent = "✅ Đã đăng nhập: " + u;
-      updateHeaderBalanceUI();
+      if(mainAccMode==="login"&&!users[k]){
+        msg.className="mem-msg mem-err";
+        msg.textContent="Tài khoản chưa được tạo trên trình duyệt này.";
+        return;
+      }
+      if(users[k]&&users[k].pass!==p){
+        msg.className="mem-msg mem-err";
+        msg.textContent="Sai mật khẩu.";
+        return;
+      }
+      users[k]=users[k]||{user:u,pass:p,name:"",phone:"",address:""};
+      saveCustomerUsers(users);
+      localStorage.setItem("sv_customer_acc",JSON.stringify(users[k]));
+      msg.className="mem-msg mem-ok";
+      msg.textContent=mainAccMode==="register"?"✅ Đã tạo tài khoản và đăng nhập!":"✅ Đăng nhập thành công!";
+      syncAccountBadges();
       refreshCustomerUI();
-      renderOrderDepositOptions();
-      setTimeout(function () {
-        var box = document.getElementById("accBox");
-        if (box) box.style.display = "none";
-      }, 450);
+      setTimeout(()=>{document.getElementById("accountModal").classList.remove("open");},450);
     }
 
-    function onMemberCodeInput() {
-      var codeInp = document.getElementById("memberCodeInput");
-      var badge = document.getElementById("memberCodeBadge");
-      var code = codeInp ? codeInp.value.trim().toUpperCase() : "";
-      if (!code) {
-        appliedMemberCode = "";
-        if (badge) badge.textContent = "Chưa áp dụng";
-        renderOrderSummary();
-      }
-    }
-
-    function applyMemberCode() {
-      var codeInp = document.getElementById("memberCodeInput");
-      var badge = document.getElementById("memberCodeBadge");
-      var msg = document.getElementById("memberCodeMsg");
-      var code = codeInp ? codeInp.value.trim().toUpperCase() : "";
-      var p = currentOrderItem || {};
-
-      if (code && Number(p.memberPrice) > 0 && Number(p.memberPrice) < Number(p.price)) {
-        appliedMemberCode = code;
-        if (badge) badge.textContent = "Đã áp dụng";
-        if (msg) {
-          msg.className = "mem-msg mem-ok";
-          msg.textContent = "✅ Áp dụng giá Member: " + fmt(p.memberPrice);
-        }
-      } else {
-        appliedMemberCode = "";
-        if (badge) badge.textContent = "Không áp dụng";
-        if (msg) {
-          msg.className = "mem-msg mem-err";
-          msg.textContent = "Nhập mã Member hợp lệ cho sản phẩm có giá Member.";
-        }
-      }
-      renderOrderSummary();
-    }
-
-    function getEffectiveOrderPrice(p) {
-      if (!p) return 0;
-      var base = Number(p.price) || 0;
-      var mem = Number(p.memberPrice) || 0;
-      return (appliedMemberCode && mem > 0 && mem < base) ? mem : base;
-    }
-
-    function renderOrderSummary() {
-      var el = document.getElementById("ordSummary");
-      if (!el || !currentOrderItem) return;
-      var eff = getEffectiveOrderPrice(currentOrderItem);
-      el.innerHTML = "<b>Sản phẩm:</b> " + currentOrderItem.name + "<br />" +
-        "<b>Giá trị đơn:</b> <b style='color:#c2410c'>" + fmt(eff) + "</b><br />" +
-        "<b>Cọc giữ hàng:</b> " + fmt(DEPOSIT_AMOUNT);
-    }
-
-    function selectDepositMethod(method) {
-      var acc = getCustomerAcc();
-      var bal = acc && acc.user ? getCurrentWalletBalance() : 0;
-      var targetMethod = method;
-      if (targetMethod === "wallet" && (!acc || !acc.user || bal < DEPOSIT_AMOUNT)) {
-        targetMethod = "qr";
-      }
-      selectedDepositMethod = targetMethod;
-
-      var rWallet = document.getElementById("radioDepWallet");
-      var rQr = document.getElementById("radioDepQr");
-      var lWallet = document.getElementById("choiceWalletLabel");
-      var lQr = document.getElementById("choiceQrLabel");
-      var subBtn = document.getElementById("ordSubmitBtn");
-
-      if (rWallet) rWallet.checked = (targetMethod === "wallet");
-      if (rQr) rQr.checked = (targetMethod === "qr");
-      if (lWallet) lWallet.classList.toggle("selected", targetMethod === "wallet");
-      if (lQr) lQr.classList.toggle("selected", targetMethod === "qr");
-      if (subBtn) {
-        subBtn.textContent = (targetMethod === "wallet")
-          ? "✓ Trừ ví 200.000đ & Xác nhận đặt cọc ngay"
-          : "✓ Xác nhận đặt hàng & Mở QR cọc 200k";
-      }
-    }
-
-    function renderOrderDepositOptions() {
-      var acc = getCustomerAcc();
-      var bal = acc && acc.user ? getCurrentWalletBalance() : 0;
-      var hintEl = document.getElementById("orderWalletHint");
-      var subEl = document.getElementById("walletChoiceSub");
-      var shortRow = document.getElementById("walletShortfallRow");
-      var shortTxt = document.getElementById("walletShortfallText");
-      var radioW = document.getElementById("radioDepWallet");
-
-      if (hintEl) hintEl.textContent = "Số dư ví: " + fmt(bal);
-
-      if (!acc || !acc.user) {
-        if (radioW) radioW.disabled = true;
-        if (subEl) subEl.textContent = "Cần đăng nhập tài khoản để dùng số dư ví.";
-        if (shortRow) shortRow.style.display = "none";
-        selectDepositMethod("qr");
-        return;
-      }
-
-      if (bal >= DEPOSIT_AMOUNT) {
-        if (radioW) radioW.disabled = false;
-        if (subEl) subEl.textContent = "Khả dụng " + fmt(bal) + " — Trừ 200.000đ trực tiếp, đơn chuyển sang Đã cọc 200k.";
-        if (shortRow) shortRow.style.display = "none";
-        selectDepositMethod("wallet");
-      } else {
-        if (radioW) radioW.disabled = true;
-        var need = DEPOSIT_AMOUNT - bal;
-        if (subEl) subEl.textContent = "Số dư hiện tại " + fmt(bal) + " chưa đủ 200.000đ.";
-        if (shortRow && shortTxt) {
-          shortRow.style.display = "block";
-          shortTxt.textContent = "Thiếu " + fmt(need) + " để cọc bằng ví.";
-        }
-        selectDepositMethod("qr");
-      }
-    }
-
-    function openOrderModalFromCurrent() {
-      if (!currentOrderItem) return;
-      appliedMemberCode = "";
-      var codeInp = document.getElementById("memberCodeInput");
-      var badge = document.getElementById("memberCodeBadge");
-      var msg = document.getElementById("memberCodeMsg");
-      var fb = document.getElementById("ordFeedback");
-
-      if (codeInp) codeInp.value = "";
-      if (badge) badge.textContent = "Chưa áp dụng";
-      if (msg) {
-        msg.textContent = "Nhập mã Member để áp dụng giá thành viên nếu có.";
-        msg.className = "mem-msg";
-      }
-      if (fb) fb.style.display = "none";
-
+    function logoutMainAccount(){
+      localStorage.removeItem("sv_customer_acc");
+      var msg=document.getElementById("mainAccMsg");
+      msg.className="mem-msg";
+      msg.textContent="Đã đăng xuất tài khoản.";
+      syncAccountBadges();
       refreshCustomerUI();
-      renderOrderSummary();
-      renderOrderDepositOptions();
-
-      var pModal = document.getElementById("modal");
-      var oModal = document.getElementById("orderModal");
-      if (pModal) pModal.classList.remove("open");
-      if (oModal) oModal.classList.add("open");
     }
 
-    function getLocalOrders() {
-      try {
-        var list = JSON.parse(localStorage.getItem("sv_my_orders") || "[]");
-        return Array.isArray(list) ? list : [];
-      } catch (err) {
-        return [];
+    function refreshCustomerUI(){
+      var acc=getCustomerAcc(),txt=document.getElementById("accStatusText");
+      syncAccountBadges();
+      if(!txt)return;
+      if(acc&&acc.user){txt.textContent="Đã đăng nhập: "+acc.user;if(acc.name&&!document.getElementById("ordName").value)document.getElementById("ordName").value=acc.name;if(acc.phone&&!document.getElementById("ordPhone").value)document.getElementById("ordPhone").value=acc.phone;if(acc.address&&!document.getElementById("ordAddress").value)document.getElementById("ordAddress").value=acc.address;}
+      else txt.textContent="Khách vãng lai (đặt nhanh không cần TK)";
+    }
+    function toggleAccountBox(){var b=document.getElementById("accBox");var open=b.style.display==="none";b.style.display=open?"block":"none";if(open)switchAccMode(getCustomerAcc()?"login":"register");}
+    function switchAccMode(m){accMode=m==="register"?"register":"login";document.getElementById("tabAccLogin").classList.toggle("on",accMode==="login");document.getElementById("tabAccRegister").classList.toggle("on",accMode==="register");document.getElementById("accPass2Wrap").style.display=accMode==="register"?"block":"none";document.getElementById("accSubmitBtn").textContent=accMode==="register"?"Tạo tài khoản":"Đăng nhập";}
+    function submitCustomerAcc(){
+      var u=(document.getElementById("accUser").value||"").trim(),p=(document.getElementById("accPass").value||"").trim(),msg=document.getElementById("accMsg");
+      if(!u||p.length<4){msg.className="mem-msg mem-err";msg.textContent="Nhập tài khoản và mật khẩu (>=4 ký tự).";return;}
+      var users=getCustomerUsers(),k=u.toLowerCase();
+      if(accMode==="register"&&users[k]){msg.className="mem-msg mem-err";msg.textContent="Tài khoản đã tồn tại.";return;}
+      if(users[k]&&users[k].pass!==p){msg.className="mem-msg mem-err";msg.textContent="Sai mật khẩu.";return;}
+      users[k]=users[k]||{user:u,pass:p,name:document.getElementById("ordName").value.trim(),phone:document.getElementById("ordPhone").value.trim(),address:document.getElementById("ordAddress").value.trim()};
+      saveCustomerUsers(users);localStorage.setItem("sv_customer_acc",JSON.stringify(users[k]));
+      msg.className="mem-msg mem-ok";msg.textContent="✅ Thành công!";refreshCustomerUI();renderOrderSummary();
+      setTimeout(()=>{document.getElementById("accBox").style.display="none";},400);
+    }
+    function logoutCustomer(){localStorage.removeItem("sv_customer_acc");document.getElementById("accBox").style.display="none";refreshCustomerUI();renderOrderSummary();}
+
+    function getRenderedMemberCodes(){try{JSON.parse(localStorage.getItem("sv_rendered_member_codes")||"[]").forEach(c=>renderedMemberCodes.add(String(c||"").toUpperCase()));}catch(e){}return renderedMemberCodes;}
+    function getEffectiveOrderPrice(p){if(!p)return 0;var base=Number(p.price)||0,mem=Number(p.memberPrice)||0;return(appliedMemberCode&&mem>0&&mem<base)?mem:base;}
+    function onMemberCodeInput(){
+      var inp=document.getElementById("memberCodeInput"),badge=document.getElementById("memberCodeBadge"),msg=document.getElementById("memberCodeMsg");
+      var code=inp.value.trim().toUpperCase(),rendered=getRenderedMemberCodes();
+      if(!code){appliedMemberCode="";badge.textContent="Chưa render mã";msg.className="mem-msg";msg.textContent="Nhập hoặc render mã Member để kích hoạt giá giảm.";renderOrderSummary();return;}
+      if(rendered.has(code)){badge.textContent="Đã render";msg.className="mem-msg mem-ok";msg.textContent="Mã "+code+" hợp lệ — bấm Áp dụng.";}
+      else{if(appliedMemberCode!==code)appliedMemberCode="";badge.textContent="Chưa render mã";msg.className="mem-msg mem-err";msg.textContent="Mã "+code+" chưa được render.";renderOrderSummary();}
+    }
+    function applyMemberCode(){
+      var code=document.getElementById("memberCodeInput").value.trim().toUpperCase(),msg=document.getElementById("memberCodeMsg"),p=currentOrderItem||{};
+      if(!code||!getRenderedMemberCodes().has(code)){appliedMemberCode="";msg.className="mem-msg mem-err";msg.textContent="Chỉ áp dụng khi mã đã được render!";renderOrderSummary();return;}
+      if(!(Number(p.memberPrice)>0&&Number(p.memberPrice)<Number(p.price))){appliedMemberCode="";msg.className="mem-msg mem-err";msg.textContent="Sản phẩm này không có giá Member giảm thêm.";renderOrderSummary();return;}
+      appliedMemberCode=code;document.getElementById("memberCodeBadge").textContent="Đã áp dụng";msg.className="mem-msg mem-ok";msg.textContent="✅ Đã áp dụng "+code+" ("+fmt(p.memberPrice)+").";renderOrderSummary();
+    }
+    function renderOrderSummary(){
+      var el=document.getElementById("ordSummary");if(!el||!currentOrderItem)return;
+      var p=currentOrderItem,eff=getEffectiveOrderPrice(p);
+      var line="<b>Sản phẩm:</b> "+p.name+"<br><b>Giá bán:</b> "+fmt(p.price);
+      if(appliedMemberCode&&eff<Number(p.price))line+=" → <b style='color:#15803d'>Member ("+appliedMemberCode+"): "+fmt(eff)+"</b>";
+      line+="<br><b>Cọc giữ đơn:</b> 200.000đ (QR 3 phút)";el.innerHTML=line;
+    }
+    function openOrderModalFromCurrent(){
+      if(!currentOrderItem)return;appliedMemberCode="";document.getElementById("memberCodeInput").value="";onMemberCodeInput();
+      renderOrderSummary();document.getElementById("ordFeedback").style.display="none";refreshCustomerUI();
+      document.getElementById("modal").classList.remove("open");document.getElementById("orderModal").classList.add("open");
+    }
+
+    function buildDepositQrUrl(code,amount){return"https://img.vietqr.io/image/"+VIETQR_CFG.bankId+"-"+VIETQR_CFG.accountNo+"-compact2.png?amount="+(Number(amount)||DEPOSIT_AMOUNT)+"&addInfo="+encodeURIComponent("SV "+code)+"&accountName="+encodeURIComponent(VIETQR_CFG.accountName);}
+    function closeDepositModal(){clearInterval(depositPollTimer);clearInterval(depositCountTimer);document.getElementById("depositModal").classList.remove("open");}
+    function copyDepositMemo(){if(!currentDepositOrder)return;var m="SV "+currentDepositOrder.code;if(navigator.clipboard)navigator.clipboard.writeText(m);alert("Đã copy nội dung: "+m);}
+    async function promoteDepositedOrderToAdmin(order,paidStatus){
+      if(!order||!order.code)return;
+      var st=paidStatus||"deposited";order.depositPaid=true;order.status=st;mergeOrderToLocal(order);
+      if(ORDER_API_URL){try{await fetch(ORDER_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},order,{action:"createOrder",status:st,depositPaid:true}))});}catch(e){}}
+    }
+    async function checkDepositNow(){
+      var order=currentDepositOrder;if(!order||!ORDER_API_URL)return;
+      var statusEl=document.getElementById("depStatus");statusEl.innerHTML="🔄 Đang kiểm tra giao dịch...";
+      try{
+        var p4=String(order.phone||"").slice(-4);
+        var r=await fetch(ORDER_API_URL+(ORDER_API_URL.includes("?")?"&":"?")+"action=trackOrder&code="+encodeURIComponent(order.code)+"&phone4="+encodeURIComponent(p4)+"&t="+Date.now());
+        var d=await r.json();
+        if(d&&(d.status==="deposited"||d.status==="paid"||d.status==="delivered")){
+          clearInterval(depositPollTimer);clearInterval(depositCountTimer);await promoteDepositedOrderToAdmin(order,d.status);
+          var badge=ORDER_STATUS_MAP[d.status]||ORDER_STATUS_MAP.deposited;
+          statusEl.innerHTML="✅ Đã nhận cọc 200.000đ! <span class='ord-badge "+badge.cls+"'>"+badge.text+"</span>";
+        }else statusEl.innerHTML="⏳ Chưa thấy khớp. Chuyển đúng <b>200.000đ</b> nội dung <b>SV "+order.code+"</b>.";
+      }catch(e){statusEl.innerHTML="⚠️ Chưa kiểm tra được lúc này.";}
+    }
+    async function confirmDepositManual(){
+      if(!currentDepositOrder)return;
+      await promoteDepositedOrderToAdmin(currentDepositOrder,"deposited");
+      closeDepositModal();openOrderDetailFromCode(currentDepositOrder.code);
+    }
+    function startDepositFlow(order){
+      currentDepositOrder=order;clearInterval(depositPollTimer);clearInterval(depositCountTimer);var left=180;
+      document.getElementById("depCode").textContent=order.code;document.getElementById("depMemo").textContent="SV "+order.code;
+      document.getElementById("depQr").src=buildDepositQrUrl(order.code,DEPOSIT_AMOUNT);
+      document.getElementById("depStatus").innerHTML="⏳ Đang chờ chuyển khoản cọc <b>200.000đ</b>...";
+      document.getElementById("depositModal").classList.add("open");
+      var tick=()=>{var m=String(Math.floor(left/60)).padStart(2,"0"),s=String(left%60).padStart(2,"0");document.getElementById("depTimer").textContent=m+":"+s;if(left<=0){clearInterval(depositCountTimer);clearInterval(depositPollTimer);}left--;};
+      tick();depositCountTimer=setInterval(tick,1000);depositPollTimer=setInterval(checkDepositNow,4000);
+    }
+
+    async function submitOrder(){
+      var name=(document.getElementById("ordName").value||"").trim(),phone=(document.getElementById("ordPhone").value||"").trim(),address=(document.getElementById("ordAddress").value||"").trim(),note=(document.getElementById("ordNote").value||"").trim();
+      if(!name||!phone||!address){alert("Vui lòng nhập đủ Họ tên, SĐT và Địa chỉ nhận hàng.");return;}
+      var p=currentOrderItem||{},now=new Date();
+      var code="SV-"+now.getFullYear().toString().slice(-2)+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+String(now.getSeconds()).padStart(2,"0");
+      var payload={action:"createOrder",code:code,name:name,phone:phone,address:address,items:"1x "+(p.name||"Sản phẩm Smallverse"),total:getEffectiveOrderPrice(p),memberCode:appliedMemberCode||"",depositRequired:DEPOSIT_AMOUNT,note:note,status:"awaiting_deposit",time:now.toLocaleDateString("vi-VN")+" "+now.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})};
+      var fb=document.getElementById("ordFeedback");fb.style.display="block";fb.innerHTML="⏳ Đang tạo đơn...";
+      if(ORDER_API_URL){try{var res=await fetch(ORDER_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});var data=await res.json();if(data&&data.code)payload.code=data.code;}catch(e){}}
+      saveLocalOrder(payload);document.getElementById("orderModal").classList.remove("open");startDepositFlow(payload);
+    }
+
+    function openTrackModal(tab){document.getElementById("trackResult").style.display="none";switchTrackTab(tab||"code");document.getElementById("trackModal").classList.add("open");}
+    function openMyOrdersMenu(){openTrackModal("mine");}
+    function switchTrackTab(mode){
+      document.getElementById("tabTrackCode").classList.toggle("on",mode==="code");document.getElementById("tabTrackMine").classList.toggle("on",mode==="mine");
+      document.getElementById("trackCodePane").style.display=mode==="code"?"block":"none";
+      var minePane=document.getElementById("trackMinePane");minePane.style.display=mode==="mine"?"block":"none";
+      if(mode==="mine"){
+        var list=getLocalOrders();
+        minePane.innerHTML=list.length?list.map(o=>{var st=ORDER_STATUS_MAP[o.status]||ORDER_STATUS_MAP.pending;var sc=String(o.code||"").replace(/'/g,"");return`<div class="mine-card" onclick="openOrderDetailFromCode('${sc}')"><div class="mine-card-top"><b>${o.code||""}</b><span class="ord-badge ${st.cls}">${st.text}</span></div><div class="mine-card-sub">${o.items||""}</div><div class="mine-card-foot"><span>${fmt(o.total||0)}</span><span>Xem chi tiết ›</span></div></div>`;}).join(""):`<p style="color:#78716c;font-size:13px">Chưa có đơn nào trên máy.</p>`;
       }
     }
-
-    function saveLocalOrder(orderObj) {
-      if (!orderObj || !orderObj.code) return;
-      try {
-        var list = getLocalOrders().filter(function (o) { return o.code !== orderObj.code; });
-        list.unshift(orderObj);
-        localStorage.setItem("sv_my_orders", JSON.stringify(list));
-      } catch (err) {
-        console.error("Save order error:", err);
-      }
+    async function fetchOrderFromServer(code,phone4){
+      if(!ORDER_API_URL)return null;
+      try{var r=await fetch(ORDER_API_URL+(ORDER_API_URL.includes("?")?"&":"?")+"action=trackOrder&code="+encodeURIComponent(code)+(phone4?"&phone4="+encodeURIComponent(phone4):"")+"&t="+Date.now());var d=await r.json();if(d&&d.code)return d;}catch(e){}
+      return null;
+    }
+    function renderOrderDetailModal(order){
+      currentDetailOrder=order;var stKey=order.status||"pending",st=ORDER_STATUS_MAP[stKey]||ORDER_STATUS_MAP.pending;
+      document.getElementById("odHead").innerHTML=`<b style="font-size:15px;color:#2c221e">${order.code||""}</b><span class="ord-badge ${st.cls}">${st.text}</span>`;
+      var rankMap={awaiting_deposit:0,pending:0,deposited:1,paid:1,packed:2,shipped:3,delivered:4,cancelled:-1},curRank=rankMap[stKey]!==undefined?rankMap[stKey]:0;
+      document.getElementById("odSteps").innerHTML=stKey==="cancelled"?`<div class="od-step active">✕ Đơn hàng đã bị hủy</div>`:ORDER_FLOW.map((s,i)=>`<div class="od-step ${i<curRank?"done":(i===curRank?"active":"")}"><span>${i<curRank?"✓":(i===curRank?"●":"○")}</span><span>${s.label}</span></div>`).join("");
+      var totalNum=Number(order.total)||0,depNum=Number(order.depositRequired)||DEPOSIT_AMOUNT;
+      document.getElementById("odRows").innerHTML=[["Trạng thái",st.text],["Sản phẩm",order.items||"—"],["Tổng giá trị",fmt(totalNum)],["Cọc giữ đơn",fmt(depNum)+(curRank>=1?" (Đã nhận)":" (Chờ CK)")],["Người nhận",order.name||"—"],["Số điện thoại",order.phone||"—"],["Địa chỉ",order.address||"—"],["Thời gian",order.time||"—"]].map(r=>`<div class="od-row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join("");
+      var act=`<button type="button" class="od-btn-ref" onclick="refreshCurrentOrderDetail()">🔄 Cập nhật</button>`;
+      if(stKey==="pending"||stKey==="awaiting_deposit")act+=`<button type="button" class="od-btn-qr" onclick="openDepositFromDetail()">💳 Mở QR cọc 200k</button>`;
+      if(stKey!=="cancelled"&&stKey!=="delivered")act+=`<button type="button" class="od-btn-cancel" onclick="cancelOrderDetail()">✕ Hủy đơn</button>`;
+      act+=`<button type="button" class="od-btn-copy" onclick="copyOrderCodeDetail()">📋 Copy mã</button>`;
+      document.getElementById("odActions").innerHTML=act;
+      document.getElementById("trackModal").classList.remove("open");document.getElementById("orderDetailModal").classList.add("open");
+    }
+    function cancelOrderDetail(){if(!currentDetailOrder)return;document.getElementById("odConfirmTxt").textContent="Xác nhận hủy đơn "+currentDetailOrder.code+"?";document.getElementById("odConfirmBox").classList.add("open");}
+    function closeCancelConfirm(){document.getElementById("odConfirmBox").classList.remove("open");}
+    async function confirmCancelOrderDetail(){
+      if(!currentDetailOrder)return;var code=currentDetailOrder.code;closeCancelConfirm();
+      var updated=Object.assign({},currentDetailOrder,{status:"cancelled"});
+      if(ORDER_API_URL){try{await fetch(ORDER_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"cancelOrder",code:code,status:"cancelled"})});}catch(e){}}
+      updateLocalOrderStatus(code,"cancelled");renderOrderDetailModal(updated);
+    }
+    function copyOrderCodeDetail(){if(currentDetailOrder&&navigator.clipboard)navigator.clipboard.writeText(currentDetailOrder.code);}
+    function openDepositFromDetail(){if(!currentDetailOrder)return;document.getElementById("orderDetailModal").classList.remove("open");startDepositFlow(currentDetailOrder);}
+    async function openOrderDetailFromCode(code){
+      var local=getLocalOrders().find(o=>String(o.code||"").toUpperCase()===String(code||"").toUpperCase())||{code:code,status:"pending"};
+      renderOrderDetailModal(local);
+      var remote=await fetchOrderFromServer(code,String(local.phone||"").replace(/\D/g,"").slice(-4));
+      if(remote&&remote.code){var m=Object.assign({},local,remote);mergeOrderToLocal(m);renderOrderDetailModal(m);}
+    }
+    async function refreshCurrentOrderDetail(){if(currentDetailOrder)await openOrderDetailFromCode(currentDetailOrder.code);}
+    async function doTrackOrder(){
+      var code=(document.getElementById("trCode").value||"").trim().toUpperCase(),p4=(document.getElementById("trPhone4").value||"").trim(),resEl=document.getElementById("trackResult");
+      resEl.style.display="block";if(!code||p4.length<4){resEl.innerHTML="Nhập đầy đủ Mã đơn và 4 số cuối SĐT.";return;}
+      resEl.innerHTML="⏳ Đang tra cứu...";
+      var found=await fetchOrderFromServer(code,p4)||getLocalOrders().find(o=>String(o.code||"").toUpperCase()===code&&String(o.phone||"").replace(/\D/g,"").slice(-4)===p4);
+      if(!found){resEl.innerHTML="Không tìm thấy đơn hàng.";return;}
+      mergeOrderToLocal(found);renderOrderDetailModal(found);
     }
 
-    function submitOrder() {
-      var nameInp = document.getElementById("ordName");
-      var phoneInp = document.getElementById("ordPhone");
-      var addrInp = document.getElementById("ordAddress");
-      var noteInp = document.getElementById("ordNote");
-      var fb = document.getElementById("ordFeedback");
-
-      var name = nameInp ? nameInp.value.trim() : "";
-      var phone = phoneInp ? phoneInp.value.trim() : "";
-      var address = addrInp ? addrInp.value.trim() : "";
-      var note = noteInp ? noteInp.value.trim() : "";
-
-      if (!name || !phone || !address) {
-        if (fb) {
-          fb.style.display = "block";
-          fb.innerHTML = "<span style='color:#b91c1c;font-weight:700'>Vui lòng nhập đầy đủ Họ tên, SĐT và Địa chỉ nhận hàng.</span>";
-        }
-        return;
-      }
-
-      var p = currentOrderItem || {};
-      var now = new Date();
-      var code = "SV-" + now.getFullYear().toString().slice(-2) +
-        String(now.getMonth() + 1).padStart(2, "0") +
-        String(now.getDate()).padStart(2, "0") + "-" +
-        String(now.getHours()).padStart(2, "0") +
-        String(now.getMinutes()).padStart(2, "0") +
-        String(now.getSeconds()).padStart(2, "0");
-
-      var acc = getCustomerAcc();
-      var useWallet = (selectedDepositMethod === "wallet") && acc && acc.user && (getCurrentWalletBalance() >= DEPOSIT_AMOUNT);
-
-      var payload = {
-        code: code,
-        username: acc && acc.user ? acc.user : "",
-        name: name,
-        phone: phone,
-        address: address,
-        items: "1x " + (p.name || "Sản phẩm Smallverse"),
-        total: getEffectiveOrderPrice(p),
-        memberCode: appliedMemberCode || "",
-        depositRequired: DEPOSIT_AMOUNT,
-        paidWithWallet: useWallet,
-        note: note,
-        status: useWallet ? "deposited" : "awaiting_deposit",
-        time: now.toLocaleDateString("vi-VN") + " " + now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })
-      };
-
-      if (useWallet) {
-        var txRes = adjustCurrentUserBalance(-DEPOSIT_AMOUNT, "deposit", "Cọc đơn " + code, code);
-        if (!txRes.ok) {
-          if (fb) {
-            fb.style.display = "block";
-            fb.innerHTML = "<span style='color:#b91c1c;font-weight:700'>" + txRes.msg + "</span>";
-          }
-          return;
-        }
-        saveLocalOrder(payload);
-        var oModal = document.getElementById("orderModal");
-        if (oModal) oModal.classList.remove("open");
-        showToast("Đã trừ ví 200.000đ & xác nhận cọc đơn " + code + "!");
-        renderOrderDetailModal(payload);
-        return;
-      }
-
-      saveLocalOrder(payload);
-      var oModal2 = document.getElementById("orderModal");
-      if (oModal2) oModal2.classList.remove("open");
-      startDepositFlow(payload);
-    }
-
-    function closeDepositModal() {
-      clearInterval(depositCountTimer);
-      var dModal = document.getElementById("depositModal");
-      if (dModal) dModal.classList.remove("open");
-    }
-
-    function copyDepositMemo() {
-      if (!currentDepositOrder) return;
-      var memo = "SV " + currentDepositOrder.code;
-      var ta = document.createElement("textarea");
-      ta.value = memo;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (err) {}
-      document.body.removeChild(ta);
-      showToast("Đã copy nội dung: " + memo);
-    }
-
-    function checkDepositNow() {
-      if (!currentDepositOrder) return;
-      var stEl = document.getElementById("depStatus");
-      if (stEl) {
-        stEl.innerHTML = "⏳ Chưa thấy giao dịch tự động. Nếu đã chuyển khoản, bấm nút <b>Tôi đã chuyển cọc</b> bên dưới.";
-      }
-    }
-
-    function confirmDepositManual() {
-      if (!currentDepositOrder) return;
-      currentDepositOrder.status = "deposited";
-      saveLocalOrder(currentDepositOrder);
-      closeDepositModal();
-      showToast("Đã ghi nhận cọc cho đơn " + currentDepositOrder.code);
-      renderOrderDetailModal(currentDepositOrder);
-    }
-
-    function startDepositFlow(order) {
-      currentDepositOrder = order;
-      clearInterval(depositCountTimer);
-      var left = 180;
-      var memo = "SV " + order.code;
-
-      var depCodeEl = document.getElementById("depCode");
-      var depMemoEl = document.getElementById("depMemo");
-      var depQrEl = document.getElementById("depQr");
-      var depStEl = document.getElementById("depStatus");
-      var dModal = document.getElementById("depositModal");
-
-      if (depCodeEl) depCodeEl.textContent = order.code;
-      if (depMemoEl) depMemoEl.textContent = memo;
-      if (depQrEl) {
-        depQrEl.src = "https://img.vietqr.io/image/" + VIETQR_CFG.bankId + "-" + VIETQR_CFG.accountNo +
-          "-compact2.png?amount=" + DEPOSIT_AMOUNT + "&addInfo=" + encodeURIComponent(memo) +
-          "&accountName=" + encodeURIComponent(VIETQR_CFG.accountName);
-      }
-      if (depStEl) depStEl.innerHTML = "⏳ Đang chờ chuyển khoản cọc <b>200.000đ</b>...";
-      if (dModal) dModal.classList.add("open");
-
-      var tick = function () {
-        var timerEl = document.getElementById("depTimer");
-        var m = String(Math.floor(left / 60)).padStart(2, "0");
-        var s = String(left % 60).padStart(2, "0");
-        if (timerEl) timerEl.textContent = m + ":" + s;
-        if (left <= 0) clearInterval(depositCountTimer);
-        left--;
-      };
-      tick();
-      depositCountTimer = setInterval(tick, 1000);
-    }
-
-    function renderOrderDetailModal(order) {
-      currentDetailOrder = order;
-      closeCancelConfirm();
-
-      var stKey = order.status || "pending";
-      var st = ORDER_STATUS_MAP[stKey] || ORDER_STATUS_MAP.pending;
-
-      var headEl = document.getElementById("odHead");
-      if (headEl) {
-        headEl.innerHTML = "<b style='font-size:15px;color:#2c221e'>" + (order.code || "") + "</b>" +
-          "<span class='ord-badge " + st.cls + "'>" + st.text + "</span>";
-      }
-
-      var rankMap = { awaiting_deposit: 0, pending: 0, deposited: 1, paid: 1, packed: 2, shipped: 3, delivered: 4, cancelled: -1 };
-      var curRank = rankMap[stKey] !== undefined ? rankMap[stKey] : 0;
-      var stepsEl = document.getElementById("odSteps");
-      if (stepsEl) {
-        if (stKey === "cancelled") {
-          stepsEl.innerHTML = "<div class='od-step active'>✕ Đơn hàng đã bị hủy" + (order.paidWithWallet ? " (Đã hoàn 200.000đ về ví)" : "") + "</div>";
-        } else {
-          stepsEl.innerHTML = ORDER_FLOW.map(function (s, i) {
-            var cls = i < curRank ? "done" : (i === curRank ? "active" : "");
-            var icon = i < curRank ? "✓" : (i === curRank ? "●" : "○");
-            return "<div class='od-step " + cls + "'><span>" + icon + "</span><span>" + s.label + "</span></div>";
-          }).join("");
-        }
-      }
-
-      var totalNum = Number(order.total) || 0;
-      var depNum = Number(order.depositRequired) || DEPOSIT_AMOUNT;
-      var remNum = Math.max(0, totalNum - (curRank >= 1 ? depNum : 0));
-      var rows = [
-        ["Trạng thái", st.text],
-        ["Sản phẩm", order.items || "—"],
-        ["Tổng giá trị", fmt(totalNum)],
-        ["Cọc giữ hàng", fmt(depNum) + (curRank >= 1 ? (" (Đã nhận" + (order.paidWithWallet ? " qua ví" : "") + ")") : " (Chờ CK)")],
-        ["Còn lại dự kiến", fmt(remNum)],
-        ["Người nhận", order.name || "—"],
-        ["Số điện thoại", order.phone || "—"],
-        ["Địa chỉ", order.address || "—"],
-        ["Thời gian đặt", order.time || "—"],
-        ["Ghi chú", order.note || "Không có"]
-      ];
-
-      var rowsEl = document.getElementById("odRows");
-      if (rowsEl) {
-        rowsEl.innerHTML = rows.map(function (r) {
-          return "<div class='od-row'><span>" + r[0] + "</span><b>" + r[1] + "</b></div>";
-        }).join("");
-      }
-
-      var actHtml = "";
-      if (stKey === "pending" || stKey === "awaiting_deposit") {
-        actHtml += "<button type='button' class='od-btn-qr' onclick='openDepositFromDetail()'>💳 Mở QR cọc 200k</button>";
-      }
-      if (stKey === "awaiting_deposit" || stKey === "pending" || stKey === "deposited" || stKey === "paid") {
-        actHtml += "<button type='button' class='od-btn-cancel' onclick='cancelOrderDetail()'>✕ Hủy đơn hàng</button>";
-      }
-      actHtml += "<button type='button' class='od-btn-copy' onclick='copyOrderCodeDetail()'>📋 Copy mã đơn</button>";
-
-      var actEl = document.getElementById("odActions");
-      if (actEl) actEl.innerHTML = actHtml;
-
-      var trModal = document.getElementById("trackModal");
-      var odModal = document.getElementById("orderDetailModal");
-      if (trModal) trModal.classList.remove("open");
-      if (odModal) odModal.classList.add("open");
-    }
-
-    function openDepositFromDetail() {
-      if (!currentDetailOrder) return;
-      var odModal = document.getElementById("orderDetailModal");
-      if (odModal) odModal.classList.remove("open");
-      startDepositFlow(currentDetailOrder);
-    }
-
-    function copyOrderCodeDetail() {
-      if (!currentDetailOrder || !currentDetailOrder.code) return;
-      var ta = document.createElement("textarea");
-      ta.value = currentDetailOrder.code;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (err) {}
-      document.body.removeChild(ta);
-      showToast("Đã copy mã đơn: " + currentDetailOrder.code);
-    }
-
-    function cancelOrderDetail() {
-      if (!currentDetailOrder || !currentDetailOrder.code) return;
-      var warn = currentDetailOrder.paidWithWallet ? " Đơn đã cọc bằng ví sẽ được hoàn lại 200.000đ vào ví." : "";
-      var txtEl = document.getElementById("odConfirmTxt");
-      var boxEl = document.getElementById("odConfirmBox");
-      if (txtEl) txtEl.textContent = "Xác nhận hủy đơn " + currentDetailOrder.code + "?" + warn;
-      if (boxEl) boxEl.classList.add("open");
-    }
-
-    function closeCancelConfirm() {
-      var boxEl = document.getElementById("odConfirmBox");
-      if (boxEl) boxEl.classList.remove("open");
-    }
-
-    function confirmCancelOrderDetail() {
-      if (!currentDetailOrder || !currentDetailOrder.code) return;
-      closeCancelConfirm();
-
-      var wasDepositedWithWallet = !!currentDetailOrder.paidWithWallet &&
-        (currentDetailOrder.status === "deposited" || currentDetailOrder.status === "paid");
-
-      var updated = Object.assign({}, currentDetailOrder, { status: "cancelled" });
-      if (wasDepositedWithWallet) {
-        var depAmt = Number(currentDetailOrder.depositRequired) || DEPOSIT_AMOUNT;
-        var acc = getCustomerAcc();
-        if (acc && acc.user) {
-          adjustCurrentUserBalance(depAmt, "refund", "Hoàn cọc hủy đơn " + updated.code, updated.code);
-          showToast("Đã hủy đơn & hoàn +" + fmt(depAmt) + " về ví!");
-        }
-      } else {
-        showToast("Đã hủy đơn " + updated.code);
-      }
-
-      saveLocalOrder(updated);
-      renderOrderDetailModal(updated);
-    }
-
-    function openTrackModal(tab) {
-      var resEl = document.getElementById("trackResult");
-      var trModal = document.getElementById("trackModal");
-      if (resEl) resEl.style.display = "none";
-      switchTrackTab(tab || "code");
-      if (trModal) trModal.classList.add("open");
-    }
-
-    function openMyOrdersMenu() {
-      openTrackModal("mine");
-    }
-
-    function switchTrackTab(mode) {
-      var tCode = document.getElementById("tabTrackCode");
-      var tMine = document.getElementById("tabTrackMine");
-      var codePane = document.getElementById("trackCodePane");
-      var minePane = document.getElementById("trackMinePane");
-      var resEl = document.getElementById("trackResult");
-
-      if (tCode) tCode.classList.toggle("on", mode === "code");
-      if (tMine) tMine.classList.toggle("on", mode === "mine");
-      if (codePane) codePane.style.display = (mode === "code") ? "block" : "none";
-      if (minePane) minePane.style.display = (mode === "mine") ? "block" : "none";
-      if (resEl) resEl.style.display = "none";
-
-      if (mode === "mine" && minePane) {
-        var list = getLocalOrders();
-        minePane.innerHTML = list.length ? list.map(function (o) {
-          var st = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.pending;
-          var safeCode = escapeHtmlAttr(o.code || "");
-          return "<div class='mine-card' onclick=\"openOrderDetailFromCode('" + safeCode + "')\">" +
-            "<div class='mine-card-top'><b>" + (o.code || "") + "</b><span class='ord-badge " + st.cls + "'>" + st.text + "</span></div>" +
-            "<div class='mine-card-sub'>" + (o.items || "") + "</div>" +
-            "<div class='mine-card-foot'><span>" + fmt(o.total || 0) + "</span><span>Xem chi tiết ›</span></div>" +
-          "</div>";
-        }).join("") : "<p style='color:#78716c;font-size:13px;margin-top:8px'>Chưa có đơn hàng nào trên máy.</p>";
-      }
-    }
-
-    function openOrderDetailFromCode(code) {
-      var found = getLocalOrders().find(function (o) {
-        return String(o.code || "").toUpperCase() === String(code || "").toUpperCase();
-      });
-      if (found) renderOrderDetailModal(found);
-    }
-
-    function doTrackOrder() {
-      var codeInp = document.getElementById("trCode");
-      var p4Inp = document.getElementById("trPhone4");
-      var resEl = document.getElementById("trackResult");
-      var code = codeInp ? codeInp.value.trim().toUpperCase() : "";
-      var p4 = p4Inp ? p4Inp.value.trim() : "";
-
-      if (!resEl) return;
-      resEl.style.display = "block";
-
-      if (!code || p4.length < 4) {
-        resEl.innerHTML = "Vui lòng nhập đầy đủ Mã đơn và 4 số cuối SĐT.";
-        return;
-      }
-
-      var found = getLocalOrders().find(function (o) {
-        return String(o.code || "").toUpperCase() === code &&
-          String(o.phone || "").replace(/\D/g, "").slice(-4) === p4;
-      });
-
-      if (!found) {
-        resEl.innerHTML = "Không tìm thấy đơn hàng khớp mã đơn và 4 số cuối SĐT trên trình duyệt này.";
-        return;
-      }
-      renderOrderDetailModal(found);
-    }
-
-    /* =========================================================================
-       5. KHỞI TẠO AN TOÀN KHI TẢI TRANG
-       ========================================================================= */
-    window.addEventListener("DOMContentLoaded", function () {
-      try {
-        initSnowEffect();
-        start(ITEMS);
-        renderBXH(BXH_DATA);
-        updateHeaderBalanceUI();
-        refreshCustomerUI();
-        refreshTopupQr();
-      } catch (err) {
-        console.error("Startup error:", err);
-      }
-    });
+    syncAccountBadges();
+    start(ITEMS);renderBXH(BXH_DATA);
+    if(SHEET_CSV_URL){fetch(SHEET_CSV_URL+(SHEET_CSV_URL.includes("?")?"&":"?")+"t="+Date.now()).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;var p=csv(t);if(p&&p.length)start(p);}).catch(()=>{});}
+    if(BXH_CSV_URL){fetch(BXH_CSV_URL+(BXH_CSV_URL.includes("?")?"&":"?")+"t="+Date.now()).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;var rows=parseCSVRows(t);if(rows.length>1){var list=rows.slice(1).map((c,i)=>{var name=(c[0]||"").trim();if(!name)return null;return{name:name,total:Number(String(c[1]||"0").replace(/[^\d]/g,""))||0,orders:Number(String(c[2]||"0").replace(/[^\d]/g,""))||0,tier:(c[3]||("Top "+(i+1))).trim()};}).filter(Boolean);if(list.length){BXH_DATA=list;renderBXH(BXH_DATA);}}}).catch(()=>{});}
   </script>
 </body>
 </html>
