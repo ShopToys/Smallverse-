@@ -56,7 +56,7 @@
         <div class="brand-title">📦 TRA CỨU & ĐƠN HÀNG CỦA BẠN</div>
         <div class="brand-sub">Smallverse — Theo dõi trạng thái & quản lý đơn hàng</div>
       </div>
-      <a class="back-link" href="./index.html">← Quay lại cửa hàng</a>
+      <a class="back-link" href="./">← Quay lại cửa hàng</a>
     </div>
   </header>
 
@@ -157,7 +157,7 @@
       if(acc && acc.user){
         el.innerHTML = "<span>👤 Tài khoản: <b>" + acc.user + "</b></span><button type='button' class='btn-sec' onclick='logoutAcc()'>Đăng xuất</button>";
       } else {
-        el.innerHTML = "<span>Đang hiển thị đơn hàng lưu trên trình duyệt này</span><a href='./index.html' style='color:#92400e;font-weight:800'>Đặt thêm đơn →</a>";
+        el.innerHTML = "<span>Đang hiển thị đơn hàng lưu trên trình duyệt này</span><a href='./' style='color:#92400e;font-weight:800'>Đặt thêm đơn →</a>";
       }
     }
 
@@ -343,8 +343,9 @@
     }
 
     renderAccStrip();
-    renderMineList();
     var params = new URLSearchParams(location.search);
+    var startTab = params.get("tab") === "code" ? "code" : "mine";
+    switchTab(startTab);
     if(params.get("code")){
       document.getElementById("trCode").value = params.get("code");
       openOrderDetail(params.get("code"));
