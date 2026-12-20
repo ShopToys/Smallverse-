@@ -447,6 +447,7 @@
         <button type="button" class="dep-copy" onclick="copyDepositMemo()">📋 Copy nội dung</button>
         <button type="button" class="dep-check" onclick="checkDepositNow()">🔄 Kiểm tra ngay</button>
       </div>
+      <button type="button" class="ord-submit" style="margin-top:8px" onclick="confirmDepositManual()">✓ Tôi đã chuyển cọc — Gửi đơn lên Admin</button>
     </div>
   </div>
 
@@ -560,7 +561,8 @@
     var ORDER_API_URL = localStorage.getItem("sv_order_api") || "https://script.google.com/macros/s/AKfycbzpXSi-wsGZRkEB8T0dfJSN9HrMCLM_dXX-BozjPpHUFx5nF6YILHXdX8vbgKvpOlQ/exec";
     var currentOrderItem = null;
     var ORDER_STATUS_MAP = {
-      pending: { text: "Mới đặt (chờ cọc 200k)", cls: "" },
+      awaiting_deposit: { text: "Chờ quét QR cọc 200k", cls: "" },
+      pending: { text: "Mới đặt (đã cọc 200k)", cls: "deposited" },
       deposited: { text: "Đã cọc 200k", cls: "deposited" },
       paid: { text: "Đã thanh toán cọc", cls: "deposited" },
       packed: { text: "Đã gói hàng", cls: "packed" },
@@ -572,6 +574,44 @@
     var VIETQR_CFG = { bankId: "TPB", accountNo: "88101032009", accountName: "TRAN HUYNH PHUOC THINH" };
     var DEPOSIT_AMOUNT = 200000;
     var depositPollTimer = null, depositCountTimer = null, currentDepositOrder = null;
+
+
+    function getPendingDepositOrders() {
+      try { return JSON.parse(localStorage.getItem("sv_pending_deposit_orders") || "[]"); } catch(e){ return []; }
+    }
+    function savePendingDepositOrder(orderObj) {
+      var list = getPendingDepositOrders().filter(function(o){ return o.code !== orderObj.code; });
+      list.unshift(orderObj);
+      localStorage.setItem("sv_pending_deposit_orders", JSON.stringify(list));
+    }
+    function removePendingDepositOrder(code) {
+      var list = getPendingDepositOrders().filter(function(o){ return o.code !== code; });
+      localStorage.setItem("sv_pending_deposit_orders", JSON.stringify(list));
+    }
+    async function promoteDepositedOrderToAdmin(order, paidStatus) {
+      if (!order || !order.code) return;
+      var finalStatus = paidStatus || "deposited";
+      order.depositPaid = true;
+      order.status = finalStatus;
+      order.depositedAt = Date.now();
+      removePendingDepositOrder(order.code);
+      mergeOrderToLocal(order);
+      try {
+        var adminList = JSON.parse(localStorage.getItem("sv_admin_orders") || "[]");
+        adminList = adminList.filter(function(o){ return o.code !== order.code; });
+        adminList.unshift(order);
+        localStorage.setItem("sv_admin_orders", JSON.stringify(adminList));
+      } catch(e){}
+      if (ORDER_API_URL) {
+        try {
+          await fetch(ORDER_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(Object.assign({}, order, { action: "createOrder", status: finalStatus, depositPaid: true }))
+          });
+        } catch(e){}
+      }
+    }
 
     function buildDepositQrUrl(code, amount) {
       var memo = encodeURIComponent("SV " + code);
@@ -615,10 +655,9 @@
         if (d && (d.status === "deposited" || d.status === "paid" || d.status === "delivered")) {
           clearInterval(depositPollTimer);
           clearInterval(depositCountTimer);
-          order.status = d.status;
-          updateLocalOrderStatus(order.code, d.status);
-          var st = ORDER_STATUS_MAP[d.status] || ORDER_STATUS_MAP.delivered;
-          statusEl.innerHTML = "✅ Đã nhận cọc 200.000đ! Trạng thái: <span class='ord-badge " + st.cls + "'>" + st.text + "</span>";
+          await promoteDepositedOrderToAdmin(order, d.status);
+          var st = ORDER_STATUS_MAP[d.status] || ORDER_STATUS_MAP.deposited;
+          statusEl.innerHTML = "✅ Đã nhận cọc 200.000đ! Đơn đã chuyển sang Admin: <span class='ord-badge " + st.cls + "'>" + st.text + "</span>";
         } else {
           statusEl.innerHTML = "⏳ Chưa thấy giao dịch khớp. Vui lòng chuyển đúng <b>200.000đ</b> với nội dung <b>SV " + order.code + "</b>.";
         }
@@ -704,6 +743,9 @@
           if (data && data.code) payload.code = data.code;
         } catch(e) {}
       }
+      payload.depositPaid = false;
+      payload.status = "awaiting_deposit";
+      savePendingDepositOrder(payload);
       saveLocalOrder(payload);
       document.getElementById("orderModal").classList.remove("open");
       startDepositFlow(payload);
