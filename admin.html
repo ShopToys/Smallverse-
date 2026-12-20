@@ -600,6 +600,44 @@
       showToast(`🔔 ĐƠN MỚI: ${newO.code} (${fmt(newO.total)})`, true);
     }
 
+
+    async function cancelOrderFromModal() {
+      if (!activeCode) return;
+      const o = orders.find(x => x.code === activeCode);
+      if (!o) return;
+      if (!confirm("Hủy đơn " + o.code + "?")) return;
+      o.status = "cancelled";
+      o.unread = false;
+      saveOrders();
+      if (apiUrl) {
+        try {
+          await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "updateStatus", code: o.code, status: "cancelled" })
+          });
+        } catch (e) {}
+      }
+      closeModal();
+      renderOrders();
+      showToast("✕ Đã hủy đơn " + o.code);
+    }
+
+    async function deleteOrderLocalFromModal() {
+      if (!activeCode) return;
+      const code = activeCode;
+      if (!confirm("Xóa đơn " + code + " khỏi máy (localStorage)?")) return;
+      orders = orders.filter(x => x.code !== code);
+      saveOrders();
+      try {
+        const mine = JSON.parse(localStorage.getItem("sv_my_orders") || "[]").filter(x => x.code !== code);
+        localStorage.setItem("sv_my_orders", JSON.stringify(mine));
+      } catch (e) {}
+      closeModal();
+      renderOrders();
+      showToast("🗑 Đã xóa đơn " + code + " khỏi máy.");
+    }
+
     async function refreshFromApi() {
       if (!apiUrl) {
         showToast("Chưa gắn URL API — đang dùng dữ liệu test.");
