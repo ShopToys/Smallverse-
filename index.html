@@ -238,6 +238,8 @@
     .od-btn-qr{background:linear-gradient(135deg,#f59e0b,#d97706);color:#2c221e}
     .od-btn-ref{background:#2563eb;color:#fff}
     .od-btn-copy{background:#f3ece4;color:#2c221e}
+.od-btn-cancel{background:#fee2e2;color:#b91c1c;border:1px solid #fecaca}
+    .od-btn-cancel:hover{background:#fecaca}
   </style>
 </head>
 <body>
@@ -765,9 +767,32 @@
       if (stKey === "pending") {
         actHtml += "<button type='button' class='od-btn-qr' onclick='openDepositFromDetail()'>💳 Mở QR cọc 200k</button>";
       }
+      if (stKey === "pending" || stKey === "deposited" || stKey === "paid") {
+        actHtml += "<button type='button' class='od-btn-cancel' onclick='cancelOrderDetail()'>✕ Hủy đơn hàng</button>";
+      }
       actHtml += "<button type='button' class='od-btn-copy' onclick='copyOrderCodeDetail()'>📋 Copy mã đơn</button>";
       document.getElementById("odActions").innerHTML = actHtml;
+      var trM = document.getElementById("trackModal"); if (trM) trM.classList.remove("open");
       document.getElementById("orderDetailModal").classList.add("open");
+    }
+    async function cancelOrderDetail() {
+      if (!currentDetailOrder || !currentDetailOrder.code) return;
+      var code = currentDetailOrder.code;
+      if (!confirm("Bạn chắc chắn muốn hủy đơn " + code + "?")) return;
+      var p4 = String(currentDetailOrder.phone || "").replace(/\D/g, "").slice(-4);
+      var updated = Object.assign({}, currentDetailOrder, { status: "cancelled" });
+      if (ORDER_API_URL) {
+        try {
+          await fetch(ORDER_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "cancelOrder", code: code, phone4: p4, status: "cancelled" })
+          });
+        } catch(e){}
+      }
+      mergeOrderToLocal(updated);
+      updateLocalOrderStatus(code, "cancelled");
+      renderOrderDetailModal(updated);
     }
     function copyOrderCodeDetail() {
       if (!currentDetailOrder || !currentDetailOrder.code) return;
@@ -862,6 +887,7 @@
         "<div style='margin-top:6px'><b>Sản phẩm:</b> " + (found.items || "—") + "</div>" +
         "<div><b>Tổng:</b> " + fmt(found.total || 0) + "</div>" +
         "<button type='button' class='buy-btn' style='margin-top:8px;padding:9px' onclick=\"openOrderDetailFromCode('" + safeCode + "')\">📋 Xem đầy đủ chi tiết & tiến trình đơn</button>";
+      var trM2 = document.getElementById('trackModal'); if (trM2) trM2.classList.remove('open');
       renderOrderDetailModal(found);
     }
     start(ITEMS);renderBXH(BXH_DATA);
