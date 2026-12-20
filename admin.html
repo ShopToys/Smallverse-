@@ -432,12 +432,20 @@
     let apiUrl = localStorage.getItem("sv_admin_api") || "";
     let adminPin = localStorage.getItem("sv_admin_pin") || "2026";
 
+
+    function isOrderDeposited(o) {
+      if (!o) return false;
+      if (o.depositPaid === false) return false;
+      if (o.status === "awaiting_deposit") return false;
+      return true;
+    }
+
     function fmt(v) { return (Number(v) || 0).toLocaleString("vi-VN") + "đ"; }
 
     function loadOrders() {
       try {
         const saved = JSON.parse(localStorage.getItem("sv_admin_orders") || "null");
-        orders = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEMO_ORDERS));
+        orders = (Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEMO_ORDERS))).filter(isOrderDeposited);
       } catch (e) {
         orders = JSON.parse(JSON.stringify(DEMO_ORDERS));
       }
@@ -787,7 +795,6 @@
       }
     }
 
-    // Chuông lớn hơn: 3 nhịp chuông kép dùng Web Audio API
     function playBeep() {
       if (!soundEnabled) return;
       try {
@@ -811,7 +818,6 @@
       } catch (e) {}
     }
 
-    // Thông báo thẳng trên máy tính kể cả khi đang ở tab khác
     function fireBrowserNotify(order) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
       try {
@@ -829,7 +835,6 @@
       } catch (e) {}
     }
 
-    // Tự động dọn đơn đã hủy quá 7 ngày trên máy
     function pruneOldCancelledOrders() {
       const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
       const now = Date.now();
@@ -857,7 +862,10 @@
       if (box) box.classList.remove("open");
     }
 
-    // Ghi đè cancelOrderFromModal & deleteOrderLocalFromModal để dùng hộp xác nhận inline + gọi API deleteOrder
+    function askDeleteOrder() {
+      deleteOrderLocalFromModal();
+    }
+
     cancelOrderFromModal = function() {
       if (!activeCode) return;
       const o = orders.find(x => x.code === activeCode);
@@ -907,8 +915,6 @@
       });
     };
 
-    // Nâng cấp refreshFromApi để phát hiện đơn mới, kêu chuông lớn & bắn thông báo PC
-    const _origRefreshFromApi = refreshFromApi;
     refreshFromApi = async function(silent = false) {
       const stateEl = document.getElementById("pollState");
       if (!apiUrl) {
@@ -922,7 +928,7 @@
         if (Array.isArray(data)) {
           const prevCodes = new Set(orders.map(o => o.code));
           const newOrders = data.filter(o => o && o.code && !prevCodes.has(o.code) && !seenOrderCodes.has(o.code));
-          orders = data.map(o => Object.assign({ createdAt: Date.now() }, o));
+          orders = data.filter(isOrderDeposited).map(o => Object.assign({ createdAt: Date.now() }, o));
           pruneOldCancelledOrders();
           saveOrders();
           renderOrders();
