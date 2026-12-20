@@ -413,7 +413,7 @@
         <button type="button" class="dep-copy" onclick="copyDepositMemo()">📋 Copy nội dung</button>
         <button type="button" class="dep-check" onclick="checkDepositNow()">🔄 Kiểm tra ngay</button>
       </div>
-      <button type="button" class="ord-submit" style="margin-top:8px" onclick="confirmDepositManual()">✓ Tôi đã chuyển cọc — Gửi đơn lên Admin</button>
+      
     </div>
   </div>
 
@@ -867,39 +867,84 @@
     function buildDepositQrUrl(code,amount){return"https://img.vietqr.io/image/"+VIETQR_CFG.bankId+"-"+VIETQR_CFG.accountNo+"-compact2.png?amount="+(Number(amount)||DEPOSIT_AMOUNT)+"&addInfo="+encodeURIComponent("SV "+code)+"&accountName="+encodeURIComponent(VIETQR_CFG.accountName);}
     function closeDepositModal(){clearInterval(depositPollTimer);clearInterval(depositCountTimer);document.getElementById("depositModal").classList.remove("open");}
     function copyDepositMemo(){if(!currentDepositOrder)return;var m="SV "+currentDepositOrder.code;if(navigator.clipboard)navigator.clipboard.writeText(m);alert("Đã copy nội dung: "+m);}
-    async function promoteDepositedOrderToAdmin(order,paidStatus){
-      if(!order||!order.code)return;
-      var st=paidStatus||"deposited";order.depositPaid=true;order.status=st;mergeOrderToLocal(order);
-      if(ORDER_API_URL){try{await fetch(ORDER_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({},order,{action:"createOrder",status:st,depositPaid:true}))});}catch(e){}}
+    var depositLeftTab = false;
+    var depositSuccessShownFor = "";
+
+    function isPaidDepositStatus(st){
+      return ["deposited","paid","packed","shipped","delivered"].indexOf(String(st||"").toLowerCase()) >= 0;
     }
-    async function checkDepositNow(){
-      var order=currentDepositOrder;if(!order||!ORDER_API_URL)return;
-      var statusEl=document.getElementById("depStatus");statusEl.innerHTML="🔄 Đang kiểm tra giao dịch...";
+
+    function openPaymentSuccessModal(order, statusKey){
+      if(!order || !order.code) return;
+      var st = statusKey || "deposited";
+      order.depositPaid = true;
+      order.status = st;
+      mergeOrderToLocal(order);
+      closeDepositModal();
+      openOrderDetailFromCode(order.code);
+      var headEl = document.getElementById("odHead");
+      if(headEl){
+        var banner = document.createElement("div");
+        banner.style.cssText = "width:100%;background:#dcfce7;border:1px solid #86efac;color:#166534;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:800;margin-bottom:4px";
+        banner.innerHTML = "✅ Thanh toán thành công — Đơn bạn đang được chuẩn bị!";
+        headEl.insertBefore(banner, headEl.firstChild);
+      }
+    }
+
+    async function checkDepositNow(fromTabReturn){
+      var order=currentDepositOrder;
+      if(!order||!ORDER_API_URL)return;
+      var statusEl=document.getElementById("depStatus");
+      if(statusEl) statusEl.innerHTML = fromTabReturn ? "🔄 Đang xác nhận giao dịch sau khi quay lại..." : "🔄 Đang kiểm tra giao dịch...";
       try{
         var p4=String(order.phone||"").slice(-4);
         var r=await fetch(ORDER_API_URL+(ORDER_API_URL.includes("?")?"&":"?")+"action=trackOrder&code="+encodeURIComponent(order.code)+"&phone4="+encodeURIComponent(p4)+"&t="+Date.now());
         var d=await r.json();
-        if(d&&(d.status==="deposited"||d.status==="paid"||d.status==="delivered")){
-          clearInterval(depositPollTimer);clearInterval(depositCountTimer);await promoteDepositedOrderToAdmin(order,d.status);
-          var badge=ORDER_STATUS_MAP[d.status]||ORDER_STATUS_MAP.deposited;
-          statusEl.innerHTML="✅ Đã nhận cọc 200.000đ! <span class='ord-badge "+badge.cls+"'>"+badge.text+"</span>";
-        }else statusEl.innerHTML="⏳ Chưa thấy khớp. Chuyển đúng <b>200.000đ</b> nội dung <b>SV "+order.code+"</b>.";
-      }catch(e){statusEl.innerHTML="⚠️ Chưa kiểm tra được lúc này.";}
+        var apiStatus = d && d.status ? String(d.status).toLowerCase() : "";
+        if(d && (d.depositPaid === true || isPaidDepositStatus(apiStatus))){
+          clearInterval(depositPollTimer);
+          clearInterval(depositCountTimer);
+          var finalSt = isPaidDepositStatus(apiStatus) ? apiStatus : "deposited";
+          if(depositSuccessShownFor !== order.code){
+            depositSuccessShownFor = order.code;
+            openPaymentSuccessModal(order, finalSt);
+          }
+        }else if(statusEl){
+          statusEl.innerHTML="⏳ Chưa thấy khớp. Chuyển đúng <b>200.000đ</b> nội dung <b>SV "+order.code+"</b>.";
+        }
+      }catch(e){
+        if(statusEl) statusEl.innerHTML="⚠️ Chưa kiểm tra được lúc này.";
+      }
     }
-    async function confirmDepositManual(){
-      if(!currentDepositOrder)return;
-      await promoteDepositedOrderToAdmin(currentDepositOrder,"deposited");
-      closeDepositModal();openOrderDetailFromCode(currentDepositOrder.code);
-    }
+
     function startDepositFlow(order){
-      currentDepositOrder=order;clearInterval(depositPollTimer);clearInterval(depositCountTimer);var left=180;
-      document.getElementById("depCode").textContent=order.code;document.getElementById("depMemo").textContent="SV "+order.code;
+      currentDepositOrder=order;
+      depositLeftTab=false;
+      depositSuccessShownFor="";
+      clearInterval(depositPollTimer);
+      clearInterval(depositCountTimer);
+      var left=180;
+      document.getElementById("depCode").textContent=order.code;
+      document.getElementById("depMemo").textContent="SV "+order.code;
       document.getElementById("depQr").src=buildDepositQrUrl(order.code,DEPOSIT_AMOUNT);
       document.getElementById("depStatus").innerHTML="⏳ Đang chờ chuyển khoản cọc <b>200.000đ</b>...";
       document.getElementById("depositModal").classList.add("open");
       var tick=()=>{var m=String(Math.floor(left/60)).padStart(2,"0"),s=String(left%60).padStart(2,"0");document.getElementById("depTimer").textContent=m+":"+s;if(left<=0){clearInterval(depositCountTimer);clearInterval(depositPollTimer);}left--;};
-      tick();depositCountTimer=setInterval(tick,1000);depositPollTimer=setInterval(checkDepositNow,4000);
+      tick();
+      depositCountTimer=setInterval(tick,1000);
+      depositPollTimer=setInterval(function(){ checkDepositNow(false); },4000);
     }
+
+    document.addEventListener("visibilitychange", function(){
+      var modal = document.getElementById("depositModal");
+      var isOpen = modal && modal.classList.contains("open");
+      if(!isOpen || !currentDepositOrder) return;
+      if(document.hidden){
+        depositLeftTab = true;
+      }else if(depositLeftTab){
+        checkDepositNow(true);
+      }
+    });
 
     async function submitOrder(){
       var name=(document.getElementById("ordName").value||"").trim(),phone=(document.getElementById("ordPhone").value||"").trim(),address=(document.getElementById("ordAddress").value||"").trim(),note=(document.getElementById("ordNote").value||"").trim();
