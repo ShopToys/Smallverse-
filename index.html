@@ -792,10 +792,21 @@
       var trM = document.getElementById("trackModal"); if (trM) trM.classList.remove("open");
       document.getElementById("orderDetailModal").classList.add("open");
     }
-    async function cancelOrderDetail() {
+    function cancelOrderDetail() {
+      if (!currentDetailOrder || !currentDetailOrder.code) return;
+      var box = document.getElementById("odConfirmBox");
+      var txt = document.getElementById("odConfirmTxt");
+      if (txt) txt.textContent = "Xác nhận hủy đơn " + currentDetailOrder.code + "?";
+      if (box) box.classList.add("open");
+    }
+    function closeCancelConfirm() {
+      var box = document.getElementById("odConfirmBox");
+      if (box) box.classList.remove("open");
+    }
+    async function confirmCancelOrderDetail() {
       if (!currentDetailOrder || !currentDetailOrder.code) return;
       var code = currentDetailOrder.code;
-      if (!confirm("Bạn chắc chắn muốn hủy đơn " + code + "?")) return;
+      closeCancelConfirm();
       var p4 = String(currentDetailOrder.phone || "").replace(/\D/g, "").slice(-4);
       var updated = Object.assign({}, currentDetailOrder, { status: "cancelled" });
       if (ORDER_API_URL) {
@@ -810,6 +821,11 @@
       mergeOrderToLocal(updated);
       updateLocalOrderStatus(code, "cancelled");
       renderOrderDetailModal(updated);
+      var notice = document.getElementById("odNotice");
+      if (notice) {
+        notice.style.display = "block";
+        notice.textContent = "✕ Đã hủy đơn " + code + ".";
+      }
     }
     function copyOrderCodeDetail() {
       if (!currentDetailOrder || !currentDetailOrder.code) return;
