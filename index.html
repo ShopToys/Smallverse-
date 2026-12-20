@@ -101,6 +101,8 @@
     .bxh-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
     .acc-hdr-btn{background:rgba(255,255,255,.12);color:#fef3c7;border:1px solid rgba(251,191,36,.45);border-radius:12px;padding:9px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0;max-width:130px;overflow:hidden;text-overflow:ellipsis}
     .acc-hdr-btn:hover{background:rgba(251,191,36,.2)}
+    .bal-hdr-pill{background:rgba(21,128,61,.25);color:#bbf7d0;border:1px solid rgba(74,222,128,.45);border-radius:12px;padding:8px 11px;font-size:12px;font-weight:800;white-space:nowrap;flex-shrink:0;cursor:pointer}
+    .bal-hdr-pill:hover{background:rgba(21,128,61,.38)}
     .pol-box,.bxh-box{max-width:620px;padding:18px}
     .bxh-head{text-align:center;margin-bottom:12px;padding-top:6px}
     .bxh-head h2{display:block;font-size:19px;font-weight:800;color:#2c221e}
@@ -160,6 +162,12 @@
     .ord-badge.packed{background:#7c3aed}.ord-badge.shipped{background:#2563eb}.ord-badge.deposited{background:#0ea5e9}.ord-badge.delivered{background:#15803d}.ord-badge.cancelled{background:#78716c}
     .acc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fef3c7;border:1px solid #fde68a;border-radius:10px;padding:8px 11px;margin-bottom:10px;font-size:12px;font-weight:700;color:#92400e}
     .acc-bar button{background:#92400e;color:#fff;border:none;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer}
+    .bal-card{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .bal-card-label{font-size:11.5px;font-weight:700;color:#166534}
+    .bal-card-val{font-size:16px;font-weight:900;color:#15803d;margin-top:2px}
+    .bal-topup-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+    .bal-chip{border:1px solid #86efac;background:#fff;color:#166534;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:800;cursor:pointer}
+    .bal-chip:hover{background:#dcfce7}
     .mem-code-box{background:#fffbeb;border:1px dashed #d97706;border-radius:12px;padding:10px 12px;margin-bottom:10px}
     .mem-code-row{display:flex;gap:6px;margin-top:4px}.mem-code-row input{flex:1;padding:9px 11px;border:1px solid #e5dcd2;border-radius:9px;font-size:13px;font-weight:700;text-transform:uppercase;background:#fff;color:#2c221e;outline:none}
     .mem-code-row button{padding:9px 12px;border:none;border-radius:9px;background:#2c221e;color:#fef3c7;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -235,6 +243,7 @@
         </div>
       </div>
       <div class="hdr-actions">
+        <button type="button" id="hdrBalPill" class="bal-hdr-pill" onclick="openStandaloneAccountModal('login')" title="Số dư tài khoản">💰 <span id="hdrBalValue">0đ</span></button>
         <button type="button" id="hdrAccBtn" class="acc-hdr-btn" onclick="openStandaloneAccountModal('register')">🔐 Tạo TK</button>
         <button type="button" class="bxh-btn" onclick="openBXH()">🏆 BXH</button>
         <div class="header-center-logo" aria-hidden="true">
@@ -299,6 +308,17 @@
       <div id="mainAccStatus" class="acc-bar">
         <span id="mainAccText">Chưa đăng nhập tài khoản</span>
       </div>
+      <div class="bal-card">
+        <div>
+          <div class="bal-card-label">💰 Số dư hiện tại</div>
+          <div id="mainBalText" class="bal-card-val">0đ</div>
+        </div>
+        <div class="bal-topup-row">
+          <button type="button" class="bal-chip" onclick="adjustAccountBalance(200000)">+200k</button>
+          <button type="button" class="bal-chip" onclick="adjustAccountBalance(500000)">+500k</button>
+          <button type="button" class="bal-chip" onclick="adjustAccountBalance(1000000)">+1.000k</button>
+        </div>
+      </div>
       <div class="acc-tabs">
         <button type="button" id="mainTabReg" class="acc-tab on" onclick="switchMainAccMode('register')">Tạo TK / MK mới</button>
         <button type="button" id="mainTabLogin" class="acc-tab" onclick="switchMainAccMode('login')">Đăng nhập</button>
@@ -357,6 +377,13 @@
       <div id="accBar" class="acc-bar">
         <span id="accStatusText">Khách vãng lai (đặt nhanh không cần TK)</span>
         <button type="button" id="accToggleBtn" onclick="toggleAccountBox()">TK / MK</button>
+      </div>
+      <div id="ordBalBar" class="bal-card">
+        <div>
+          <div class="bal-card-label">💰 Số dư tài khoản</div>
+          <div id="ordBalText" class="bal-card-val">0đ</div>
+        </div>
+        <span id="ordBalHint" style="font-size:11px;font-weight:700;color:#166534">Áp dụng khi đặt hàng</span>
       </div>
       <div id="accBox" style="display:none;background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:10px;margin-bottom:10px">
         <div class="acc-tabs">
@@ -490,8 +517,8 @@
     var depositPollTimer=null, depositCountTimer=null, currentDepositOrder=null;
 
     var POLICIES={
-      creator:"<div class=\"pol-block\"><div class=\"pol-h1\">🌌 SMALLVERSE – CHÍNH SÁCH HỢP TÁC CONTENT CREATOR</div><p>Liên hệ Zalo shop để đăng ký mã giới thiệu.</p></div>",
-      loyalty:"<div class=\"pol-block\"><div class=\"pol-h1\">🌌 SMALLVERSE – ĐẶC QUYỀN KHÁCH HÀNG THÂN THIẾT</div><p>Đồng hành càng lâu – Đặc quyền càng lớn.</p></div>"
+      creator:"<div class="pol-block"><div class="pol-h1">🌌 SMALLVERSE – CHÍNH SÁCH HỢP TÁC CONTENT CREATOR</div><p>Liên hệ Zalo shop để đăng ký mã giới thiệu.</p></div>",
+      loyalty:"<div class="pol-block"><div class="pol-h1">🌌 SMALLVERSE – ĐẶC QUYỀN KHÁCH HÀNG THÂN THIẾT</div><p>Đồng hành càng lâu – Đặc quyền càng lớn.</p></div>"
     };
     function openPolicy(key){var el=document.getElementById("polBody");if(el)el.innerHTML=POLICIES[key]||"";document.getElementById("polModal").classList.add("open");}
 
@@ -541,7 +568,11 @@
       clearInterval(sT);if(l.length>1)sT=setInterval(()=>goS(sIdx+1),3500);
     }
 
-    function parseCSVRows(t){var rows=[],row=[],cell="",q=false;for(var i=0;i<t.length;i++){var ch=t[i],nx=t[i+1];if(ch=='"'&&q&&nx=='"'){cell+='"';i++;}else if(ch=='"'){q=!q;}else if(ch==','&&!q){row.push(cell.trim());cell="";}else if((ch=='\n'||ch=='\r')&&!q){if(ch=='\r'&&nx=='\n')i++;row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);row=[];cell="";}else{cell+=ch;}}if(cell||row.length){row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);}return rows;}
+    function parseCSVRows(t){var rows=[],row=[],cell="",q=false;for(var i=0;i<t.length;i++){var ch=t[i],nx=t[i+1];if(ch=='"'&&q&&nx=='"'){cell+='"';i++;}else if(ch=='"'){q=!q;}else if(ch==','&&!q){row.push(cell.trim());cell="";}else if((ch=='
+'||ch=='
+')&&!q){if(ch=='
+'&&nx=='
+')i++;row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);row=[];cell="";}else{cell+=ch;}}if(cell||row.length){row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);}return rows;}
     function csv(t){
       var rows=parseCSVRows(t);if(!rows.length)return[];var h=rows[0].map(x=>x.toLowerCase().trim());
       return rows.slice(1).map(c=>{
@@ -567,7 +598,7 @@
 
     function renderCats(){
       var cs=["Tất cả",...new Set(ITEMS.map(x=>x.category).filter(Boolean))];
-      document.getElementById("cats").innerHTML=cs.map(c=>`<button type="button" class="cat ${c===curCat?"on":""}" onclick="selectCat('${c.replace(/'/g,"\\'")}')">${c}</button>`).join("");
+      document.getElementById("cats").innerHTML=cs.map(c=>`<button type="button" class="cat ${c===curCat?"on":""}" onclick="selectCat('${c.replace(/'/g,"\'")}')">${c}</button>`).join("");
     }
     function selectCat(c){curCat=c;renderCats();draw();}
     function toggleMenu(){document.getElementById("navDrawer").classList.toggle("open");document.getElementById("navBackdrop").classList.toggle("open");}
@@ -639,16 +670,57 @@
     function getCustomerUsers(){try{return JSON.parse(localStorage.getItem("sv_customer_users")||"{}");}catch(e){return{};}}
     function saveCustomerUsers(m){try{localStorage.setItem("sv_customer_users",JSON.stringify(m||{}));}catch(e){}}
     function getCustomerAcc(){try{return JSON.parse(localStorage.getItem("sv_customer_acc")||"null");}catch(e){return null;}}
+    function getAccountBalance(){
+      var acc=getCustomerAcc();
+      if(acc&&acc.user){
+        var users=getCustomerUsers(),k=String(acc.user).toLowerCase();
+        if(users[k]&&typeof users[k].balance==="number")return Number(users[k].balance)||0;
+        if(typeof acc.balance==="number")return Number(acc.balance)||0;
+      }
+      return Number(localStorage.getItem("sv_guest_balance")||"0")||0;
+    }
+    function setAccountBalance(val){
+      var nextVal=Math.max(0,Number(val)||0);
+      var acc=getCustomerAcc();
+      if(acc&&acc.user){
+        var users=getCustomerUsers(),k=String(acc.user).toLowerCase();
+        if(users[k]){users[k].balance=nextVal;saveCustomerUsers(users);}
+        acc.balance=nextVal;
+        localStorage.setItem("sv_customer_acc",JSON.stringify(acc));
+      }else{
+        localStorage.setItem("sv_guest_balance",String(nextVal));
+      }
+      syncAccountBadges();
+      renderOrderSummary();
+    }
+    function adjustAccountBalance(delta){
+      setAccountBalance(getAccountBalance()+(Number(delta)||0));
+      var msg=document.getElementById("mainAccMsg");
+      if(msg){msg.className="mem-msg mem-ok";msg.textContent="Đã cập nhật số dư: "+fmt(getAccountBalance());}
+    }
 
     function syncAccountBadges(){
       var acc=getCustomerAcc();
+      var bal=getAccountBalance();
       var hdrBtn=document.getElementById("hdrAccBtn");
+      var hdrBal=document.getElementById("hdrBalValue");
       var mainTxt=document.getElementById("mainAccText");
+      var mainBal=document.getElementById("mainBalText");
+      var ordBal=document.getElementById("ordBalText");
       if(hdrBtn){
         hdrBtn.textContent=(acc&&acc.user)?("👤 "+acc.user):"🔐 Tạo TK";
       }
+      if(hdrBal){
+        hdrBal.textContent=fmt(bal);
+      }
       if(mainTxt){
         mainTxt.textContent=(acc&&acc.user)?("Đang đăng nhập: "+acc.user):"Chưa đăng nhập tài khoản";
+      }
+      if(mainBal){
+        mainBal.textContent=fmt(bal);
+      }
+      if(ordBal){
+        ordBal.textContent=fmt(bal);
       }
     }
 
@@ -699,7 +771,8 @@
         msg.textContent="Sai mật khẩu.";
         return;
       }
-      users[k]=users[k]||{user:u,pass:p,name:"",phone:"",address:""};
+      users[k]=users[k]||{user:u,pass:p,name:"",phone:"",address:"",balance:getAccountBalance()};
+      if(typeof users[k].balance!=="number")users[k].balance=0;
       saveCustomerUsers(users);
       localStorage.setItem("sv_customer_acc",JSON.stringify(users[k]));
       msg.className="mem-msg mem-ok";
@@ -733,7 +806,8 @@
       var users=getCustomerUsers(),k=u.toLowerCase();
       if(accMode==="register"&&users[k]){msg.className="mem-msg mem-err";msg.textContent="Tài khoản đã tồn tại.";return;}
       if(users[k]&&users[k].pass!==p){msg.className="mem-msg mem-err";msg.textContent="Sai mật khẩu.";return;}
-      users[k]=users[k]||{user:u,pass:p,name:document.getElementById("ordName").value.trim(),phone:document.getElementById("ordPhone").value.trim(),address:document.getElementById("ordAddress").value.trim()};
+      users[k]=users[k]||{user:u,pass:p,name:document.getElementById("ordName").value.trim(),phone:document.getElementById("ordPhone").value.trim(),address:document.getElementById("ordAddress").value.trim(),balance:getAccountBalance()};
+      if(typeof users[k].balance!=="number")users[k].balance=0;
       saveCustomerUsers(users);localStorage.setItem("sv_customer_acc",JSON.stringify(users[k]));
       msg.className="mem-msg mem-ok";msg.textContent="✅ Thành công!";refreshCustomerUI();renderOrderSummary();
       setTimeout(()=>{document.getElementById("accBox").style.display="none";},400);
@@ -757,9 +831,10 @@
     }
     function renderOrderSummary(){
       var el=document.getElementById("ordSummary");if(!el||!currentOrderItem)return;
-      var p=currentOrderItem,eff=getEffectiveOrderPrice(p);
+      var p=currentOrderItem,eff=getEffectiveOrderPrice(p),bal=getAccountBalance();
       var line="<b>Sản phẩm:</b> "+p.name+"<br><b>Giá bán:</b> "+fmt(p.price);
       if(appliedMemberCode&&eff<Number(p.price))line+=" → <b style='color:#15803d'>Member ("+appliedMemberCode+"): "+fmt(eff)+"</b>";
+      line+="<br><b>Số dư hiện tại:</b> <b style='color:#15803d'>"+fmt(bal)+"</b>";
       line+="<br><b>Cọc giữ đơn:</b> 200.000đ (QR 3 phút)";el.innerHTML=line;
     }
     function openOrderModalFromCurrent(){
