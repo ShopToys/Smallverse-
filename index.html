@@ -569,8 +569,8 @@
     var ORDER_API_URL = localStorage.getItem("sv_order_api") || "https://script.google.com/macros/s/AKfycbzpXSi-wsGZRkEB8T0dfJSN9HrMCLM_dXX-BozjPpHUFx5nF6YILHXdX8vbgKvpOlQ/exec";
     var currentOrderItem = null;
     var ORDER_STATUS_MAP = {
-      awaiting_deposit: { text: "Chờ quét QR cọc 200k", cls: "" },
-      pending: { text: "Mới đặt (đã cọc 200k)", cls: "deposited" },
+      awaiting_deposit: { text: "Chưa cọc (chờ QR 200k)", cls: "" },
+      pending: { text: "Chưa cọc (mới đặt)", cls: "" },
       deposited: { text: "Đã cọc 200k", cls: "deposited" },
       paid: { text: "Đã thanh toán cọc", cls: "deposited" },
       packed: { text: "Đã gói hàng", cls: "packed" },
@@ -755,6 +755,19 @@
       payload.status = "awaiting_deposit";
       savePendingDepositOrder(payload);
       saveLocalOrder(payload);
+      try {
+        var adminList = JSON.parse(localStorage.getItem("sv_admin_orders") || "[]");
+        adminList = adminList.filter(function(o){ return o.code !== payload.code; });
+        adminList.unshift(payload);
+        localStorage.setItem("sv_admin_orders", JSON.stringify(adminList));
+      } catch(e){}
+      if (ORDER_API_URL) {
+        fetch(ORDER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(Object.assign({}, payload, { action: "createOrder", status: "awaiting_deposit", depositPaid: false }))
+        }).catch(function(){});
+      }
       document.getElementById("orderModal").classList.remove("open");
       startDepositFlow(payload);
     }
@@ -791,7 +804,7 @@
       document.getElementById("odHead").innerHTML =
         "<b style='font-size:15px;color:#2c221e'>" + (order.code || "") + "</b>" +
         "<span class='ord-badge " + st.cls + "'>" + st.text + "</span>";
-      var rankMap = { pending: 0, deposited: 1, paid: 1, packed: 2, shipped: 3, delivered: 4, cancelled: -1 };
+      var rankMap = { awaiting_deposit: 0, pending: 0, deposited: 1, paid: 1, packed: 2, shipped: 3, delivered: 4, cancelled: -1 };
       var curRank = rankMap[stKey] !== undefined ? rankMap[stKey] : 0;
       var stepsEl = document.getElementById("odSteps");
       if (stKey === "cancelled") {
@@ -822,10 +835,10 @@
         return "<div class='od-row'><span>" + r[0] + "</span><b>" + r[1] + "</b></div>";
       }).join("");
       var actHtml = "<button type='button' class='od-btn-ref' onclick='refreshCurrentOrderDetail()'>🔄 Cập nhật trạng thái</button>";
-      if (stKey === "pending") {
+      if (stKey === "pending" || stKey === "awaiting_deposit") {
         actHtml += "<button type='button' class='od-btn-qr' onclick='openDepositFromDetail()'>💳 Mở QR cọc 200k</button>";
       }
-      if (stKey === "pending" || stKey === "deposited" || stKey === "paid") {
+      if (stKey === "awaiting_deposit" || stKey === "pending" || stKey === "deposited" || stKey === "paid") {
         actHtml += "<button type='button' class='od-btn-cancel' onclick='cancelOrderDetail()'>✕ Hủy đơn hàng</button>";
       }
       actHtml += "<button type='button' class='od-btn-copy' onclick='copyOrderCodeDetail()'>📋 Copy mã đơn</button>";
