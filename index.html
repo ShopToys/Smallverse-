@@ -218,6 +218,26 @@
     .dep-actions button{flex:1;padding:10px;border-radius:10px;border:none;font-size:12.5px;font-weight:800;cursor:pointer}
     .dep-check{background:#2563eb;color:#fff}
     .dep-copy{background:#f3ece4;color:#2c221e}
+
+    .mine-card{background:#fff;border:1px solid #ede5dc;border-radius:12px;padding:12px;margin-top:8px;cursor:pointer;text-align:left;transition:all .2s ease}
+    .mine-card:hover{border-color:#d97706;background:#fffbeb;transform:translateY(-1px)}
+    .mine-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .mine-card-sub{font-size:12.5px;color:#5c4b41;margin-top:4px}
+    .mine-card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11.5px;color:#92400e;font-weight:700}
+    .od-box{max-width:500px;padding:18px}
+    .od-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #ede5dc;font-size:13px}
+    .od-row:last-child{border-bottom:none}
+    .od-row span{color:#78716c;font-weight:600}
+    .od-row b{color:#2c221e;text-align:right;max-width:65%;word-break:break-word}
+    .od-steps{display:flex;flex-direction:column;gap:6px;margin:12px 0;background:#faf7f2;border:1px solid #ede5dc;border-radius:12px;padding:10px 12px}
+    .od-step{display:flex;align-items:center;gap:8px;font-size:12px;color:#9c897d;font-weight:600}
+    .od-step.done{color:#15803d;font-weight:800}
+    .od-step.active{color:#c2410c;font-weight:800}
+    .od-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .od-actions button{flex:1;min-width:120px;padding:10px 12px;border:none;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer}
+    .od-btn-qr{background:linear-gradient(135deg,#f59e0b,#d97706);color:#2c221e}
+    .od-btn-ref{background:#2563eb;color:#fff}
+    .od-btn-copy{background:#f3ece4;color:#2c221e}
   </style>
 </head>
 <body>
@@ -418,6 +438,17 @@
         <button type="button" class="dep-copy" onclick="copyDepositMemo()">📋 Copy nội dung</button>
         <button type="button" class="dep-check" onclick="checkDepositNow()">🔄 Kiểm tra ngay</button>
       </div>
+    </div>
+  </div>
+
+  <div id="orderDetailModal" class="modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="box od-box">
+      <button class="cls" onclick="document.getElementById('orderDetailModal').classList.remove('open')">✕ Đóng</button>
+      <h2 style="display:block;font-size:18px;margin-bottom:4px">📋 Chi tiết đơn hàng</h2>
+      <div id="odHead" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 10px"></div>
+      <div id="odSteps" class="od-steps"></div>
+      <div id="odRows" style="background:#fff;border:1px solid #ede5dc;border-radius:12px;padding:6px 12px"></div>
+      <div id="odActions" class="od-actions"></div>
     </div>
   </div>
 
@@ -668,34 +699,170 @@
       startDepositFlow(payload);
     }
     function openTrackModal() { document.getElementById("trackResult").style.display = "none"; switchTrackTab("code"); document.getElementById("trackModal").classList.add("open"); }
+    var currentDetailOrder = null;
+    var ORDER_FLOW = [
+      { key: "pending", label: "Mới đặt (chờ cọc 200k)" },
+      { key: "deposited", label: "Đã cọc 200k" },
+      { key: "packed", label: "Đã gói hàng" },
+      { key: "shipped", label: "Đã vận chuyển" },
+      { key: "delivered", label: "Đã giao hàng thành công" }
+    ];
+    function getLocalOrders() {
+      try { return JSON.parse(localStorage.getItem("sv_my_orders") || "[]"); } catch(e){ return []; }
+    }
+    function saveLocalOrderList(list) {
+      try { localStorage.setItem("sv_my_orders", JSON.stringify(list || [])); } catch(e){}
+    }
+    function mergeOrderToLocal(order) {
+      if (!order || !order.code) return;
+      var list = getLocalOrders();
+      var idx = list.findIndex(function(o){ return String(o.code||"").toUpperCase() === String(order.code).toUpperCase(); });
+      if (idx >= 0) {
+        list[idx] = Object.assign({}, list[idx], order);
+      } else {
+        list.unshift(order);
+      }
+      saveLocalOrderList(list);
+    }
+    function renderOrderDetailModal(order) {
+      currentDetailOrder = order;
+      var stKey = order.status || "pending";
+      var st = ORDER_STATUS_MAP[stKey] || ORDER_STATUS_MAP.pending;
+      document.getElementById("odHead").innerHTML =
+        "<b style='font-size:15px;color:#2c221e'>" + (order.code || "") + "</b>" +
+        "<span class='ord-badge " + st.cls + "'>" + st.text + "</span>";
+      var rankMap = { pending: 0, deposited: 1, paid: 1, packed: 2, shipped: 3, delivered: 4, cancelled: -1 };
+      var curRank = rankMap[stKey] !== undefined ? rankMap[stKey] : 0;
+      var stepsEl = document.getElementById("odSteps");
+      if (stKey === "cancelled") {
+        stepsEl.innerHTML = "<div class='od-step active'>✕ Đơn hàng đã bị hủy</div>";
+      } else {
+        stepsEl.innerHTML = ORDER_FLOW.map(function(s, i){
+          var cls = i < curRank ? "done" : (i === curRank ? "active" : "");
+          var icon = i < curRank ? "✓" : (i === curRank ? "●" : "○");
+          return "<div class='od-step " + cls + "'><span>" + icon + "</span><span>" + s.label + "</span></div>";
+        }).join("");
+      }
+      var totalNum = Number(order.total) || 0;
+      var depNum = Number(order.depositRequired) || DEPOSIT_AMOUNT;
+      var remNum = Math.max(0, totalNum - (curRank >= 1 ? depNum : 0));
+      var rows = [
+        ["Trạng thái", st.text],
+        ["Sản phẩm", order.items || "—"],
+        ["Tổng giá trị", fmt(totalNum)],
+        ["Cọc giữ đơn", fmt(depNum) + (curRank >= 1 ? " (Đã nhận)" : " (Chờ CK)")],
+        ["Còn lại dự kiến", fmt(remNum)],
+        ["Người nhận", order.name || "—"],
+        ["Số điện thoại", order.phone || "—"],
+        ["Địa chỉ", order.address || "—"],
+        ["Thời gian đặt", order.time || "—"],
+        ["Ghi chú", order.note || "Không có"]
+      ];
+      document.getElementById("odRows").innerHTML = rows.map(function(r){
+        return "<div class='od-row'><span>" + r[0] + "</span><b>" + r[1] + "</b></div>";
+      }).join("");
+      var actHtml = "<button type='button' class='od-btn-ref' onclick='refreshCurrentOrderDetail()'>🔄 Cập nhật trạng thái</button>";
+      if (stKey === "pending") {
+        actHtml += "<button type='button' class='od-btn-qr' onclick='openDepositFromDetail()'>💳 Mở QR cọc 200k</button>";
+      }
+      actHtml += "<button type='button' class='od-btn-copy' onclick='copyOrderCodeDetail()'>📋 Copy mã đơn</button>";
+      document.getElementById("odActions").innerHTML = actHtml;
+      document.getElementById("orderDetailModal").classList.add("open");
+    }
+    function copyOrderCodeDetail() {
+      if (!currentDetailOrder || !currentDetailOrder.code) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(currentDetailOrder.code);
+      alert("Đã copy mã đơn: " + currentDetailOrder.code);
+    }
+    function openDepositFromDetail() {
+      if (!currentDetailOrder) return;
+      document.getElementById("orderDetailModal").classList.remove("open");
+      document.getElementById("trackModal").classList.remove("open");
+      startDepositFlow(currentDetailOrder);
+    }
+    async function fetchOrderFromServer(code, phone4) {
+      if (!ORDER_API_URL) return null;
+      try {
+        var url = ORDER_API_URL + (ORDER_API_URL.includes("?") ? "&" : "?") +
+          "action=trackOrder&code=" + encodeURIComponent(code) +
+          (phone4 ? "&phone4=" + encodeURIComponent(phone4) : "") + "&t=" + Date.now();
+        var r = await fetch(url);
+        var d = await r.json();
+        if (d && d.code) return d;
+      } catch(e){}
+      return null;
+    }
+    async function openOrderDetailFromCode(code) {
+      var list = getLocalOrders();
+      var local = list.find(function(o){ return String(o.code||"").toUpperCase() === String(code||"").toUpperCase(); }) || { code: code, status: "pending" };
+      renderOrderDetailModal(local);
+      var p4 = String(local.phone || "").replace(/\D/g, "").slice(-4);
+      var remote = await fetchOrderFromServer(code, p4);
+      if (remote && remote.code) {
+        var merged = Object.assign({}, local, remote);
+        mergeOrderToLocal(merged);
+        renderOrderDetailModal(merged);
+        if (document.getElementById("trackMinePane").style.display !== "none") switchTrackTab("mine");
+      }
+    }
+    async function refreshCurrentOrderDetail() {
+      if (!currentDetailOrder || !currentDetailOrder.code) return;
+      var p4 = String(currentDetailOrder.phone || "").replace(/\D/g, "").slice(-4);
+      var remote = await fetchOrderFromServer(currentDetailOrder.code, p4);
+      if (remote && remote.code) {
+        var merged = Object.assign({}, currentDetailOrder, remote);
+        mergeOrderToLocal(merged);
+        renderOrderDetailModal(merged);
+      } else {
+        renderOrderDetailModal(currentDetailOrder);
+      }
+    }
     function switchTrackTab(mode) {
       document.getElementById("tabTrackCode").classList.toggle("on", mode === "code");
       document.getElementById("tabTrackMine").classList.toggle("on", mode === "mine");
       document.getElementById("trackCodePane").style.display = mode === "code" ? "block" : "none";
       var minePane = document.getElementById("trackMinePane"); minePane.style.display = mode === "mine" ? "block" : "none";
+      document.getElementById("trackResult").style.display = "none";
       if (mode === "mine") {
-        var list = []; try { list = JSON.parse(localStorage.getItem("sv_my_orders") || "[]"); } catch(e){}
-        minePane.innerHTML = list.length ? list.map(o => { var st = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.pending; return `<div class='ord-result'><b>${o.code}</b> <span class='ord-badge ${st.cls}'>${st.text}</span><br>${o.items}</div>`; }).join("") : "<p style='color:#78716c;font-size:13px'>Chưa có đơn nào.</p>";
+        var list = getLocalOrders();
+        minePane.innerHTML = list.length ? list.map(function(o){
+          var st = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.pending;
+          var safeCode = String(o.code || "").replace(/'/g, "");
+          return "<div class='mine-card' onclick=\"openOrderDetailFromCode('" + safeCode + "')\">" +
+            "<div class='mine-card-top'><b>" + (o.code || "") + "</b><span class='ord-badge " + st.cls + "'>" + st.text + "</span></div>" +
+            "<div class='mine-card-sub'>" + (o.items || "") + "</div>" +
+            "<div class='mine-card-foot'><span>" + fmt(o.total || 0) + "</span><span>Xem chi tiết ›</span></div>" +
+          "</div>";
+        }).join("") : "<p style='color:#78716c;font-size:13px'>Chưa có đơn nào trên máy.</p>";
       }
     }
     async function doTrackOrder() {
-      var code = (document.getElementById("trCode").value || "").trim().toUpperCase(), p4 = (document.getElementById("trPhone4").value || "").trim();
-      var resEl = document.getElementById("trackResult"); resEl.style.display = "block";
+      var code = (document.getElementById("trCode").value || "").trim().toUpperCase();
+      var p4 = (document.getElementById("trPhone4").value || "").trim();
+      var resEl = document.getElementById("trackResult");
+      resEl.style.display = "block";
       if (!code || p4.length < 4) { resEl.innerHTML = "Vui lòng nhập đầy đủ Mã đơn và 4 số cuối SĐT."; return; }
-      var found = null;
-      if (ORDER_API_URL) {
-        try {
-          var r = await fetch(ORDER_API_URL + (ORDER_API_URL.includes("?")?"&":"?") + "action=trackOrder&code=" + encodeURIComponent(code) + "&phone4=" + encodeURIComponent(p4) + "&t=" + Date.now());
-          var d = await r.json(); if (d && d.code) found = d;
-        } catch(e){}
-      }
+      resEl.innerHTML = "⏳ Đang tra cứu chi tiết đơn...";
+      var found = await fetchOrderFromServer(code, p4);
       if (!found) {
-        var list = []; try { list = JSON.parse(localStorage.getItem("sv_my_orders") || "[]"); } catch(e){}
-        found = list.find(o => String(o.code||"").toUpperCase() === code && String(o.phone||"").slice(-4) === p4);
+        var list = getLocalOrders();
+        found = list.find(function(o){
+          return String(o.code||"").toUpperCase() === code && String(o.phone||"").replace(/\D/g,"").slice(-4) === p4;
+        });
       }
       if (!found) { resEl.innerHTML = "Không tìm thấy đơn hàng."; return; }
+      mergeOrderToLocal(found);
       var st = ORDER_STATUS_MAP[found.status] || ORDER_STATUS_MAP.pending;
-      resEl.innerHTML = `<b>Mã đơn:</b> ${found.code} <span class='ord-badge ${st.cls}'>${st.text}</span><br><b>Sản phẩm:</b> ${found.items}<br><b>Tổng:</b> ${fmt(found.total)}`;
+      var safeCode = String(found.code || "").replace(/'/g, "");
+      resEl.innerHTML =
+        "<div style='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap'>" +
+          "<b>Mã đơn: " + found.code + "</b>" +
+          "<span class='ord-badge " + st.cls + "'>" + st.text + "</span>" +
+        "</div>" +
+        "<div style='margin-top:6px'><b>Sản phẩm:</b> " + (found.items || "—") + "</div>" +
+        "<div><b>Tổng:</b> " + fmt(found.total || 0) + "</div>" +
+        "<button type='button' class='buy-btn' style='margin-top:8px;padding:9px' onclick=\"openOrderDetailFromCode('" + safeCode + "')\">📋 Xem đầy đủ chi tiết & tiến trình đơn</button>";
+      renderOrderDetailModal(found);
     }
     start(ITEMS);renderBXH(BXH_DATA);
     SHEET_CSV_URL?fetch(SHEET_CSV_URL).then(r=>r.text()).then(t=>{var p=csv(t);if(p&&p.length)start(p);}).catch(()=>{}):null;
