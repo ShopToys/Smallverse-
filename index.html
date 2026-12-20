@@ -458,14 +458,6 @@
       <div id="odSteps" class="od-steps"></div>
       <div id="odRows" style="background:#fff;border:1px solid #ede5dc;border-radius:12px;padding:6px 12px"></div>
       <div id="odActions" class="od-actions"></div>
-      <div id="odConfirmBox" class="od-confirm-box">
-        <div id="odConfirmTxt" class="od-confirm-txt"></div>
-        <div class="od-confirm-btns">
-          <button type="button" class="od-confirm-yes" onclick="confirmCancelOrderDetail()">✓ Xác nhận hủy</button>
-          <button type="button" class="od-confirm-no" onclick="closeCancelConfirm()">Giữ đơn</button>
-        </div>
-      </div>
-      <div id="odNotice" class="od-notice" style="display:none"></div>
     </div>
   </div>
 
@@ -556,7 +548,7 @@
     function renderCatalogPage(){var kw=(document.getElementById("q").value||"").toLowerCase().trim();document.getElementById("catPageTitle").textContent=menuFilterLabel;var list=ITEMS.filter(p=>(!menuFilterKw||(p.name+" "+p.sku+" "+p.category).toLowerCase().includes(menuFilterKw))&&(!kw||(p.name+" "+p.sku+" "+p.category).toLowerCase().includes(kw)));document.getElementById("catPageCount").textContent=list.length+" sản phẩm";document.getElementById("catPageGrid").innerHTML=list.map(p=>card(p,0)).join("");}
     function draw(){if(currentPage==="catalog"){renderCatalogPage();return;}var kw=document.getElementById("q").value.toLowerCase();var list=ITEMS.filter(p=>(curCat==="Tất cả"||p.category===curCat)&&(!kw||(p.name+" "+p.sku+" "+p.category).toLowerCase().includes(kw)));document.getElementById("grid").innerHTML=list.map(p=>card(p,0)).join("");}
     function setM(el,s){var m=document.getElementById("mImg");m.src=s;m.style.display="block";document.querySelectorAll("#mGal img").forEach(x=>x.classList.remove("on"));el.classList.add("on");}
-    function openM(i){var p=ITEMS[i];currentOrderItem=p;var m=document.getElementById("mImg"),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p),ps=(p.gallery?p.gallery.split("|"):[p.image]).map(s=>s.trim()).filter(Boolean);m.src=ps[0]||"";m.style.display=ps[0]?"block":"none";document.getElementById("mGal").innerHTML=ps.map((s,idx)=>`<img src="${s}" class="${idx===0?'on':''}" onclick="setM(this,'${s}')" onerror="this.remove()"/>`).join("");document.getElementById("mName").innerText=p.name+(p.sku?" ("+p.sku+")":"");document.getElementById("mLtd").style.display=ltd?"inline":"none";document.getElementById("mStk").innerText=pre?"● Pre-order":(q>0?`● Còn hàng (${q})`:"● Tạm hết hàng");document.getElementById("mPrc").innerText=fmt(p.price);var mm=document.getElementById("mMem");if(mp>0){mm.style.display="inline-block";mm.innerText=`★ Member: ${fmt(mp)}`;}else{mm.style.display="none";}document.getElementById("mDsc").innerText=p.desc||"";document.getElementById("zBtn").href="https://zalo.me/"+ZALO+"?text="+encodeURIComponent("Chào Smallverse, mình muốn hỏi mua: "+p.name);document.getElementById("modal").classList.add("open");}
+    function openM(i){var p=ITEMS[i];currentOrderItem=p;var m=document.getElementById("mImg"),q=Number(p.stock)||0,mp=Number(p.memberPrice)||0,pre=isPre(p),ltd=isLtd(p),ps=(p.gallery?p.gallery.split("|"):[p.image]).map(s=>s.trim()).filter(Boolean);m.onerror=function(){this.onerror=null;this.src="logo.jpg";};m.src=ps[0]||"logo.jpg";m.style.display="block";document.getElementById("mGal").innerHTML=ps.map((s,idx)=>`<img src="${s}" class="${idx===0?'on':''}" onclick="setM(this,'${s}')" onerror="this.remove()"/>`).join("");document.getElementById("mName").innerText=p.name+(p.sku?" ("+p.sku+")":"");document.getElementById("mLtd").style.display=ltd?"inline":"none";document.getElementById("mStk").innerText=pre?"● Pre-order":(q>0?`● Còn hàng (${q})`:"● Tạm hết hàng");document.getElementById("mPrc").innerText=fmt(p.price);var mm=document.getElementById("mMem");if(mp>0){mm.style.display="inline-block";mm.innerText=`★ Member: ${fmt(mp)}`;}else{mm.style.display="none";}document.getElementById("mDsc").innerText=p.desc||"";var canOrder = pre || q > 0;var buyBtn = document.getElementById("buyBtn");if (buyBtn) buyBtn.style.display = canOrder ? "block" : "none";var zBtn = document.getElementById("zBtn");if (zBtn) {  zBtn.href = "https://zalo.me/" + ZALO + "?text=" + encodeURIComponent((canOrder ? "Chào Smallverse, mình muốn hỏi mua: " : "Chào Smallverse, mình muốn hỏi khi nào có hàng lại: ") + p.name);  zBtn.textContent = canOrder ? "💬 Chốt đơn qua Zalo (0559.422.866)" : "💬 Hết hàng — Hỏi về hàng qua Zalo";}document.getElementById("modal").classList.add("open");
 
     var BXH_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSvUAhCCbAMianpXNNvwZYwBGNszvHW2JBshaKWQJzWlV1aK1V_URW1heZoEgwQx77j_2PEzOPAssdk/pub?gid=0&single=true&output=csv";
     var BXH_DATA=[{name:"Quang Hugo",total:11795000,orders:12,tier:"Top 1"},{name:"Đặng Văn Nhật",total:8758000,orders:13,tier:"Top 2"},{name:"Hoàng Phong",total:4689000,orders:4,tier:"Top 3"}];
@@ -743,8 +735,6 @@
     }
     function renderOrderDetailModal(order) {
       currentDetailOrder = order;
-      var cBox = document.getElementById("odConfirmBox"); if (cBox) cBox.classList.remove("open");
-      var nBox = document.getElementById("odNotice"); if (nBox) { nBox.style.display = "none"; nBox.textContent = ""; }
       var stKey = order.status || "pending";
       var st = ORDER_STATUS_MAP[stKey] || ORDER_STATUS_MAP.pending;
       document.getElementById("odHead").innerHTML =
@@ -821,11 +811,6 @@
       mergeOrderToLocal(updated);
       updateLocalOrderStatus(code, "cancelled");
       renderOrderDetailModal(updated);
-      var notice = document.getElementById("odNotice");
-      if (notice) {
-        notice.style.display = "block";
-        notice.textContent = "✕ Đã hủy đơn " + code + ".";
-      }
     }
     function copyOrderCodeDetail() {
       if (!currentDetailOrder || !currentDetailOrder.code) return;
