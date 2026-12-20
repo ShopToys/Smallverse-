@@ -326,10 +326,31 @@
       if (!("Notification" in window)) { showToast("Trình duyệt này chưa hỗ trợ thông báo."); return; }
       Notification.requestPermission().then(p => { updateStatusStrip(); showToast(p === "granted" ? "🔔 Đã bật thông báo!" : "Đã từ chối quyền thông báo."); });
     }
-    function fireBrowserNotify(order) {
+    function registerAdminSW() {
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+    }
+    async function fireBrowserNotify(order) {
       if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const title = "🛒 Đơn mới Smallverse: " + order.code;
+      const options = {
+        body: (order.name || "Khách") + " • " + fmt(order.total) + (order.items ? "\n" + order.items : ""),
+        tag: "sv-order-" + order.code,
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [200, 100, 200],
+        data: { code: order.code }
+      };
       try {
-        const n = new Notification("🛒 Đơn mới Smallverse: " + order.code, { body: (order.name || "Khách") + " • " + fmt(order.total) });
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, options);
+            return;
+          }
+        }
+        const n = new Notification(title, options);
         n.onclick = () => { window.focus(); openOrder(order.code); n.close(); };
       } catch (e) {}
     }
@@ -438,10 +459,20 @@
     function askDeleteOrder() {
       if (!activeCode) return;
       const code = activeCode;
-      openConfirmBox("Xóa đơn " + code + " khỏi máy?", async () => {
+      openConfirmBox("Xóa đơn " + code + " khỏi máy và Google Sheet?", async () => {
         orders = orders.filter(x => x.code !== code); saveOrders();
         try { const mine = JSON.parse(localStorage.getItem("sv_my_orders") || "[]").filter(x => x.code !== code); localStorage.setItem("sv_my_orders", JSON.stringify(mine)); } catch (e) {}
-        closeOrderModal(); renderOrders(); showToast("🗑 Đã xóa đơn " + code);
+        closeOrderModal(); renderOrders();
+        try {
+          const res = await postApi({ action: "deleteOrder", code: code });
+          if (res && res.ok === false) {
+            showToast("⚠️ Đã xóa trên máy, Sheet báo: " + (res.error || "không tìm thấy đơn"));
+          } else {
+            showToast("🗑 Đã xóa đơn " + code + " (máy + Sheet)");
+          }
+        } catch (e) {
+          showToast("⚠️ Đã xóa trên máy, chưa gọi được API xóa Sheet.");
+        }
       });
     }
     function simulateNewOrder() {
@@ -488,7 +519,7 @@
       if (apiUrl) { pill.className = "api-pill live"; pill.textContent = "🟢 Đã kết nối API đồng bộ với web"; sub.textContent = "Đồng bộ trực tiếp qua API"; }
       else { pill.className = "api-pill"; pill.textContent = "⚡ Chưa nối Google Sheet — Đang chạy chế độ test"; sub.textContent = "Chế độ Demo (localStorage)"; }
     }
-    loadOrders(); orders.forEach(o => { if (o && o.code) seenOrderCodes.add(o.code); }); updateStatusStrip(); setupPolling();
+    registerAdminSW(); loadOrders(); orders.forEach(o => { if (o && o.code) seenOrderCodes.add(o.code); }); updateStatusStrip(); setupPolling();
     if (sessionStorage.getItem("sv_admin_logged") === "1") { document.getElementById("loginScreen").style.display = "none"; updateApiBadge(); renderOrders(); refreshFromApi(true); }
   </script>
 </body>
