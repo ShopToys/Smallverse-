@@ -283,6 +283,8 @@
           <button type="button" class="nav-sub-item" onclick="openCatalogPage('Blokees - Anime', 'anime', 'blokees')">Anime</button>
         </div>
       </div>
+      <button type="button" class="nav-item" onclick="closeMenu();openTrackModal('code')">📦 Tra cứu đơn hàng</button>
+      <button type="button" class="nav-item" onclick="closeMenu();openMyOrdersMenu()">🧾 Đơn hàng của bạn</button>
     </nav>
   </aside>
 
@@ -305,7 +307,7 @@
       </div>
       <div class="hdr-actions">
         <button type="button" class="bxh-btn" onclick="openBXH()">🏆 BXH</button>
-        <button type="button" class="ord-hdr-btn" onclick="openTrackModal()">📦 Tra cứu</button>
+        
         <div class="header-center-logo" aria-hidden="true">
           <img src="AutoAndDecep.jpg" alt="Autobot & Decepticon Logo" onerror="this.style.display='none'"/>
         </div>
@@ -771,7 +773,22 @@
       document.getElementById("orderModal").classList.remove("open");
       startDepositFlow(payload);
     }
-    function openTrackModal() { document.getElementById("trackResult").style.display = "none"; switchTrackTab("code"); document.getElementById("trackModal").classList.add("open"); }
+    function openTrackModal(tab) {
+      document.getElementById("trackResult").style.display = "none";
+      switchTrackTab(tab || "code");
+      document.getElementById("trackModal").classList.add("open");
+    }
+    function openMyOrdersMenu() {
+      var acc = getCustomerAcc();
+      if (!acc || !acc.user) {
+        openTrackModal("code");
+        var res = document.getElementById("trackResult");
+        res.style.display = "block";
+        res.innerHTML = "🔒 Bạn chưa đăng nhập tài khoản. Hãy nhập <b>Mã đơn + 4 số cuối SĐT</b> để tra cứu, hoặc mở <b>Đặt hàng → TK / MK</b> để đăng nhập xem đơn gắn với tài khoản.";
+        return;
+      }
+      openTrackModal("mine");
+    }
     var currentDetailOrder = null;
     var ORDER_FLOW = [
       { key: "pending", label: "Mới đặt (chờ cọc 200k)" },
@@ -931,8 +948,17 @@
       var minePane = document.getElementById("trackMinePane"); minePane.style.display = mode === "mine" ? "block" : "none";
       document.getElementById("trackResult").style.display = "none";
       if (mode === "mine") {
+        var acc = getCustomerAcc();
         var list = getLocalOrders();
-        minePane.innerHTML = list.length ? list.map(function(o){
+        var accPhone = acc && acc.phone ? String(acc.phone).replace(/\D/g, "") : "";
+        if (accPhone) {
+          var matched = list.filter(function(o){ return String(o.phone || "").replace(/\D/g, "") === accPhone; });
+          if (matched.length) list = matched;
+        }
+        var accHeader = acc && acc.user
+          ? "<div class='acc-bar'><span>👤 Tài khoản: <b>" + acc.user + "</b></span><button type='button' onclick='logoutCustomer();switchTrackTab("mine")'>Đăng xuất</button></div>"
+          : "<div class='acc-bar'><span>Đang xem đơn lưu trên máy</span><button type='button' onclick='document.getElementById("trackModal").classList.remove("open");document.getElementById("orderModal").classList.add("open");toggleAccountBox()'>Đăng nhập TK</button></div>";
+        minePane.innerHTML = accHeader + (list.length ? list.map(function(o){
           var st = ORDER_STATUS_MAP[o.status] || ORDER_STATUS_MAP.pending;
           var safeCode = String(o.code || "").replace(/'/g, "");
           return "<div class='mine-card' onclick=\"openOrderDetailFromCode('" + safeCode + "')\">" +
