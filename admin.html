@@ -186,6 +186,29 @@
     }
     .api-pill.live { background: #dcfce7; color: #166534; }
 
+.act-delete { background: #dc2626; }
+    .status-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: #fff; border: 1px solid #ede5dc; border-radius: 14px; padding: 9px 12px;
+      margin-bottom: 10px; font-size: 12px; font-weight: 700;
+    }
+    .status-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill-btn {
+      border: 1px solid #e5dcd2; background: #faf7f2; color: #2c221e; border-radius: 99px;
+      padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn.on { background: #dcfce7; border-color: #86efac; color: #166534; }
+    .confirm-box {
+      display: none; margin-top: 10px; background: #fef2f2; border: 1px solid #fecaca;
+      border-radius: 12px; padding: 12px;
+    }
+    .confirm-box.open { display: block; }
+    .confirm-box p { font-size: 13px; font-weight: 700; color: #991b1b; margin-bottom: 8px; }
+    .confirm-row { display: flex; gap: 8px; }
+    .confirm-row button { flex: 1; padding: 9px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
+    .c-yes { background: #dc2626; color: #fff; }
+    .c-no { background: #fff; color: #2c221e; border: 1px solid #e5dcd2 !important; }
+
     /* Bottom Bar */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fffcf8;
@@ -238,6 +261,14 @@
 
   <main class="container">
     <div id="apiStatus" class="api-pill">⚡ Chưa nối Google Sheet/Supabase — Đang chạy chế độ test</div>
+    <div class="status-strip">
+      <div class="status-pills">
+        <button type="button" id="pillSound" class="pill-btn" onclick="toggleSound()">🔊 Chuông: Bật</button>
+        <button type="button" id="pillNotif" class="pill-btn" onclick="enableNotify()">🖥️ Thông báo PC: Chưa bật</button>
+        <button type="button" id="pillPoll" class="pill-btn on" onclick="toggleAutoPoll()">⏱ Tự động quét: 15s</button>
+      </div>
+      <span id="pollState" style="color:#78716c">Chờ đồng bộ</span>
+    </div>
 
     <!-- Stats -->
     <div class="stats">
@@ -295,7 +326,15 @@
         <button class="act-btn act-pack" onclick="updateStatus('packed')">📦 Đã gói hàng</button>
         <button class="act-btn act-ship" onclick="updateStatus('shipped')">🚚 Đã vận chuyển</button>
         <button class="act-btn act-done full" onclick="updateStatus('delivered')">✅ Hoàn tất giao hàng</button>
-        <button class="act-btn act-cancel full" onclick="updateStatus('cancelled')">✕ Hủy đơn</button>
+        <button class="act-btn act-cancel" onclick="cancelOrderFromModal()">✕ Hủy đơn</button>
+        <button class="act-btn act-delete" onclick="askDeleteOrder()">🗑 Xóa đơn</button>
+      </div>
+      <div id="confirmBox" class="confirm-box">
+        <p id="confirmText">Xác nhận xóa đơn?</p>
+        <div class="confirm-row">
+          <button class="c-yes" id="confirmYesBtn">Xác nhận</button>
+          <button class="c-no" onclick="closeConfirmBox()">Không</button>
+        </div>
       </div>
     </div>
   </div>
@@ -699,11 +738,238 @@
       }
     }
 
+
+    let audioCtx = null;
+    let soundEnabled = localStorage.getItem("sv_admin_sound") !== "0";
+    let autoPollEnabled = localStorage.getItem("sv_admin_poll") !== "0";
+    let pollTimer = null;
+    let seenOrderCodes = new Set();
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+      } catch (e) {}
+    }
+    document.addEventListener("pointerdown", unlockAudio, { passive: true });
+
+    function toggleSound() {
+      unlockAudio();
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("sv_admin_sound", soundEnabled ? "1" : "0");
+      updateStatusStrip();
+      if (soundEnabled) playBeep();
+    }
+
+    function toggleAutoPoll() {
+      autoPollEnabled = !autoPollEnabled;
+      localStorage.setItem("sv_admin_poll", autoPollEnabled ? "1" : "0");
+      updateStatusStrip();
+      setupPolling();
+    }
+
+    function updateStatusStrip() {
+      const pSound = document.getElementById("pillSound");
+      const pNotif = document.getElementById("pillNotif");
+      const pPoll = document.getElementById("pillPoll");
+      if (pSound) {
+        pSound.textContent = soundEnabled ? "🔊 Chuông: Bật" : "🔇 Chuông: Tắt";
+        pSound.classList.toggle("on", soundEnabled);
+      }
+      if (pNotif) {
+        const granted = ("Notification" in window) && Notification.permission === "granted";
+        pNotif.textContent = granted ? "🖥️ Thông báo PC: Đã bật" : "🖥️ Thông báo PC: Bật";
+        pNotif.classList.toggle("on", granted);
+      }
+      if (pPoll) {
+        pPoll.textContent = autoPollEnabled ? "⏱ Tự động quét: 15s" : "⏸ Tự động quét: Tắt";
+        pPoll.classList.toggle("on", autoPollEnabled);
+      }
+    }
+
+    // Chuông lớn hơn: 3 nhịp chuông kép dùng Web Audio API
+    function playBeep() {
+      if (!soundEnabled) return;
+      try {
+        unlockAudio();
+        const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = [880, 1174.66, 880, 1174.66, 1318.51, 1567.98];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.45, now + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.15);
+        });
+      } catch (e) {}
+    }
+
+    // Thông báo thẳng trên máy tính kể cả khi đang ở tab khác
+    function fireBrowserNotify(order) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const n = new Notification("🛒 Đơn mới Smallverse: " + order.code, {
+          body: (order.name || "Khách") + " • " + fmt(order.total) + (order.items ? "\n" + order.items : ""),
+          tag: "sv-order-" + order.code,
+          renotify: true,
+          requireInteraction: document.hidden
+        });
+        n.onclick = function() {
+          window.focus();
+          openOrder(order.code);
+          n.close();
+        };
+      } catch (e) {}
+    }
+
+    // Tự động dọn đơn đã hủy quá 7 ngày trên máy
+    function pruneOldCancelledOrders() {
+      const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const before = orders.length;
+      orders = orders.filter(o => {
+        if (o.status !== "cancelled") return true;
+        const ts = o.updatedAt || o.createdAt || 0;
+        if (!ts) return true;
+        return (now - ts) < sevenDaysMs;
+      });
+      if (orders.length !== before) saveOrders();
+    }
+
+    function openConfirmBox(text, onYes) {
+      const box = document.getElementById("confirmBox");
+      const txt = document.getElementById("confirmText");
+      const yesBtn = document.getElementById("confirmYesBtn");
+      if (!box || !txt || !yesBtn) return;
+      txt.textContent = text;
+      yesBtn.onclick = () => { closeConfirmBox(); onYes(); };
+      box.classList.add("open");
+    }
+    function closeConfirmBox() {
+      const box = document.getElementById("confirmBox");
+      if (box) box.classList.remove("open");
+    }
+
+    // Ghi đè cancelOrderFromModal & deleteOrderLocalFromModal để dùng hộp xác nhận inline + gọi API deleteOrder
+    cancelOrderFromModal = function() {
+      if (!activeCode) return;
+      const o = orders.find(x => x.code === activeCode);
+      if (!o) return;
+      openConfirmBox("Xác nhận hủy đơn " + o.code + "?", async () => {
+        o.status = "cancelled";
+        o.updatedAt = Date.now();
+        o.unread = false;
+        saveOrders();
+        if (apiUrl) {
+          try {
+            await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "updateStatus", code: o.code, status: "cancelled" })
+            });
+          } catch (e) {}
+        }
+        closeOrderModal();
+        renderOrders();
+        showToast("✕ Đã hủy đơn " + o.code);
+      });
+    };
+
+    deleteOrderLocalFromModal = function() {
+      if (!activeCode) return;
+      const code = activeCode;
+      openConfirmBox("Xóa vĩnh viễn đơn " + code + " khỏi máy & Sheet?", async () => {
+        orders = orders.filter(x => x.code !== code);
+        saveOrders();
+        try {
+          const mine = JSON.parse(localStorage.getItem("sv_my_orders") || "[]").filter(x => x.code !== code);
+          localStorage.setItem("sv_my_orders", JSON.stringify(mine));
+        } catch (e) {}
+        if (apiUrl) {
+          try {
+            await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "deleteOrder", code: code })
+            });
+          } catch (e) {}
+        }
+        closeOrderModal();
+        renderOrders();
+        showToast("🗑 Đã xóa đơn " + code);
+      });
+    };
+
+    // Nâng cấp refreshFromApi để phát hiện đơn mới, kêu chuông lớn & bắn thông báo PC
+    const _origRefreshFromApi = refreshFromApi;
+    refreshFromApi = async function(silent = false) {
+      const stateEl = document.getElementById("pollState");
+      if (!apiUrl) {
+        if (!silent) showToast("Chưa gắn URL API — đang dùng dữ liệu test.");
+        if (stateEl) stateEl.textContent = "Chế độ Demo";
+        return;
+      }
+      try {
+        const res = await fetch(apiUrl + (apiUrl.includes("?") ? "&" : "?") + "action=listOrders&t=" + Date.now());
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          const prevCodes = new Set(orders.map(o => o.code));
+          const newOrders = data.filter(o => o && o.code && !prevCodes.has(o.code) && !seenOrderCodes.has(o.code));
+          orders = data.map(o => Object.assign({ createdAt: Date.now() }, o));
+          pruneOldCancelledOrders();
+          saveOrders();
+          renderOrders();
+          if (newOrders.length > 0) {
+            newOrders.forEach(no => {
+              seenOrderCodes.add(no.code);
+              no.unread = true;
+              playBeep();
+              fireBrowserNotify(no);
+              showToast("🔔 ĐƠN MỚI: " + no.code + " (" + fmt(no.total) + ")", true);
+            });
+            document.title = "🔴 (" + newOrders.length + ") SV Admin | Đơn mới!";
+          } else if (!document.hidden) {
+            document.title = "Smallverse Admin | Quản Lý Đơn Hàng";
+          }
+          if (stateEl) stateEl.textContent = "Cập nhật " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          if (!silent) showToast("🔄 Đã đồng bộ " + orders.length + " đơn hàng.");
+        }
+      } catch (e) {
+        if (stateEl) stateEl.textContent = "Lỗi kết nối API";
+        if (!silent) showToast("⚠️ Không tải được dữ liệu từ API.");
+      }
+    };
+
+    function setupPolling() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (!autoPollEnabled || !apiUrl) return;
+      pollTimer = setInterval(() => refreshFromApi(true), 15000);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        document.title = "Smallverse Admin | Quản Lý Đơn Hàng";
+        refreshFromApi(true);
+      }
+    });
+
     loadOrders();
+    pruneOldCancelledOrders();
+    orders.forEach(o => { if (o && o.code) seenOrderCodes.add(o.code); });
+    updateStatusStrip();
+    setupPolling();
     if (sessionStorage.getItem("sv_admin_logged") === "1") {
       document.getElementById("loginScreen").style.display = "none";
       updateApiBadge();
       renderOrders();
+      refreshFromApi(true);
     }
   </script>
 </body>
