@@ -482,6 +482,9 @@
 
     var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSxsphRJ9PPn7P586TSqG5XSljsra3ezd9k80RjbtvZ9YsZaArgFC6RCONv7_zfbUQgCwPFhVPESkUj/pub?output=csv";
     var BXH_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSvUAhCCbAMianpXNNvwZYwBGNszvHW2JBshaKWQJzWlV1aK1V_URW1heZoEgwQx77j_2PEzOPAssdk/pub?gid=0&single=true&output=csv";
+    var MEMBER_CSV_URL=localStorage.getItem("sv_member_csv_url")||"https://docs.google.com/spreadsheets/d/e/2PACX-1vQxF3AbVmh7MUmOUAqupYHsy6Z8rggMxqwx0-wLJu7yAj4CJTAVdokDjcpGqJG5TbTu11040V1y6rWI/pub?output=csv";
+    var MEMBER_MAP={};
+    var currentMemberAuth={approved:false,tier:""};
     var ORDER_API_URL=localStorage.getItem("sv_order_api")||"https://script.google.com/macros/s/AKfycbzpXSi-wsGZRkEB8T0dfJSN9HrMCLM_dXX-BozjPpHUFx5nF6YILHXdX8vbgKvpOlQ/exec";
     var curCat="Tất cả", ZALO="0559422866", sIdx=0, sT;
     var menuFilterKw="", menuFilterLabel="", currentPage="home", currentOrderItem=null, currentDetailOrder=null;
@@ -609,7 +612,14 @@
       document.getElementById("mStk").innerText=pre?"● Pre-order":(q>0?`● Còn hàng (${q})`:"● Tạm hết hàng");
       var etaEl=document.getElementById("mEta"),shipTxt=formatShipLabel(p);if(etaEl){etaEl.style.display=shipTxt?"inline-block":"none";etaEl.textContent=shipTxt;}
       document.getElementById("mPrc").innerText=fmt(p.price);
-      var mm=document.getElementById("mMem");if(mp>0){mm.style.display="inline-block";mm.innerText=`★ Member: ${fmt(mp)}`;}else{mm.style.display="none";}
+      var mm=document.getElementById("mMem");
+      if(mp>0&&mp<Number(p.price)){
+        mm.style.display="inline-block";
+        mm.innerText=currentMemberAuth.approved?("★ Đã mở quyền "+(currentMemberAuth.tier||"Member")+": "+fmt(mp)):("★ Member: "+fmt(mp)+" (cần cấp quyền trên Sheet)");
+      }else if(mp>0){
+        mm.style.display="inline-block";
+        mm.innerText=`★ Member: ${fmt(mp)}`;
+      }else{mm.style.display="none";}
       document.getElementById("mDsc").innerText=p.desc||"";
       var canOrder=pre||q>0;
       document.getElementById("buyBtn").style.display=canOrder?"block":"none";
@@ -640,15 +650,82 @@
     function saveCustomerUsers(m){try{localStorage.setItem("sv_customer_users",JSON.stringify(m||{}));}catch(e){}}
     function getCustomerAcc(){try{return JSON.parse(localStorage.getItem("sv_customer_acc")||"null");}catch(e){return null;}}
 
+    function isTruthyFlag(v){
+      var s=String(v||"").trim().toUpperCase();
+      return s==="TRUE"||s==="1"||s==="YES"||s==="ACTIVE"||s==="ON";
+    }
+    function parseMembersCSV(t){
+      var rows=parseCSVRows(t);
+      if(rows.length<2)return{};
+      var h=rows[0].map(function(x){return x.toLowerCase().trim();});
+      var map={};
+      rows.slice(1).forEach(function(c){
+        var o={};
+        h.forEach(function(k,i){o[k]=(c[i]||"").trim();});
+        var acc=(o["account"]||o["user"]||o["tk"]||o["phone"]||o["email"]||"").toLowerCase();
+        if(!acc)return;
+        map[acc]={
+          account:acc,
+          pass:o["password"]||o["pass"]||o["pin"]||"",
+          tier:o["tier"]||o["rank"]||"Member",
+          enabled:isTruthyFlag(o["member_enabled"]||o["enabled"]||o["approved"]||o["status"])
+        };
+      });
+      return map;
+    }
+    async function loadMembersSheet(){
+      if(!MEMBER_CSV_URL)return;
+      try{
+        var u=MEMBER_CSV_URL+(MEMBER_CSV_URL.indexOf("?")>=0?"&":"?")+"t="+Date.now();
+        var r=await fetch(u);
+        if(!r.ok)return;
+        MEMBER_MAP=parseMembersCSV(await r.text());
+        syncMemberPermissionForCurrentUser();
+      }catch(e){}
+    }
+    function syncMemberPermissionForCurrentUser(){
+      var acc=getCustomerAcc();
+      if(!acc||!acc.user){
+        currentMemberAuth={approved:false,tier:""};
+        syncAccountBadges();
+        return;
+      }
+      var rec=MEMBER_MAP[String(acc.user).trim().toLowerCase()];
+      currentMemberAuth=rec?{approved:!!rec.enabled,tier:rec.tier||"Member"}:{approved:false,tier:""};
+      syncAccountBadges();
+      renderOrderSummary();
+    }
+    async function pushMemberToSheet(account,pass,name,phone){
+      if(!ORDER_API_URL)return;
+      try{
+        await fetch(ORDER_API_URL,{
+          method:"POST",
+          headers:{"Content-Type":"text/plain;charset=utf-8"},
+          body:JSON.stringify({
+            action:"registerMember",
+            account:account,
+            pass:pass,
+            name:name||"",
+            phone:phone||"",
+            member_enabled:"FALSE"
+          })
+        });
+      }catch(e){}
+    }
+
     function syncAccountBadges(){
       var acc=getCustomerAcc();
       var hdrBtn=document.getElementById("hdrAccBtn");
       var mainTxt=document.getElementById("mainAccText");
       if(hdrBtn){
-        hdrBtn.textContent=(acc&&acc.user)?("👤 "+acc.user):"🔐 Tạo TK";
+        hdrBtn.textContent=(acc&&acc.user)?("👤 "+acc.user+(currentMemberAuth.approved?" · MEM":"")):"🔐 Tạo TK";
       }
       if(mainTxt){
-        mainTxt.textContent=(acc&&acc.user)?("Đang đăng nhập: "+acc.user):"Chưa đăng nhập tài khoản";
+        if(acc&&acc.user){
+          mainTxt.textContent="Đang đăng nhập: "+acc.user+(currentMemberAuth.approved?(" (Đã mở quyền "+(currentMemberAuth.tier||"Member")+")"):" (Chưa cấp quyền Member)");
+        }else{
+          mainTxt.textContent="Chưa đăng nhập tài khoản";
+        }
       }
     }
 
@@ -702,15 +779,19 @@
       users[k]=users[k]||{user:u,pass:p,name:"",phone:"",address:""};
       saveCustomerUsers(users);
       localStorage.setItem("sv_customer_acc",JSON.stringify(users[k]));
+      if(mainAccMode==="register"){
+        pushMemberToSheet(u,p,"","");
+      }
+      syncMemberPermissionForCurrentUser();
       msg.className="mem-msg mem-ok";
-      msg.textContent=mainAccMode==="register"?"✅ Đã tạo tài khoản và đăng nhập!":"✅ Đăng nhập thành công!";
-      syncAccountBadges();
+      msg.textContent=mainAccMode==="register"?"✅ Đã tạo TK & gửi lên Sheet chờ duyệt Member!":("✅ Đăng nhập thành công!"+(currentMemberAuth.approved?" Đã mở quyền Member!":""));
       refreshCustomerUI();
       setTimeout(()=>{document.getElementById("accountModal").classList.remove("open");},450);
     }
 
     function logoutMainAccount(){
       localStorage.removeItem("sv_customer_acc");
+      currentMemberAuth={approved:false,tier:""};
       var msg=document.getElementById("mainAccMsg");
       msg.className="mem-msg";
       msg.textContent="Đã đăng xuất tài khoản.";
@@ -735,13 +816,25 @@
       if(users[k]&&users[k].pass!==p){msg.className="mem-msg mem-err";msg.textContent="Sai mật khẩu.";return;}
       users[k]=users[k]||{user:u,pass:p,name:document.getElementById("ordName").value.trim(),phone:document.getElementById("ordPhone").value.trim(),address:document.getElementById("ordAddress").value.trim()};
       saveCustomerUsers(users);localStorage.setItem("sv_customer_acc",JSON.stringify(users[k]));
-      msg.className="mem-msg mem-ok";msg.textContent="✅ Thành công!";refreshCustomerUI();renderOrderSummary();
+      if(accMode==="register"){
+        pushMemberToSheet(u,p,users[k].name,users[k].phone);
+      }
+      syncMemberPermissionForCurrentUser();
+      msg.className="mem-msg mem-ok";msg.textContent=accMode==="register"?"✅ Đã tạo TK & gửi lên Sheet chờ duyệt!":(currentMemberAuth.approved?"✅ Thành công! Đã mở quyền Member.":"✅ Thành công!");
+      refreshCustomerUI();renderOrderSummary();
       setTimeout(()=>{document.getElementById("accBox").style.display="none";},400);
     }
-    function logoutCustomer(){localStorage.removeItem("sv_customer_acc");document.getElementById("accBox").style.display="none";refreshCustomerUI();renderOrderSummary();}
+    function logoutCustomer(){localStorage.removeItem("sv_customer_acc");currentMemberAuth={approved:false,tier:""};document.getElementById("accBox").style.display="none";refreshCustomerUI();renderOrderSummary();}
 
     function getRenderedMemberCodes(){try{JSON.parse(localStorage.getItem("sv_rendered_member_codes")||"[]").forEach(c=>renderedMemberCodes.add(String(c||"").toUpperCase()));}catch(e){}return renderedMemberCodes;}
-    function getEffectiveOrderPrice(p){if(!p)return 0;var base=Number(p.price)||0,mem=Number(p.memberPrice)||0;return(appliedMemberCode&&mem>0&&mem<base)?mem:base;}
+    function getEffectiveOrderPrice(p){
+      if(!p)return 0;
+      var base=Number(p.price)||0,mem=Number(p.memberPrice)||0;
+      if(!(mem>0&&mem<base))return base;
+      if(currentMemberAuth&&currentMemberAuth.approved)return mem;
+      if(appliedMemberCode)return mem;
+      return base;
+    }
     function onMemberCodeInput(){
       var inp=document.getElementById("memberCodeInput"),badge=document.getElementById("memberCodeBadge"),msg=document.getElementById("memberCodeMsg");
       var code=inp.value.trim().toUpperCase(),rendered=getRenderedMemberCodes();
@@ -759,7 +852,10 @@
       var el=document.getElementById("ordSummary");if(!el||!currentOrderItem)return;
       var p=currentOrderItem,eff=getEffectiveOrderPrice(p);
       var line="<b>Sản phẩm:</b> "+p.name+"<br><b>Giá bán:</b> "+fmt(p.price);
-      if(appliedMemberCode&&eff<Number(p.price))line+=" → <b style='color:#15803d'>Member ("+appliedMemberCode+"): "+fmt(eff)+"</b>";
+      if(eff<Number(p.price)){
+        var tag=currentMemberAuth.approved?(currentMemberAuth.tier||"Member"):appliedMemberCode;
+        line+=" → <b style='color:#15803d'>Member ("+tag+"): "+fmt(eff)+"</b>";
+      }
       line+="<br><b>Cọc giữ đơn:</b> 200.000đ (QR 3 phút)";el.innerHTML=line;
     }
     function openOrderModalFromCurrent(){
@@ -874,6 +970,7 @@
 
     syncAccountBadges();
     start(ITEMS);renderBXH(BXH_DATA);
+    loadMembersSheet();
     if(SHEET_CSV_URL){fetch(SHEET_CSV_URL+(SHEET_CSV_URL.includes("?")?"&":"?")+"t="+Date.now()).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;var p=csv(t);if(p&&p.length)start(p);}).catch(()=>{});}
     if(BXH_CSV_URL){fetch(BXH_CSV_URL+(BXH_CSV_URL.includes("?")?"&":"?")+"t="+Date.now()).then(r=>r.ok?r.text():"").then(t=>{if(!t)return;var rows=parseCSVRows(t);if(rows.length>1){var list=rows.slice(1).map((c,i)=>{var name=(c[0]||"").trim();if(!name)return null;return{name:name,total:Number(String(c[1]||"0").replace(/[^\d]/g,""))||0,orders:Number(String(c[2]||"0").replace(/[^\d]/g,""))||0,tier:(c[3]||("Top "+(i+1))).trim()};}).filter(Boolean);if(list.length){BXH_DATA=list;renderBXH(BXH_DATA);}}}).catch(()=>{});}
   </script>
