@@ -874,19 +874,33 @@
       return ["deposited","paid","packed","shipped","delivered"].indexOf(String(st||"").toLowerCase()) >= 0;
     }
 
-    function openPaymentSuccessModal(order, statusKey){
+    function isServerConfirmedDeposit(d){
+      if(!d || d.ok === false) return false;
+      var st = String(d.status || "").toLowerCase();
+      if(st === "cancelled") return false;
+      var flagTrue = (d.depositPaid === true || String(d.depositPaid).toLowerCase() === "true");
+      var paidAmt = Number(d.depositPaidAmount || d.depositAmount || 0);
+      var reqAmt = Number(d.depositRequired || DEPOSIT_AMOUNT || 200000);
+      return flagTrue || isPaidDepositStatus(st) || (paidAmt > 0 && paidAmt >= reqAmt);
+    }
+
+    function openPaymentSuccessModal(order, statusKey, serverData){
       if(!order || !order.code) return;
-      var st = statusKey || "deposited";
-      order.depositPaid = true;
-      order.status = st;
-      mergeOrderToLocal(order);
+      var st = isPaidDepositStatus(statusKey) ? statusKey : "deposited";
+      var merged = Object.assign({}, order, serverData || {}, {
+        code: order.code,
+        depositPaid: true,
+        status: st
+      });
+      mergeOrderToLocal(merged);
       closeDepositModal();
-      openOrderDetailFromCode(order.code);
+      renderOrderDetailModal(merged);
       var headEl = document.getElementById("odHead");
-      if(headEl){
+      if(headEl && !headEl.querySelector(".sv-paid-banner")){
         var banner = document.createElement("div");
+        banner.className = "sv-paid-banner";
         banner.style.cssText = "width:100%;background:#dcfce7;border:1px solid #86efac;color:#166534;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:800;margin-bottom:4px";
-        banner.innerHTML = "✅ Thanh toán thành công — Đơn bạn đang được chuẩn bị!";
+        banner.innerHTML = "✅ Đã cọc thành công 200.000đ — Đơn hàng đang được chuẩn bị!";
         headEl.insertBefore(banner, headEl.firstChild);
       }
     }
@@ -894,26 +908,34 @@
     async function checkDepositNow(fromTabReturn){
       var order=currentDepositOrder;
       if(!order||!ORDER_API_URL)return;
+      var depModal=document.getElementById("depositModal");
+      if(!depModal || !depModal.classList.contains("open"))return;
       var statusEl=document.getElementById("depStatus");
       if(statusEl) statusEl.innerHTML = fromTabReturn ? "🔄 Đang xác nhận giao dịch sau khi quay lại..." : "🔄 Đang kiểm tra giao dịch...";
       try{
-        var p4=String(order.phone||"").slice(-4);
+        var p4=String(order.phone||"").replace(/\D/g,"").slice(-4);
         var r=await fetch(ORDER_API_URL+(ORDER_API_URL.includes("?")?"&":"?")+"action=trackOrder&code="+encodeURIComponent(order.code)+"&phone4="+encodeURIComponent(p4)+"&t="+Date.now(),{cache:"no-store"});
         var d=await r.json();
         var apiStatus = d && d.status ? String(d.status).toLowerCase() : "";
-        var isDepFlag = (d && (d.depositPaid === true || String(d.depositPaid).toLowerCase() === "true")); if(d && (isDepFlag || isPaidDepositStatus(apiStatus))){
+        if(isServerConfirmedDeposit(d)){
           clearInterval(depositPollTimer);
           clearInterval(depositCountTimer);
           var finalSt = isPaidDepositStatus(apiStatus) ? apiStatus : "deposited";
           if(depositSuccessShownFor !== order.code){
             depositSuccessShownFor = order.code;
-            openPaymentSuccessModal(order, finalSt);
+            openPaymentSuccessModal(order, finalSt, d);
           }
         }else if(statusEl){
-          statusEl.innerHTML="⏳ Chưa thấy khớp. Chuyển đúng <b>200.000đ</b> nội dung <b>"+order.code+"</b>.";
+          if(apiStatus === "cancelled"){
+            clearInterval(depositPollTimer);
+            clearInterval(depositCountTimer);
+            statusEl.innerHTML="✕ Đơn hàng đã bị hủy.";
+          }else{
+            statusEl.innerHTML="⏳ Chưa nhận được cọc. Vui lòng chuyển đúng <b>200.000đ</b> nội dung <b>"+order.code+"</b>.";
+          }
         }
       }catch(e){
-        if(statusEl) statusEl.innerHTML="⚠️ Chưa kiểm tra được lúc này.";
+        if(statusEl) statusEl.innerHTML="⚠️ Chưa kiểm tra được lúc này, đang giữ màn hình QR.";
       }
     }
 
@@ -998,10 +1020,15 @@
     function copyOrderCodeDetail(){if(currentDetailOrder&&navigator.clipboard)navigator.clipboard.writeText(currentDetailOrder.code);}
     function openDepositFromDetail(){if(!currentDetailOrder)return;document.getElementById("orderDetailModal").classList.remove("open");startDepositFlow(currentDetailOrder);}
     async function openOrderDetailFromCode(code){
-      var local=getLocalOrders().find(o=>String(o.code||"").toUpperCase()===String(code||"").toUpperCase())||{code:code,status:"pending"};
+      var local=getLocalOrders().find(o=>String(o.code||"").toUpperCase()===String(code||"").toUpperCase())||{code:code,status:"awaiting_deposit",depositPaid:false};
       renderOrderDetailModal(local);
       var remote=await fetchOrderFromServer(code,String(local.phone||"").replace(/\D/g,"").slice(-4));
-      if(remote&&remote.code){var m=Object.assign({},local,remote);mergeOrderToLocal(m);renderOrderDetailModal(m);}
+      if(remote&&remote.code){
+        var confirmed=isServerConfirmedDeposit(remote);
+        var m=Object.assign({},local,remote,{depositPaid:confirmed});
+        mergeOrderToLocal(m);
+        renderOrderDetailModal(m);
+      }
     }
     async function refreshCurrentOrderDetail(){if(currentDetailOrder)await openOrderDetailFromCode(currentDetailOrder.code);}
     async function doTrackOrder(){
