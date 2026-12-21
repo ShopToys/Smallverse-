@@ -401,9 +401,9 @@
       <div id="depTimer" class="dep-timer">03:00</div>
       <div class="dep-qr-wrap"><img id="depQr" src="" alt="Mã QR cọc 200k"/></div>
       <div class="dep-info">
-        <b>Ngân hàng:</b> TPBank (TPB)<br>
-        <b>STK:</b> 88101032009<br>
-        <b>Chủ TK:</b> TRAN HUYNH PHUOC THINH<br>
+        <b>Ngân hàng:</b> MBBank (MB)<br>
+        <b>STK:</b> 0369554449<br>
+        <b>Chủ TK:</b> NGUYEN HONG NGOC<br>
         <b>Mã đơn:</b> <span id="depCode"></span><br>
         <b>Số tiền cọc:</b> 200.000đ<br>
         <b>Nội dung CK:</b> <span id="depMemo"></span>
@@ -489,7 +489,7 @@
     var curCat="Tất cả", ZALO="0559422866", sIdx=0, sT;
     var menuFilterKw="", menuFilterLabel="", currentPage="home", currentOrderItem=null, currentDetailOrder=null;
     var accMode="login", mainAccMode="register", appliedMemberCode="", renderedMemberCodes=new Set();
-    var VIETQR_CFG={bankId:"TPB",accountNo:"88101032009",accountName:"TRAN HUYNH PHUOC THINH"}, DEPOSIT_AMOUNT=200000;
+    var VIETQR_CFG={bankId:"MB",accountNo:"0369554449",accountName:"NGUYEN HONG NGOC"}, DEPOSIT_AMOUNT=200000;
     var depositPollTimer=null, depositCountTimer=null, currentDepositOrder=null;
 
     var POLICIES={
@@ -864,9 +864,9 @@
       document.getElementById("modal").classList.remove("open");document.getElementById("orderModal").classList.add("open");
     }
 
-    function buildDepositQrUrl(code,amount){return"https://img.vietqr.io/image/"+VIETQR_CFG.bankId+"-"+VIETQR_CFG.accountNo+"-compact2.png?amount="+(Number(amount)||DEPOSIT_AMOUNT)+"&addInfo="+encodeURIComponent("SV "+code)+"&accountName="+encodeURIComponent(VIETQR_CFG.accountName);}
+    function buildDepositQrUrl(code,amount){return"https://img.vietqr.io/image/"+VIETQR_CFG.bankId+"-"+VIETQR_CFG.accountNo+"-compact2.png?amount="+(Number(amount)||DEPOSIT_AMOUNT)+"&addInfo="+encodeURIComponent(code)+"&accountName="+encodeURIComponent(VIETQR_CFG.accountName);}
     function closeDepositModal(){clearInterval(depositPollTimer);clearInterval(depositCountTimer);document.getElementById("depositModal").classList.remove("open");}
-    function copyDepositMemo(){if(!currentDepositOrder)return;var m="SV "+currentDepositOrder.code;if(navigator.clipboard)navigator.clipboard.writeText(m);alert("Đã copy nội dung: "+m);}
+    function copyDepositMemo(){if(!currentDepositOrder)return;var m=currentDepositOrder.code;if(navigator.clipboard)navigator.clipboard.writeText(m);alert("Đã copy nội dung: "+m);}
     var depositLeftTab = false;
     var depositSuccessShownFor = "";
 
@@ -910,7 +910,7 @@
             openPaymentSuccessModal(order, finalSt);
           }
         }else if(statusEl){
-          statusEl.innerHTML="⏳ Chưa thấy khớp. Chuyển đúng <b>200.000đ</b> nội dung <b>SV "+order.code+"</b>.";
+          statusEl.innerHTML="⏳ Chưa thấy khớp. Chuyển đúng <b>200.000đ</b> nội dung <b>"+order.code+"</b>.";
         }
       }catch(e){
         if(statusEl) statusEl.innerHTML="⚠️ Chưa kiểm tra được lúc này.";
@@ -925,7 +925,7 @@
       clearInterval(depositCountTimer);
       var left=180;
       document.getElementById("depCode").textContent=order.code;
-      document.getElementById("depMemo").textContent="SV "+order.code;
+      document.getElementById("depMemo").textContent=order.code;
       document.getElementById("depQr").src=buildDepositQrUrl(order.code,DEPOSIT_AMOUNT);
       document.getElementById("depStatus").innerHTML="⏳ Đang chờ chuyển khoản cọc <b>200.000đ</b>...";
       document.getElementById("depositModal").classList.add("open");
