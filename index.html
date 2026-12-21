@@ -877,11 +877,14 @@
     function isServerConfirmedDeposit(d){
       if(!d || d.ok === false) return false;
       var st = String(d.status || "").toLowerCase();
-      if(st === "cancelled") return false;
+      if(!st || st === "cancelled" || st === "pending" || st === "awaiting_deposit" || st === "deposit_pending_verify") return false;
       var flagTrue = (d.depositPaid === true || String(d.depositPaid).toLowerCase() === "true");
       var paidAmt = Number(d.depositPaidAmount || d.depositAmount || 0);
       var reqAmt = Number(d.depositRequired || DEPOSIT_AMOUNT || 200000);
-      return flagTrue || isPaidDepositStatus(st) || (paidAmt > 0 && paidAmt >= reqAmt);
+      var txId = String(d.tx_id || d.txId || d.transactionId || d.sepayId || "").trim();
+      var paidAt = String(d.paidAt || d.depositedAt || "").trim();
+      var hasProof = Boolean(txId || paidAt || paidAmt >= reqAmt);
+      return (flagTrue && hasProof) || (isPaidDepositStatus(st) && hasProof);
     }
 
     function openPaymentSuccessModal(order, statusKey, serverData){
@@ -997,7 +1000,10 @@
     }
     function renderOrderDetailModal(order){
       currentDetailOrder=order;var stKey=order.status||"pending",st=ORDER_STATUS_MAP[stKey]||ORDER_STATUS_MAP.pending;
-      document.getElementById("odHead").innerHTML=`<b style="font-size:15px;color:#2c221e">${order.code||""}</b><span class="ord-badge ${st.cls}">${st.text}</span>`;
+      var headEl=document.getElementById("odHead");
+      var prevBanner=headEl?headEl.querySelector(".sv-paid-banner"):null;
+      headEl.innerHTML=`<b style="font-size:15px;color:#2c221e">${order.code||""}</b><span class="ord-badge ${st.cls}">${st.text}</span>`;
+      if(prevBanner && isServerConfirmedDeposit(order)) headEl.insertBefore(prevBanner, headEl.firstChild);
       var rankMap={awaiting_deposit:0,pending:0,deposited:1,paid:1,packed:2,shipped:3,delivered:4,cancelled:-1},curRank=rankMap[stKey]!==undefined?rankMap[stKey]:0;
       document.getElementById("odSteps").innerHTML=stKey==="cancelled"?`<div class="od-step active">✕ Đơn hàng đã bị hủy</div>`:ORDER_FLOW.map((s,i)=>`<div class="od-step ${i<curRank?"done":(i===curRank?"active":"")}"><span>${i<curRank?"✓":(i===curRank?"●":"○")}</span><span>${s.label}</span></div>`).join("");
       var totalNum=Number(order.total)||0,depNum=Number(order.depositRequired)||DEPOSIT_AMOUNT;
@@ -1025,7 +1031,8 @@
       var remote=await fetchOrderFromServer(code,String(local.phone||"").replace(/\D/g,"").slice(-4));
       if(remote&&remote.code){
         var confirmed=isServerConfirmedDeposit(remote);
-        var m=Object.assign({},local,remote,{depositPaid:confirmed});
+        var safeStatus=confirmed?remote.status:(isPaidDepositStatus(remote.status)?"awaiting_deposit":(remote.status||local.status||"awaiting_deposit"));
+        var m=Object.assign({},local,remote,{status:safeStatus,depositPaid:confirmed});
         mergeOrderToLocal(m);
         renderOrderDetailModal(m);
       }
