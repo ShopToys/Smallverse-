@@ -485,7 +485,7 @@
     var MEMBER_CSV_URL=localStorage.getItem("sv_member_csv_url")||"https://docs.google.com/spreadsheets/d/e/2PACX-1vQxF3AbVmh7MUmOUAqupYHsy6Z8rggMxqwx0-wLJu7yAj4CJTAVdokDjcpGqJG5TbTu11040V1y6rWI/pub?gid=1&single=true&output=csv";
     var MEMBER_MAP={};
     var currentMemberAuth={approved:false,tier:""};
-    var ORDER_API_URL=localStorage.getItem("sv_order_api")||"https://script.google.com/macros/s/AKfycbwdLBDYjTvQ-oOYOHzF0U7ViSVFzMRcPiSsP4lj717vyAZqXOGfKh5vzkmCpXliBrhn5Q/exec";
+    var ORDER_API_URL=localStorage.getItem("sv_order_api")||"https://script.google.com/macros/s/AKfycbwaI7PQ1C6RkIJQqn_vRTbTrt5cMOMWphEYnA_ZLvwNhX6JPspF5yaEzI84RXcLD7Ak/exec";
     var curCat="Tất cả", ZALO="0559422866", sIdx=0, sT;
     var menuFilterKw="", menuFilterLabel="", currentPage="home", currentOrderItem=null, currentDetailOrder=null;
     var accMode="login", mainAccMode="register", appliedMemberCode="", renderedMemberCodes=new Set();
@@ -898,10 +898,10 @@
       if(statusEl) statusEl.innerHTML = fromTabReturn ? "🔄 Đang xác nhận giao dịch sau khi quay lại..." : "🔄 Đang kiểm tra giao dịch...";
       try{
         var p4=String(order.phone||"").slice(-4);
-        var r=await fetch(ORDER_API_URL+(ORDER_API_URL.includes("?")?"&":"?")+"action=trackOrder&code="+encodeURIComponent(order.code)+"&phone4="+encodeURIComponent(p4)+"&t="+Date.now());
+        var r=await fetch(ORDER_API_URL+(ORDER_API_URL.includes("?")?"&":"?")+"action=trackOrder&code="+encodeURIComponent(order.code)+"&phone4="+encodeURIComponent(p4)+"&t="+Date.now(),{cache:"no-store"});
         var d=await r.json();
         var apiStatus = d && d.status ? String(d.status).toLowerCase() : "";
-        if(d && (d.depositPaid === true || isPaidDepositStatus(apiStatus))){
+        var isDepFlag = (d && (d.depositPaid === true || String(d.depositPaid).toLowerCase() === "true")); if(d && (isDepFlag || isPaidDepositStatus(apiStatus))){
           clearInterval(depositPollTimer);
           clearInterval(depositCountTimer);
           var finalSt = isPaidDepositStatus(apiStatus) ? apiStatus : "deposited";
