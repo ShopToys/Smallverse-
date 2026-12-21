@@ -485,7 +485,7 @@
     var MEMBER_CSV_URL=localStorage.getItem("sv_member_csv_url")||"https://docs.google.com/spreadsheets/d/e/2PACX-1vQxF3AbVmh7MUmOUAqupYHsy6Z8rggMxqwx0-wLJu7yAj4CJTAVdokDjcpGqJG5TbTu11040V1y6rWI/pub?gid=1&single=true&output=csv";
     var MEMBER_MAP={};
     var currentMemberAuth={approved:false,tier:""};
-    var ORDER_API_URL="https://script.google.com/macros/s/AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A/exec";try{localStorage.setItem("sv_order_api","https://script.google.com/macros/s/AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A/exec");}catch(e){}
+    var ORDER_API_URL=(function(){var def="https://script.google.com/macros/s/AKfycbwYswoHzH6B1PDAZeeSjOHwMmcR1TKEWQCUJM9PSitpnbvjTFimraSq8vsPGROlswk/exec";try{var saved=localStorage.getItem("sv_order_api")||"";if(!saved||saved.indexOf("/macros/s/")===-1||saved.indexOf("AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A")!==-1){if(def.indexOf("http")===0)localStorage.setItem("sv_order_api",def);return def;}return saved;}catch(e){return def;}})();
     var curCat="Tất cả", ZALO="0559422866", sIdx=0, sT;
     var menuFilterKw="", menuFilterLabel="", currentPage="home", currentOrderItem=null, currentDetailOrder=null;
     var accMode="login", mainAccMode="register", appliedMemberCode="", renderedMemberCodes=new Set();
