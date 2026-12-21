@@ -485,7 +485,7 @@
     var MEMBER_CSV_URL=localStorage.getItem("sv_member_csv_url")||"https://docs.google.com/spreadsheets/d/e/2PACX-1vQxF3AbVmh7MUmOUAqupYHsy6Z8rggMxqwx0-wLJu7yAj4CJTAVdokDjcpGqJG5TbTu11040V1y6rWI/pub?gid=1&single=true&output=csv";
     var MEMBER_MAP={};
     var currentMemberAuth={approved:false,tier:""};
-    var ORDER_API_URL=(function(){var def="https://script.google.com/macros/s/AKfycbxl9vqz81e8Vopaas-RYPIVVvuO_PmA8brMuuljq-PYSq77lxUELXyYnn3LeMmZeA5lFw/exec";try{var saved=localStorage.getItem("sv_order_api")||"";if(!saved||saved.indexOf("/macros/s/")===-1||saved.indexOf("AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A")!==-1||saved.indexOf("AKfycbwYswoHzH6B1PDAZeeSjOHwMmcR1TKEWQCUJM9PSitpnbvjTFimraSq8vsPGROlswk")!==-1){if(def.indexOf("http")===0)localStorage.setItem("sv_order_api",def);return def;}return saved;}catch(e){return def;}})();
+    var ORDER_API_URL=(function(){var def="https://script.google.com/macros/s/AKfycbzj8aNGeWDRNu49d73NAWJ09wI6RthckU6y7fHRK8yX_UslPeeBge06hU5okUt43Uh9wA/exec";try{var saved=localStorage.getItem("sv_order_api")||"";if(!saved||saved.indexOf("/macros/s/")===-1||saved.indexOf("AKfycbxl9vqz81e8Vopaas-RYPIVVvuO_PmA8brMuuljq-PYSq77lxUELXyYnn3LeMmZeA5lFw")!==-1||saved.indexOf("AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A")!==-1||saved.indexOf("AKfycbwYswoHzH6B1PDAZeeSjOHwMmcR1TKEWQCUJM9PSitpnbvjTFimraSq8vsPGROlswk")!==-1){if(def.indexOf("http")===0)localStorage.setItem("sv_order_api",def);return def;}return saved;}catch(e){return def;}})();
     var curCat="Tất cả", ZALO="0559422866", sIdx=0, sT;
     var menuFilterKw="", menuFilterLabel="", currentPage="home", currentOrderItem=null, currentDetailOrder=null;
     var accMode="login", mainAccMode="register", appliedMemberCode="", renderedMemberCodes=new Set();
@@ -953,7 +953,7 @@
       var code="SV-"+now.getFullYear().toString().slice(-2)+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0")+"-"+String(now.getHours()).padStart(2,"0")+String(now.getMinutes()).padStart(2,"0")+String(now.getSeconds()).padStart(2,"0");
       var payload={action:"createOrder",code:code,name:name,phone:phone,address:address,items:"1x "+(p.name||"Sản phẩm Smallverse"),total:getEffectiveOrderPrice(p),memberCode:appliedMemberCode||"",depositRequired:DEPOSIT_AMOUNT,note:note,status:"awaiting_deposit",time:now.toLocaleDateString("vi-VN")+" "+now.toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})};
       var fb=document.getElementById("ordFeedback");fb.style.display="block";fb.innerHTML="⏳ Đang tạo đơn...";
-      if(ORDER_API_URL){try{var res=await fetch(ORDER_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});var data=await res.json();if(data&&data.code)payload.code=data.code;}catch(e){}}
+      if(ORDER_API_URL){try{var res=await fetch(ORDER_API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});var data=await res.json();if(data&&data.code)payload.code=data.code;if(data&&data.ok===false){fb.innerHTML="⚠️ Sheet chưa lưu: "+(data.error||"unknown");}}catch(e){fb.innerHTML="⚠️ Lỗi gửi đơn lên Sheet: "+e.message;}}
       saveLocalOrder(payload);document.getElementById("orderModal").classList.remove("open");startDepositFlow(payload);
     }
 
