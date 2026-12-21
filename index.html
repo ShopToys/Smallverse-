@@ -485,7 +485,7 @@
     var MEMBER_CSV_URL=localStorage.getItem("sv_member_csv_url")||"https://docs.google.com/spreadsheets/d/e/2PACX-1vQxF3AbVmh7MUmOUAqupYHsy6Z8rggMxqwx0-wLJu7yAj4CJTAVdokDjcpGqJG5TbTu11040V1y6rWI/pub?gid=1&single=true&output=csv";
     var MEMBER_MAP={};
     var currentMemberAuth={approved:false,tier:""};
-    var ORDER_API_URL=(function(){var def="https://script.google.com/macros/s/AKfycbzj8aNGeWDRNu49d73NAWJ09wI6RthckU6y7fHRK8yX_UslPeeBge06hU5okUt43Uh9wA/exec";try{var saved=localStorage.getItem("sv_order_api")||"";if(!saved||saved.indexOf("/macros/s/")===-1||saved.indexOf("AKfycbxl9vqz81e8Vopaas-RYPIVVvuO_PmA8brMuuljq-PYSq77lxUELXyYnn3LeMmZeA5lFw")!==-1||saved.indexOf("AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A")!==-1||saved.indexOf("AKfycbwYswoHzH6B1PDAZeeSjOHwMmcR1TKEWQCUJM9PSitpnbvjTFimraSq8vsPGROlswk")!==-1){if(def.indexOf("http")===0)localStorage.setItem("sv_order_api",def);return def;}return saved;}catch(e){return def;}})();
+    var ORDER_API_URL=(function(){var def="https://script.google.com/macros/s/AKfycbxyQNvRmsuGo07OPLIjXTHp-S0_v5pDyVpgvqQJT3_bvRM6whVcAqeuNvHrDc1Qhll6MA/exec";var legacy=["AKfycbzj8aNGeWDRNu49d73NAWJ09wI6RthckU6y7fHRK8yX_UslPeeBge06hU5okUt43Uh9wA","AKfycbxl9vqz81e8Vopaas-RYPIVVvuO_PmA8brMuuljq-PYSq77lxUELXyYnn3LeMmZeA5lFw","AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A","AKfycbwYswoHzH6B1PDAZeeSjOHwMmcR1TKEWQCUJM9PSitpnbvjTFimraSq8vsPGROlswk"];try{var saved=localStorage.getItem("sv_order_api")||"";var isLegacy=legacy.some(function(id){return saved.indexOf(id)!==-1;});if(!saved||saved.indexOf("/macros/s/")===-1||isLegacy){if(def.indexOf("http")===0)localStorage.setItem("sv_order_api",def);return def;}return saved;}catch(e){return def;}})();
     var curCat="Tất cả", ZALO="0559422866", sIdx=0, sT;
     var menuFilterKw="", menuFilterLabel="", currentPage="home", currentOrderItem=null, currentDetailOrder=null;
     var accMode="login", mainAccMode="register", appliedMemberCode="", renderedMemberCodes=new Set();
@@ -995,7 +995,7 @@
     }
     async function fetchOrderFromServer(code,phone4){
       if(!ORDER_API_URL)return null;
-      try{var r=await fetch(ORDER_API_URL+(ORDER_API_URL.includes("?")?"&":"?")+"action=trackOrder&code="+encodeURIComponent(code)+(phone4?"&phone4="+encodeURIComponent(phone4):"")+"&t="+Date.now());var d=await r.json();if(d&&d.code)return d;}catch(e){}
+      try{var r=await fetch(ORDER_API_URL+(ORDER_API_URL.includes("?")?"&":"?")+"action=trackOrder&code="+encodeURIComponent(code)+(phone4?"&phone4="+encodeURIComponent(phone4):"")+"&t="+Date.now(),{cache:"no-store"});var d=await r.json();if(d&&d.code)return d;}catch(e){}
       return null;
     }
     function renderOrderDetailModal(order){
