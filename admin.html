@@ -231,7 +231,7 @@
     <button class="bnav-item" onclick="openSettings()"><span>⚙️</span>Cài đặt</button>
   </nav>
   <script>
-    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbxl9vqz81e8Vopaas-RYPIVVvuO_PmA8brMuuljq-PYSq77lxUELXyYnn3LeMmZeA5lFw/exec";
+    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbzj8aNGeWDRNu49d73NAWJ09wI6RthckU6y7fHRK8yX_UslPeeBge06hU5okUt43Uh9wA/exec";
     const STATUS_LABEL = {
       awaiting_deposit: { text: "Chờ cọc", cls: "b-pending" },
       deposit_pending_verify: { text: "Chờ duyệt cọc", cls: "b-pending" },
@@ -248,7 +248,7 @@
     ];
     let orders = [], currentTab = "all", activeCode = null;
     let apiUrl = localStorage.getItem("sv_admin_api") || DEFAULT_API;
-    if (apiUrl.includes("AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A") || apiUrl.includes("AKfycbwYswoHzH6B1PDAZeeSjOHwMmcR1TKEWQCUJM9PSitpnbvjTFimraSq8vsPGROlswk")) {
+    if (apiUrl.includes("AKfycbxl9vqz81e8Vopaas-RYPIVVvuO_PmA8brMuuljq-PYSq77lxUELXyYnn3LeMmZeA5lFw") || apiUrl.includes("AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A") || apiUrl.includes("AKfycbwYswoHzH6B1PDAZeeSjOHwMmcR1TKEWQCUJM9PSitpnbvjTFimraSq8vsPGROlswk")) {
       apiUrl = DEFAULT_API;
       localStorage.setItem("sv_admin_api", DEFAULT_API);
     }
