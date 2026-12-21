@@ -231,7 +231,7 @@
     <button class="bnav-item" onclick="openSettings()"><span>⚙️</span>Cài đặt</button>
   </nav>
   <script>
-    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwdLBDYjTvQ-oOYOHzF0U7ViSVFzMRcPiSsP4lj717vyAZqXOGfKh5vzkmCpXliBrhn5Q/exec";
+    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbwaI7PQ1C6RkIJQqn_vRTbTrt5cMOMWphEYnA_ZLvwNhX6JPspF5yaEzI84RXcLD7Ak/exec";
     const STATUS_LABEL = {
       awaiting_deposit: { text: "Chờ cọc", cls: "b-pending" },
       deposit_pending_verify: { text: "Chờ duyệt cọc", cls: "b-pending" },
@@ -247,7 +247,7 @@
       { code: "SV-261220-01", name: "Nguyễn Minh Khôi", phone: "0912345678", address: "Long Xuyên, An Giang", items: "1x Blokees Optimus Yearly 2027", total: 1700000, note: "", status: "pending", carrier: "", tracking: "", time: "20/12/2026 20:05", depositPaid: false, unread: true }
     ];
     let orders = [], currentTab = "all", activeCode = null;
-    let apiUrl = localStorage.getItem("sv_admin_api") || DEFAULT_API;
+    let apiUrl = DEFAULT_API; localStorage.setItem("sv_admin_api", DEFAULT_API);
     let adminPin = localStorage.getItem("sv_admin_pin") || "2026";
     let audioCtx = null, soundEnabled = localStorage.getItem("sv_admin_sound") !== "0";
     let autoPollEnabled = localStorage.getItem("sv_admin_poll") !== "0", pollTimer = null, seenOrderCodes = new Set();
@@ -367,7 +367,7 @@
       document.getElementById("stShipped").textContent = counts.shipped;
       document.getElementById("stDone").textContent = counts.delivered;
       const list = orders.filter(o => {
-        const okTab = currentTab === "all" || o.status === currentTab;
+        const okTab = currentTab === "all" || (currentTab === "pending" ? ["pending","awaiting_deposit","deposit_pending_verify"].includes(o.status) : o.status === currentTab);
         const hay = (o.code + " " + o.name + " " + o.phone + " " + o.items).toLowerCase();
         return okTab && (!kw || hay.includes(kw));
       });
@@ -490,10 +490,12 @@
         if (rows) {
           const prevCodes = new Set(orders.map(o => o.code));
           const newOrders = rows.filter(o => o && o.code && !prevCodes.has(o.code) && !seenOrderCodes.has(o.code));
+          const apiCodes = new Set(rows.map(o => String(o.code || "").toUpperCase()));
+          const keepLocal = orders.filter(o => o && o.code && !apiCodes.has(String(o.code).toUpperCase()) && !String(o.code).startsWith("SV-TEST-"));
           orders = rows.map(o => {
             const m = String(o.note || "").match(/^\[VĐ:\s*([^\]•]+)(?:\s*•\s*([^\]]+))?\]/i);
             return Object.assign({ carrier: m ? m[1].trim() : "", tracking: m && m[2] ? m[2].trim() : "", unread: false }, o);
-          });
+          }).concat(keepLocal);
           saveOrders(); renderOrders();
           newOrders.forEach(no => { seenOrderCodes.add(no.code); no.unread = true; playBeep(); fireBrowserNotify(no); showToast("🔔 ĐƠN MỚI: " + no.code + " (" + fmt(no.total) + ")", true); });
           if (stateEl) stateEl.textContent = "Cập nhật " + new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
