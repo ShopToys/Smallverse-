@@ -231,7 +231,7 @@
     <button class="bnav-item" onclick="openSettings()"><span>⚙️</span>Cài đặt</button>
   </nav>
   <script>
-    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A/exec";
+    const DEFAULT_API = "https://script.google.com/macros/s/AKfycbxl9vqz81e8Vopaas-RYPIVVvuO_PmA8brMuuljq-PYSq77lxUELXyYnn3LeMmZeA5lFw/exec";
     const STATUS_LABEL = {
       awaiting_deposit: { text: "Chờ cọc", cls: "b-pending" },
       deposit_pending_verify: { text: "Chờ duyệt cọc", cls: "b-pending" },
@@ -247,7 +247,11 @@
       { code: "SV-261220-01", name: "Nguyễn Minh Khôi", phone: "0912345678", address: "Long Xuyên, An Giang", items: "1x Blokees Optimus Yearly 2027", total: 1700000, note: "", status: "pending", carrier: "", tracking: "", time: "20/12/2026 20:05", depositPaid: false, unread: true }
     ];
     let orders = [], currentTab = "all", activeCode = null;
-    let apiUrl = DEFAULT_API; localStorage.setItem("sv_admin_api", DEFAULT_API);
+    let apiUrl = localStorage.getItem("sv_admin_api") || DEFAULT_API;
+    if (apiUrl.includes("AKfycbzqo595LgXOXjqdjOig-BqFqG2pKdItGml7KstXhKarA1onxtI0cXQa0ODD57oTu2OM1A") || apiUrl.includes("AKfycbwYswoHzH6B1PDAZeeSjOHwMmcR1TKEWQCUJM9PSitpnbvjTFimraSq8vsPGROlswk")) {
+      apiUrl = DEFAULT_API;
+      localStorage.setItem("sv_admin_api", DEFAULT_API);
+    }
     let adminPin = localStorage.getItem("sv_admin_pin") || "2026";
     let audioCtx = null, soundEnabled = localStorage.getItem("sv_admin_sound") !== "0";
     let autoPollEnabled = localStorage.getItem("sv_admin_poll") !== "0", pollTimer = null, seenOrderCodes = new Set();
